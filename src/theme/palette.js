@@ -1,0 +1,51 @@
+// Single source of truth for brand colours.
+// Plain CommonJS so tailwind.config.js (Node) and the app (TS) can both import it.
+// Core hues come from the Discover Togo spec, section 5.1.
+
+const palette = {
+  forest: {
+    50: '#E9F4F0',
+    100: '#CFE7DE',
+    200: '#9FCFBD',
+    500: '#0B7D5D',
+    DEFAULT: '#006A4E', // Primary: actions, active icons, place pins
+    700: '#00543E',
+    800: '#0A3F31',
+    900: '#082B22',
+  },
+  gold: {
+    50: '#FFF9DB',
+    100: '#FFF1A8',
+    DEFAULT: '#FFCE00', // Secondary: stars, featured badges, accents
+    600: '#E0B400',
+    700: '#A88700',
+  },
+  scarlet: {
+    50: '#FDE8EC',
+    DEFAULT: '#D21034', // Accent: favourites, alerts
+  },
+  amber: {
+    DEFAULT: '#F59E0B', // Food pins
+    50: '#FEF3C7',
+  },
+  lagoon: {
+    DEFAULT: '#2563EB', // Hotel pins
+    50: '#DBEAFE',
+  },
+  ink: {
+    DEFAULT: '#121212',
+    800: '#1F2937',
+    600: '#4B5563',
+    500: '#6B7280',
+    400: '#9CA3AF',
+    200: '#E5E7EB',
+    100: '#F3F4F6',
+  },
+  sand: {
+    DEFAULT: '#FAF8F3', // warm off-white page background
+    100: '#F3EFE6',
+    200: '#E8E1D2',
+  },
+};
+
+module.exports = { palette };

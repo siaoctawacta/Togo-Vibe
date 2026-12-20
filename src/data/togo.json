@@ -1,0 +1,905 @@
+{
+  "_meta": {
+    "version": 1,
+    "notice": "Mock data for UI development. Site names and regions are real; coordinates are approximate, and prices, hours, phone numbers and ratings are placeholders to verify before launch. Entries with \"sample\": true are invented businesses. \"local:<name>\" images are bundled in assets/photos (credits in assets/photos/CREDITS.md); places without a verified photo have an empty array and show a branded fallback."
+  },
+  "regions": [
+    {
+      "id": "maritime",
+      "name": {
+        "en": "Maritime",
+        "fr": "Maritime"
+      },
+      "capital": "Lomé"
+    },
+    {
+      "id": "plateaux",
+      "name": {
+        "en": "Plateaux",
+        "fr": "Plateaux"
+      },
+      "capital": "Atakpamé"
+    },
+    {
+      "id": "centrale",
+      "name": {
+        "en": "Centrale",
+        "fr": "Centrale"
+      },
+      "capital": "Sokodé"
+    },
+    {
+      "id": "kara",
+      "name": {
+        "en": "Kara",
+        "fr": "Kara"
+      },
+      "capital": "Kara"
+    },
+    {
+      "id": "savanes",
+      "name": {
+        "en": "Savanes",
+        "fr": "Savanes"
+      },
+      "capital": "Dapaong"
+    }
+  ],
+  "heroSlides": [
+    {
+      "id": "hero-kpime",
+      "placeId": "kpime-falls",
+      "kicker": {
+        "en": "Kpalimé · Plateaux",
+        "fr": "Kpalimé · Plateaux"
+      },
+      "headline": {
+        "en": "Chase the falls of the green hills.",
+        "fr": "Suivez les cascades des collines vertes."
+      }
+    },
+    {
+      "id": "hero-koutammakou",
+      "placeId": "koutammakou",
+      "kicker": {
+        "en": "UNESCO · Kara",
+        "fr": "UNESCO · Kara"
+      },
+      "headline": {
+        "en": "Walk among the clay towers of Koutammakou.",
+        "fr": "Entre les tours d'argile du Koutammakou."
+      }
+    },
+    {
+      "id": "hero-lome",
+      "placeId": "lome-beach",
+      "kicker": {
+        "en": "Lomé · Maritime",
+        "fr": "Lomé · Maritime"
+      },
+      "headline": {
+        "en": "Golden hours on the Atlantic, right in the capital.",
+        "fr": "Heures dorées sur l’Atlantique, au cœur de la capitale."
+      }
+    },
+    {
+      "id": "hero-togoville",
+      "placeId": "lac-togo",
+      "kicker": {
+        "en": "Lake Togo · Maritime",
+        "fr": "Lac Togo · Maritime"
+      },
+      "headline": {
+        "en": "Cross Lake Togo by pirogue to Togoville.",
+        "fr": "Traversez le lac Togo en pirogue vers Togoville."
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "wome-falls",
+      "title": "Womé Falls",
+      "city": "Kpalimé",
+      "region": "plateaux",
+      "category": "nature",
+      "tagline": {
+        "en": "Forest waterfall near Kpalimé",
+        "fr": "Cascade en forêt près de Kpalimé"
+      },
+      "description": {
+        "en": "A refreshing waterfall tucked into the lush forest around Mount Agou, reached by a short trail from the village of Womé.",
+        "fr": "Une cascade rafraîchissante nichée dans la forêt luxuriante du mont Agou, accessible par un court sentier depuis le village de Womé."
+      },
+      "location": {
+        "lat": 6.947,
+        "lng": 0.596,
+        "address": "Womé, Kpalimé"
+      },
+      "images": [],
+      "openingHours": "08:00–17:30",
+      "entryFeeXof": 1000,
+      "ratingAvg": 4.8,
+      "reviewCount": 412,
+      "isFeatured": true,
+      "isTrending": false,
+      "isHiddenGem": false,
+      "moods": [
+        "nature",
+        "peace",
+        "hiking"
+      ]
+    },
+    {
+      "id": "koutammakou",
+      "title": "Koutammakou",
+      "city": "Nadoba",
+      "region": "kara",
+      "category": "culture",
+      "tagline": {
+        "en": "UNESCO land of the Batammariba",
+        "fr": "Terre UNESCO des Batammariba"
+      },
+      "description": {
+        "en": "A UNESCO World Heritage landscape of takienta, the fortress-like clay tower-houses of the Batammariba people.",
+        "fr": "Paysage classé au patrimoine mondial de l'UNESCO, célèbre pour ses takienta, maisons-tours en terre des Batammariba."
+      },
+      "location": {
+        "lat": 9.96,
+        "lng": 1.18,
+        "address": "Nadoba, Région de la Kara"
+      },
+      "images": [
+        "local:koutammakou",
+        "local:koutammakou-2"
+      ],
+      "openingHours": "Daylight · guide recommended",
+      "entryFeeXof": null,
+      "ratingAvg": 4.9,
+      "reviewCount": 238,
+      "isFeatured": true,
+      "isTrending": false,
+      "isHiddenGem": false,
+      "moods": [
+        "culture",
+        "history",
+        "adventure"
+      ]
+    },
+    {
+      "id": "lac-togo",
+      "title": "Lake Togo & Togoville",
+      "city": "Togoville",
+      "region": "maritime",
+      "category": "culture",
+      "tagline": {
+        "en": "Pirogue crossing to a historic town",
+        "fr": "Traversée en pirogue vers une ville historique"
+      },
+      "description": {
+        "en": "Cross the lake in a traditional pirogue to Togoville, a landmark of Togolese history and vodun heritage.",
+        "fr": "Traversez le lac en pirogue traditionnelle jusqu'à Togoville, haut lieu de l'histoire togolaise et du vodou."
+      },
+      "location": {
+        "lat": 6.232,
+        "lng": 1.488,
+        "address": "Agbodrafo / Togoville"
+      },
+      "images": [
+        "local:lac-togo",
+        "local:lac-togo-2"
+      ],
+      "openingHours": "07:00–18:00",
+      "entryFeeXof": 2000,
+      "ratingAvg": 4.7,
+      "reviewCount": 356,
+      "isFeatured": true,
+      "isTrending": false,
+      "isHiddenGem": false,
+      "moods": [
+        "culture",
+        "history",
+        "water",
+        "spiritual"
+      ]
+    },
+    {
+      "id": "aneho-beach",
+      "title": "Aného Beach",
+      "city": "Aného",
+      "region": "maritime",
+      "category": "beach",
+      "tagline": {
+        "en": "Palm-lined shore by the lagoon",
+        "fr": "Plage bordée de palmiers près de la lagune"
+      },
+      "description": {
+        "en": "A calm stretch of palm-fringed coast where the lagoon meets the Atlantic, an hour east of Lomé.",
+        "fr": "Un littoral paisible bordé de palmiers, là où la lagune rejoint l'Atlantique, à une heure à l'est de Lomé."
+      },
+      "location": {
+        "lat": 6.228,
+        "lng": 1.594,
+        "address": "Aného"
+      },
+      "images": [],
+      "openingHours": "Open 24h",
+      "entryFeeXof": 0,
+      "ratingAvg": 4.6,
+      "reviewCount": 189,
+      "isFeatured": true,
+      "isTrending": false,
+      "isHiddenGem": false,
+      "moods": [
+        "beach",
+        "peace",
+        "water"
+      ]
+    },
+    {
+      "id": "mont-agou",
+      "title": "Mount Agou",
+      "city": "Kpalimé",
+      "region": "plateaux",
+      "category": "adventure",
+      "tagline": {
+        "en": "Togo's highest summit, 986 m",
+        "fr": "Le plus haut sommet du Togo, 986 m"
+      },
+      "description": {
+        "en": "Hike through coffee and cocoa plantations to the highest point in Togo, with views reaching Ghana on clear days.",
+        "fr": "Randonnée à travers les plantations de café et de cacao jusqu'au point culminant du Togo, avec vue jusqu'au Ghana par temps clair."
+      },
+      "location": {
+        "lat": 6.867,
+        "lng": 0.75,
+        "address": "Agou, Plateaux"
+      },
+      "images": [],
+      "openingHours": "06:00–17:00",
+      "entryFeeXof": 1500,
+      "ratingAvg": 4.8,
+      "reviewCount": 274,
+      "isFeatured": true,
+      "isTrending": false,
+      "isHiddenGem": false,
+      "moods": [
+        "adventure",
+        "hiking",
+        "nature"
+      ]
+    },
+    {
+      "id": "akodessewa",
+      "title": "Akodésséwa Fetish Market",
+      "city": "Lomé",
+      "region": "maritime",
+      "category": "culture",
+      "tagline": {
+        "en": "Traditional medicine & vodun market",
+        "fr": "Marché de médecine traditionnelle et du vodou"
+      },
+      "description": {
+        "en": "One of West Africa's largest markets for traditional medicine and ritual objects, in Lomé's eastern district.",
+        "fr": "L'un des plus grands marchés de médecine traditionnelle et d'objets rituels d'Afrique de l'Ouest, à l'est de Lomé."
+      },
+      "location": {
+        "lat": 6.142,
+        "lng": 1.259,
+        "address": "Akodésséwa, Lomé"
+      },
+      "images": [
+        "local:akodessewa"
+      ],
+      "openingHours": "08:00–18:00",
+      "entryFeeXof": 3000,
+      "ratingAvg": 4.3,
+      "reviewCount": 521,
+      "isFeatured": false,
+      "isTrending": true,
+      "isHiddenGem": false,
+      "moods": [
+        "culture",
+        "spiritual"
+      ]
+    },
+    {
+      "id": "lome-beach",
+      "title": "Lomé Beachfront",
+      "city": "Lomé",
+      "region": "maritime",
+      "category": "beach",
+      "tagline": {
+        "en": "Sunset strolls on Boulevard du Mono",
+        "fr": "Couchers de soleil sur le boulevard du Mono"
+      },
+      "description": {
+        "en": "The capital's long Atlantic shoreline, lined with beach bars and grills that come alive at sunset.",
+        "fr": "Le long littoral atlantique de la capitale, bordé de bars de plage et de grillades qui s'animent au coucher du soleil."
+      },
+      "location": {
+        "lat": 6.121,
+        "lng": 1.226,
+        "address": "Boulevard du Mono, Lomé"
+      },
+      "images": [
+        "local:lome-beach",
+        "local:lome-beach-2"
+      ],
+      "openingHours": "Open 24h",
+      "entryFeeXof": 0,
+      "ratingAvg": 4.4,
+      "reviewCount": 812,
+      "isFeatured": false,
+      "isTrending": true,
+      "isHiddenGem": false,
+      "moods": [
+        "beach",
+        "nightlife",
+        "food"
+      ]
+    },
+    {
+      "id": "grand-marche",
+      "title": "Grand Marché de Lomé",
+      "city": "Lomé",
+      "region": "maritime",
+      "category": "culture",
+      "tagline": {
+        "en": "Wax prints, spices & the Nana Benz",
+        "fr": "Pagnes, épices et les Nana Benz"
+      },
+      "description": {
+        "en": "Lomé's central market, famous for wax-print fabric traders and the streets of stalls that surround it.",
+        "fr": "Le marché central de Lomé, célèbre pour ses commerçantes de pagnes et les rues d'étals qui l'entourent."
+      },
+      "location": {
+        "lat": 6.128,
+        "lng": 1.222,
+        "address": "Assigamé, Lomé"
+      },
+      "images": [],
+      "openingHours": "07:00–18:00",
+      "entryFeeXof": 0,
+      "ratingAvg": 4.5,
+      "reviewCount": 640,
+      "isFeatured": false,
+      "isTrending": true,
+      "isHiddenGem": false,
+      "moods": [
+        "culture",
+        "shopping",
+        "food"
+      ]
+    },
+    {
+      "id": "palais-de-lome",
+      "title": "Palais de Lomé",
+      "city": "Lomé",
+      "region": "maritime",
+      "category": "culture",
+      "tagline": {
+        "en": "Colonial palace turned art centre",
+        "fr": "Palais colonial devenu centre d'art"
+      },
+      "description": {
+        "en": "The former governor's palace, restored as a centre for art and culture set in an 11-hectare seaside park.",
+        "fr": "L'ancien palais des gouverneurs, restauré en centre d'art et de culture au cœur d'un parc de 11 hectares en bord de mer."
+      },
+      "location": {
+        "lat": 6.124,
+        "lng": 1.223,
+        "address": "Boulevard de la République, Lomé"
+      },
+      "images": [
+        "local:palais-de-lome"
+      ],
+      "openingHours": "Tue–Sun 10:00–18:00",
+      "entryFeeXof": 2000,
+      "ratingAvg": 4.7,
+      "reviewCount": 403,
+      "isFeatured": false,
+      "isTrending": true,
+      "isHiddenGem": false,
+      "moods": [
+        "culture",
+        "history",
+        "peace",
+        "art"
+      ]
+    },
+    {
+      "id": "independence-monument",
+      "title": "Independence Monument",
+      "city": "Lomé",
+      "region": "maritime",
+      "category": "culture",
+      "tagline": {
+        "en": "Icon of 27 April 1960",
+        "fr": "Symbole du 27 avril 1960"
+      },
+      "description": {
+        "en": "The monument celebrating Togo's independence on 27 April 1960, at the heart of Lomé's administrative district.",
+        "fr": "Le monument célébrant l'indépendance du Togo le 27 avril 1960, au cœur du quartier administratif de Lomé."
+      },
+      "location": {
+        "lat": 6.131,
+        "lng": 1.217,
+        "address": "Place de l'Indépendance, Lomé"
+      },
+      "images": [
+        "local:independence-monument"
+      ],
+      "openingHours": "Open 24h",
+      "entryFeeXof": 0,
+      "ratingAvg": 4.2,
+      "reviewCount": 298,
+      "isFeatured": false,
+      "isTrending": true,
+      "isHiddenGem": false,
+      "moods": [
+        "history",
+        "culture"
+      ]
+    },
+    {
+      "id": "fazao-malfakassa",
+      "title": "Fazao-Malfakassa National Park",
+      "city": "Sokodé",
+      "region": "centrale",
+      "category": "nature",
+      "tagline": {
+        "en": "Wild forests, elephants & antelopes",
+        "fr": "Forêts sauvages, éléphants et antilopes"
+      },
+      "description": {
+        "en": "Togo's largest protected area, a spectacular reserve of savanna and forest sheltering elephants, antelopes and rich birdlife.",
+        "fr": "La plus grande aire protégée du Togo, une réserve spectaculaire de savane et de forêt abritant éléphants, antilopes et oiseaux."
+      },
+      "location": {
+        "lat": 8.7,
+        "lng": 0.8,
+        "address": "Fazao, Région Centrale"
+      },
+      "images": [
+        "local:fazao-malfakassa"
+      ],
+      "openingHours": "06:00–18:00",
+      "entryFeeXof": 5000,
+      "ratingAvg": 4.6,
+      "reviewCount": 87,
+      "isFeatured": false,
+      "isTrending": false,
+      "isHiddenGem": true,
+      "moods": [
+        "nature",
+        "wildlife",
+        "adventure"
+      ]
+    },
+    {
+      "id": "kpime-falls",
+      "title": "Kpimé Falls",
+      "city": "Kpalimé",
+      "region": "plateaux",
+      "category": "nature",
+      "tagline": {
+        "en": "A quieter cascade in the hills",
+        "fr": "Une cascade plus secrète dans les collines"
+      },
+      "description": {
+        "en": "A tall, quieter waterfall north of Kpalimé, best seen in the rainy season when the water runs high.",
+        "fr": "Une haute cascade plus calme au nord de Kpalimé, à voir à la saison des pluies quand le débit est fort."
+      },
+      "location": {
+        "lat": 6.98,
+        "lng": 0.66,
+        "address": "Kpimé, Plateaux"
+      },
+      "images": [
+        "local:kpime-falls",
+        "local:kpime-falls-2"
+      ],
+      "openingHours": "08:00–17:00",
+      "entryFeeXof": 1000,
+      "ratingAvg": 4.5,
+      "reviewCount": 96,
+      "isFeatured": false,
+      "isTrending": false,
+      "isHiddenGem": true,
+      "moods": [
+        "nature",
+        "peace"
+      ]
+    },
+    {
+      "id": "chateau-viale",
+      "title": "Château Viale",
+      "city": "Kpalimé",
+      "region": "plateaux",
+      "category": "culture",
+      "tagline": {
+        "en": "A stone castle above the forest",
+        "fr": "Un château de pierre au-dessus de la forêt"
+      },
+      "description": {
+        "en": "A 1940s stone castle on the Kloto plateau, with sweeping views over the forest towards Kpalimé.",
+        "fr": "Un château de pierre des années 1940 sur le plateau de Kloto, avec une vue panoramique sur la forêt de Kpalimé."
+      },
+      "location": {
+        "lat": 6.93,
+        "lng": 0.62,
+        "address": "Plateau de Kloto, Kpalimé"
+      },
+      "images": [],
+      "openingHours": "09:00–17:00",
+      "entryFeeXof": 1000,
+      "ratingAvg": 4.4,
+      "reviewCount": 64,
+      "isFeatured": false,
+      "isTrending": false,
+      "isHiddenGem": true,
+      "moods": [
+        "history",
+        "peace",
+        "nature"
+      ]
+    },
+    {
+      "id": "nok-caves",
+      "title": "Nok Caves",
+      "city": "Dapaong",
+      "region": "savanes",
+      "category": "adventure",
+      "tagline": {
+        "en": "Cliffside granaries of the Moba",
+        "fr": "Greniers troglodytes des Moba"
+      },
+      "description": {
+        "en": "Clay granaries and dwellings built into a cliff face near Dapaong, reached by a rewarding climb.",
+        "fr": "Greniers et habitations en terre construits dans une falaise près de Dapaong, accessibles par une belle montée."
+      },
+      "location": {
+        "lat": 10.95,
+        "lng": 0.28,
+        "address": "Nano, Région des Savanes"
+      },
+      "images": [],
+      "openingHours": "08:00–17:00",
+      "entryFeeXof": 2000,
+      "ratingAvg": 4.6,
+      "reviewCount": 41,
+      "isFeatured": false,
+      "isTrending": false,
+      "isHiddenGem": true,
+      "moods": [
+        "adventure",
+        "history",
+        "hiking"
+      ]
+    }
+  ],
+  "restaurants": [
+    {
+      "id": "le-jardin",
+      "name": "Le Jardin",
+      "city": "Lomé",
+      "region": "maritime",
+      "cuisine": "international",
+      "specialties": [
+        "African & continental",
+        "Garden terrace"
+      ],
+      "priceTier": 2,
+      "location": {
+        "lat": 6.13,
+        "lng": 1.22,
+        "address": "Lomé"
+      },
+      "images": [],
+      "contact": {
+        "phone": "+228 90 00 11 22",
+        "whatsapp": "+22890001122"
+      },
+      "ratingAvg": 4.6,
+      "reviewCount": 318,
+      "isSponsored": false
+    },
+    {
+      "id": "alt-munchen",
+      "name": "Alt München",
+      "city": "Lomé",
+      "region": "maritime",
+      "cuisine": "grill",
+      "specialties": [
+        "Grills",
+        "German classics",
+        "Bè Beach"
+      ],
+      "priceTier": 3,
+      "location": {
+        "lat": 6.125,
+        "lng": 1.245,
+        "address": "Bè Beach, Lomé"
+      },
+      "images": [],
+      "contact": {
+        "phone": "+228 91 22 33 44",
+        "whatsapp": "+22891223344"
+      },
+      "ratingAvg": 4.5,
+      "reviewCount": 274,
+      "isSponsored": false
+    },
+    {
+      "id": "chez-ahoma",
+      "name": "Chez Ahoma",
+      "city": "Atakpamé",
+      "region": "plateaux",
+      "cuisine": "local",
+      "specialties": [
+        "Fufu",
+        "Goat pepper soup"
+      ],
+      "priceTier": 1,
+      "location": {
+        "lat": 7.53,
+        "lng": 1.13,
+        "address": "Atakpamé"
+      },
+      "images": [],
+      "contact": {
+        "phone": "+228 92 44 55 66",
+        "whatsapp": "+22892445566"
+      },
+      "ratingAvg": 4.8,
+      "reviewCount": 156,
+      "isSponsored": false
+    },
+    {
+      "id": "le-top-kpalime",
+      "name": "Le Top Kpalimé",
+      "city": "Kpalimé",
+      "region": "plateaux",
+      "cuisine": "local",
+      "specialties": [
+        "Local plates",
+        "Fresh juices"
+      ],
+      "priceTier": 1,
+      "location": {
+        "lat": 6.9,
+        "lng": 0.63,
+        "address": "Kpalimé"
+      },
+      "images": [],
+      "contact": {
+        "phone": "+228 90 33 44 55",
+        "whatsapp": "+22890334455"
+      },
+      "ratingAvg": 4.4,
+      "reviewCount": 98,
+      "isSponsored": false
+    },
+    {
+      "id": "tantie-ademe",
+      "sample": true,
+      "name": "Chez Tantie Adémé",
+      "city": "Lomé",
+      "region": "maritime",
+      "cuisine": "local",
+      "specialties": [
+        "Adémé sauce",
+        "Akoumé",
+        "Pâte rouge"
+      ],
+      "priceTier": 1,
+      "location": {
+        "lat": 6.14,
+        "lng": 1.21,
+        "address": "Bè, Lomé"
+      },
+      "images": [],
+      "contact": {
+        "phone": "+228 90 12 34 56",
+        "whatsapp": "+22890123456"
+      },
+      "ratingAvg": 4.7,
+      "reviewCount": 203,
+      "isSponsored": false
+    },
+    {
+      "id": "ponton-du-lac",
+      "sample": true,
+      "name": "Le Ponton du Lac",
+      "city": "Aného",
+      "region": "maritime",
+      "cuisine": "seafood",
+      "specialties": [
+        "Grilled tilapia",
+        "Lagoon shrimp"
+      ],
+      "priceTier": 2,
+      "location": {
+        "lat": 6.231,
+        "lng": 1.588,
+        "address": "Lagune d'Aného"
+      },
+      "images": [
+        "local:ponton-du-lac"
+      ],
+      "contact": {
+        "phone": "+228 91 65 43 21",
+        "whatsapp": "+22891654321"
+      },
+      "ratingAvg": 4.7,
+      "reviewCount": 142,
+      "isSponsored": true
+    },
+    {
+      "id": "maquis-kozah",
+      "sample": true,
+      "name": "Maquis La Kozah",
+      "city": "Kara",
+      "region": "kara",
+      "cuisine": "local",
+      "specialties": [
+        "Fufu",
+        "Grilled guinea fowl",
+        "Tchoukoutou"
+      ],
+      "priceTier": 1,
+      "location": {
+        "lat": 9.55,
+        "lng": 1.19,
+        "address": "Kara"
+      },
+      "images": [],
+      "contact": {
+        "phone": "+228 93 21 43 65",
+        "whatsapp": "+22893214365"
+      },
+      "ratingAvg": 4.5,
+      "reviewCount": 77,
+      "isSponsored": false
+    }
+  ],
+  "hotels": [
+    {
+      "id": "radisson-2-fevrier",
+      "name": "Radisson Blu Hotel 2 Février",
+      "city": "Lomé",
+      "region": "maritime",
+      "type": "luxury",
+      "stars": 5,
+      "pricePerNightXof": 145000,
+      "amenities": [
+        "wifi",
+        "pool",
+        "ac",
+        "parking",
+        "airport-shuttle",
+        "spa"
+      ],
+      "location": {
+        "lat": 6.132,
+        "lng": 1.219,
+        "address": "Place de l'Indépendance, Lomé"
+      },
+      "images": [],
+      "bookingUrl": "",
+      "contactPhone": "+228 22 00 00 00",
+      "ratingAvg": 4.7,
+      "reviewCount": 1240,
+      "isSponsored": false
+    },
+    {
+      "id": "sarakawa",
+      "name": "Hôtel Sarakawa",
+      "city": "Lomé",
+      "region": "maritime",
+      "type": "luxury",
+      "stars": 4,
+      "pricePerNightXof": 85000,
+      "amenities": [
+        "wifi",
+        "pool",
+        "ac",
+        "parking",
+        "beach"
+      ],
+      "location": {
+        "lat": 6.135,
+        "lng": 1.27,
+        "address": "Boulevard du Mono, Lomé"
+      },
+      "images": [],
+      "bookingUrl": "",
+      "contactPhone": "+228 22 00 00 01",
+      "ratingAvg": 4.3,
+      "reviewCount": 860,
+      "isSponsored": false
+    },
+    {
+      "id": "kloto-eco-lodge",
+      "sample": true,
+      "name": "Kloto Forest Eco-Lodge",
+      "city": "Kpalimé",
+      "region": "plateaux",
+      "type": "eco-lodge",
+      "stars": 3,
+      "pricePerNightXof": 38000,
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "parking",
+        "guided-hikes"
+      ],
+      "location": {
+        "lat": 6.93,
+        "lng": 0.63,
+        "address": "Kloto, Kpalimé"
+      },
+      "images": [],
+      "bookingUrl": "",
+      "contactPhone": "+228 90 77 88 99",
+      "ratingAvg": 4.8,
+      "reviewCount": 192,
+      "isSponsored": true
+    },
+    {
+      "id": "villa-lagune",
+      "sample": true,
+      "name": "Villa Lagune",
+      "city": "Aného",
+      "region": "maritime",
+      "type": "boutique",
+      "stars": 4,
+      "pricePerNightXof": 62000,
+      "amenities": [
+        "wifi",
+        "pool",
+        "ac",
+        "breakfast",
+        "beach"
+      ],
+      "location": {
+        "lat": 6.226,
+        "lng": 1.59,
+        "address": "Aného"
+      },
+      "images": [],
+      "bookingUrl": "",
+      "contactPhone": "+228 91 44 22 11",
+      "ratingAvg": 4.6,
+      "reviewCount": 134,
+      "isSponsored": false
+    },
+    {
+      "id": "residence-kozah",
+      "sample": true,
+      "name": "Résidence Kozah",
+      "city": "Kara",
+      "region": "kara",
+      "type": "guesthouse",
+      "stars": 3,
+      "pricePerNightXof": 28000,
+      "amenities": [
+        "wifi",
+        "ac",
+        "parking",
+        "breakfast"
+      ],
+      "location": {
+        "lat": 9.55,
+        "lng": 1.18,
+        "address": "Kara"
+      },
+      "images": [],
+      "bookingUrl": "",
+      "contactPhone": "+228 93 55 66 77",
+      "ratingAvg": 4.4,
+      "reviewCount": 58,
+      "isSponsored": false
+    }
+  ]
+}
