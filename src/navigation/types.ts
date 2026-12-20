@@ -4,7 +4,8 @@ import type { EntityKind, PlaceCategory, RegionId } from '../data/types';
 /** Bottom tabs: Home, Explore, AI Guide (Afiwa), Profile. */
 export type TabParamList = {
   Home: undefined;
-  Explore: { category?: PlaceCategory; region?: RegionId } | undefined;
+  /** `focus`: a place id to show selected on the map (from Place Details). */
+  Explore: { category?: PlaceCategory; region?: RegionId; focus?: string } | undefined;
   Guide: { mood?: string } | undefined;
   Profile: undefined;
 };

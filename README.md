@@ -10,20 +10,25 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | --- | --- | --- |
 | ![Places list with distance badges](docs/screenshots/explore-list.png) | ![Filter drawer](docs/screenshots/explore-filters.png) | ![Offline map with pins](docs/screenshots/explore-map.png) |
 
+| Place details | Audio guide | Hours & admission | Map & reviews |
+| --- | --- | --- | --- |
+| ![Photo carousel and title](docs/screenshots/place-top.png) | ![Audio guide playing](docs/screenshots/place-audio.png) | ![Opening hours and admission](docs/screenshots/place-hours.png) | ![Mini map, directions and reviews](docs/screenshots/place-map-reviews.png) |
+
 > Cards without a verified photo show the branded fallback artwork. See [Images](#images).
 
 ## Status
 
-**Built so far: navigation structure, the Home screen and the Places (Explore) screen.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen and Place Details.**
 
 | Area | State |
 | --- | --- |
 | Bottom tabs: Home · Explore · Afiwa (AI guide) · Profile | Done (custom floating tab bar) |
-| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Detail is a basic page; the other three are placeholders listing their scope |
+| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Places open the full Place Details screen; restaurants and hotels still use a basic page; the other three are placeholders listing their scope |
 | Home: hero slider, universal search, category chips, featured places, Afiwa CTA, trending in Lomé, Flavors of Togo, Rest & Retreat, hidden gems | Done |
-| EN/FR switch (follows the device language) | Done for Home, Explore and tabs |
+| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details and tabs |
 | Favourites (heart on any card) | In memory, shown as a count on Profile |
 | Places (Explore tab): search, filter drawer (sort, region, type), list/map toggle, distance badges | Done. See [Places screen](#places-screen) |
+| Place Details: carousel + full-screen viewer, audio guide, hours, admission, tips, mini map + directions, reviews, save | Done. See [Place Details](#place-details) |
 | Restaurants, hotels, full Smart Map, Afiwa chat, profile, admin portal | Next phases |
 
 ## Run it
@@ -50,7 +55,7 @@ npx tsc --noEmit
 npx expo lint
 ```
 
-The app uses `expo-location`, which Expo Go already includes, so no development build is needed yet.
+The app uses `expo-location` and `expo-speech`, which Expo Go already includes, so no development build is needed yet.
 
 ## Stack
 
@@ -61,6 +66,7 @@ The app uses `expo-location`, which Expo Go already includes, so no development 
 - **lucide-react-native** icons (the React Native build of Lucide; `lucide-react` only targets the web DOM)
 - **react-native-svg** for the offline map of Togo and its pins
 - **expo-location** (when-in-use only) for "distance from you"
+- **expo-speech** for the offline audio guide (the device's own text-to-speech voice)
 - **expo-image** for disk-cached photos, which the offline mode will build on
 - Fraunces (display) + Plus Jakarta Sans (UI) via `@expo-google-fonts`
 
@@ -74,7 +80,10 @@ src/
     index.ts                 typed selectors + accent-insensitive universal search
     types.ts                 data model (mirrors the spec's collections)
     explore.ts               Places filters, sorting and counts
-    geo.ts                   haversine distance, Google Maps directions links
+    geo.ts                   haversine distance, Google Maps / Waze links
+    hours.ts                 open-now status and weekly hours in Togo time (GMT)
+    currency.ts              FCFA to EUR (fixed peg) and USD (approximate)
+    photoCredits.ts          author and licence per bundled photo
     togoMap.ts               generated region outlines + projection for the map
   navigation/
     RootNavigator.tsx        stack + tabs
@@ -84,16 +93,18 @@ src/
     HomeScreen.tsx           the Home screen
     DetailScreen.tsx         shared detail page for place / restaurant / hotel
     ExploreScreen.tsx        the Places screen (Explore tab)
+    PlaceDetailScreen.tsx    Place Details
     placeholders.tsx         Afiwa, Profile, Restaurants, Hotels, Smart Map
   components/
     home/                    HeroSlider, HomeHeader, UniversalSearch, CategoryChips, FeedCards, AfiwaCta
     explore/                 PlaceListCard, FilterSheet, ViewToggle, TogoMap
+    place/                   PhotoCarousel, PhotoViewer, AudioGuide, HoursCard, LocationCard, ReviewsSection, ReviewComposer
     SmartImage.tsx           cached photo with branded gradient fallback
     AfroPattern.tsx          kente-inspired SVG motif
     PressableScale.tsx       springy press feedback
     ui.tsx                   Rating, SaveButton, SectionHeader, PriceTier, FlagStripe
   i18n/                      EN/FR strings + provider (ready for Éwé / Kabiyè)
-  state/                     FavoritesProvider, LocationProvider
+  state/                     FavoritesProvider, LocationProvider, ReviewsProvider
   theme/                     palette, shadows, NativeWind interop for Reanimated
 ```
 
@@ -111,6 +122,19 @@ The Explore tab lists the 14 places with a search bar, a filter drawer and a Lis
 
 **Map data:** region outlines come from [Natural Earth](https://www.naturalearthdata.com/) 1:10m admin-1 boundaries (public domain), simplified and projected into `src/data/togoMap.ts`.
 
+## Place Details
+
+Tapping a place anywhere in the app opens its details page.
+
+- **Photo carousel:** full-width and swipeable, with dots and a counter. The photo moves with a parallax effect as you scroll, and stretches when you pull down past the top on iOS. Tapping a photo opens a full-screen viewer that shows the photographer and licence, as the Commons licences require. Pinch-to-zoom in the viewer works on iOS only.
+- **Audio guide:** a play/stop toggle reads the place's history aloud in English or French, using the phone's own voice through `expo-speech`. It works offline and needs no audio files. A live caption follows the sentence being read, with a progress bar. Audio stops when you leave the screen or switch language. Recorded tours are left for Pro Pass, as in the spec.
+- **History & culture** and **visit tips:** best time to visit, what to wear, and good to know.
+- **Opening hours:** a live "Open now / Closed · Opens …" status in Togo time (GMT, no daylight saving), plus the week's hours with today highlighted. Sites with no fixed hours show daylight hours.
+- **Admission:** shown in FCFA with EUR and USD. EUR uses the fixed peg (1 € = 655.957 FCFA). USD uses an approximate rate in `src/data/currency.ts`, so replace it with a live rate before launch.
+- **Location:** an offline mini map centred on the place, with its region highlighted and other places shown as dots. Below it are the address and distance, and **Google Maps** and **Waze** directions. Tapping the map opens the Explore map with this place selected.
+- **Reviews:** the rating summary and the latest reviews. "Write a review" takes 1–5 stars and a comment. New reviews show to their author as "Awaiting moderation", matching the spec's moderation queue. They are kept in memory until the backend (`POST /api/v1/reviews`, signed-in users) exists.
+- **Nearby** places, with **Save** and **Directions** pinned at the bottom of the screen and **Share** in the header.
+
 ## Brand palette
 
 From the spec, section 5.1:
@@ -125,7 +149,7 @@ From the spec, section 5.1:
 
 ## Mock data
 
-`src/data/togo.json` holds real Togolese sites (Koutammakou, Womé Falls, Mount Agou, Lake Togo & Togoville, Akodésséwa, Palais de Lomé, Fazao-Malfakassa, Nok Caves…) and the restaurants listed in the spec. Coordinates are approximate. Prices, hours, phone numbers and ratings are placeholders. Entries marked `"sample": true` are invented businesses, so remove or replace them before launch.
+`src/data/togo.json` holds real Togolese sites (Koutammakou, Womé Falls, Mount Agou, Lake Togo & Togoville, Akodésséwa, Palais de Lomé, Fazao-Malfakassa, Nok Caves…) and the restaurants listed in the spec. Coordinates are approximate. Prices, hours, phone numbers and ratings are placeholders. Entries marked `"sample": true` are invented businesses, and **all reviews are invented samples**, so remove or replace them before launch. Each place also has a longer history text, visit tips and structured opening hours, in English and French. Check these locally before launch, along with the prices and hours.
 
 To move to a real API, replace `src/data/index.ts` with calls to the spec's endpoints (`GET /api/v1/places`, `/restaurants`, `/hotels`, `/search`). Screens only use its selectors.
 

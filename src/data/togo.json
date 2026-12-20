@@ -1,7 +1,7 @@
 {
   "_meta": {
     "version": 1,
-    "notice": "Mock data for UI development. Site names and regions are real; coordinates are approximate, and prices, hours, phone numbers and ratings are placeholders to verify before launch. Entries with \"sample\": true are invented businesses. \"local:<name>\" images are bundled in assets/photos (credits in assets/photos/CREDITS.md); places without a verified photo have an empty array and show a branded fallback."
+    "notice": "Mock data for UI development. Site names and regions are real; coordinates are approximate, and prices, hours, phone numbers and ratings are placeholders to verify before launch. Entries with \"sample\": true are invented businesses, and all reviews are invented samples. \"local:<name>\" images are bundled in assets/photos (credits in assets/photos/CREDITS.md); places without a verified photo have an empty array and show a branded fallback."
   },
   "regions": [
     {
@@ -116,7 +116,6 @@
         "address": "Womé, Kpalimé"
       },
       "images": [],
-      "openingHours": "08:00–17:30",
       "entryFeeXof": 1000,
       "ratingAvg": 4.8,
       "reviewCount": 412,
@@ -127,7 +126,30 @@
         "nature",
         "peace",
         "hiking"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "08:00",
+        "close": "17:30"
+      },
+      "story": {
+        "en": "The hills around Kpalimé are Togo's greenest corner: forest-covered slopes, coffee and cocoa farms and streams that tumble off the Agou massif. Womé's waterfall is one of the easiest to reach. A short trail leads down through the trees from the village to a cool pool at the foot of the falls, where you can swim. Guides from the village know the path and the plants along it.",
+        "fr": "Les collines de Kpalimé sont le coin le plus vert du Togo : pentes boisées, plantations de café et de cacao, et ruisseaux qui dévalent du massif de l'Agou. La cascade de Womé est l'une des plus faciles d'accès. Un court sentier descend à travers la forêt depuis le village jusqu'à un bassin frais au pied des chutes, où l'on peut se baigner. Les guides du village connaissent le chemin et les plantes qui le bordent."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "June to October, when the rains keep the falls full. Mornings are coolest.",
+          "fr": "De juin à octobre, quand les pluies gonflent la cascade. Les matinées sont plus fraîches."
+        },
+        "wear": {
+          "en": "Shoes with grip for the wet path, and swimwear if you plan to bathe.",
+          "fr": "Des chaussures qui accrochent sur le sentier humide, et un maillot si vous voulez vous baigner."
+        },
+        "goodToKnow": {
+          "en": "Pay the entry fee at the village; it supports upkeep of the trail.",
+          "fr": "Le droit d'entrée se paie au village ; il finance l'entretien du sentier."
+        }
+      }
     },
     {
       "id": "koutammakou",
@@ -152,7 +174,6 @@
         "local:koutammakou",
         "local:koutammakou-2"
       ],
-      "openingHours": "Daylight · guide recommended",
       "entryFeeXof": null,
       "ratingAvg": 4.9,
       "reviewCount": 238,
@@ -163,7 +184,28 @@
         "culture",
         "history",
         "adventure"
-      ]
+      ],
+      "hours": {
+        "type": "daylight"
+      },
+      "story": {
+        "en": "Koutammakou, in the north-east near the border with Benin, is the land of the Batammariba, a name usually translated as 'those who shape the earth'. Their takienta are two-storey tower-houses of clay, wood and straw: granaries crown the turrets, animals shelter below and the family lives on the terrace above. Inscribed on the UNESCO World Heritage List in 2004, the landscape is still lived in, and its houses, shrines and initiation sites remain part of daily life.",
+        "fr": "Le Koutammakou, au nord-est près de la frontière béninoise, est le pays des Batammariba, nom que l'on traduit souvent par « ceux qui façonnent la terre ». Leurs takienta sont des maisons-tours à étage en terre, bois et paille : les greniers couronnent les tourelles, les animaux s'abritent en bas et la famille vit sur la terrasse. Inscrit au patrimoine mondial de l'UNESCO en 2004, ce paysage est toujours habité, et ses maisons, autels et lieux d'initiation font partie de la vie quotidienne."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "November to February, in the dry season, when the tracks are easy to drive.",
+          "fr": "De novembre à février, en saison sèche, quand les pistes sont praticables."
+        },
+        "wear": {
+          "en": "Modest clothing and sturdy shoes.",
+          "fr": "Une tenue sobre et de bonnes chaussures."
+        },
+        "goodToKnow": {
+          "en": "Visit with a local guide, and always ask before photographing people or entering a house.",
+          "fr": "Visitez avec un guide local, et demandez toujours avant de photographier quelqu'un ou d'entrer dans une maison."
+        }
+      }
     },
     {
       "id": "lac-togo",
@@ -188,7 +230,6 @@
         "local:lac-togo",
         "local:lac-togo-2"
       ],
-      "openingHours": "07:00–18:00",
       "entryFeeXof": 2000,
       "ratingAvg": 4.7,
       "reviewCount": 356,
@@ -200,7 +241,30 @@
         "history",
         "water",
         "spiritual"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "story": {
+        "en": "Lake Togo is a wide, shallow lagoon behind the coast where fishermen still cast nets from wooden pirogues. Across the water lies Togoville, the town that gave the country its name. Here, in July 1884, King Mlapa III signed the treaty that made Togo a German protectorate. Today Togoville is a place of pilgrimage, where Catholic churches and vodun shrines stand side by side.",
+        "fr": "Le lac Togo est une vaste lagune peu profonde derrière la côte, où les pêcheurs lancent encore leurs filets depuis des pirogues en bois. Sur l'autre rive se trouve Togoville, la ville qui a donné son nom au pays. C'est ici qu'en juillet 1884 le roi Mlapa III signa le traité qui fit du Togo un protectorat allemand. Togoville est aujourd'hui un lieu de pèlerinage, où églises catholiques et sanctuaires vodou se côtoient."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "Late afternoon, for the crossing and the sunset over the lake.",
+          "fr": "En fin d'après-midi, pour la traversée et le coucher de soleil sur le lac."
+        },
+        "wear": {
+          "en": "A hat and sunscreen for the pirogue; cover shoulders and knees at religious sites.",
+          "fr": "Chapeau et crème solaire pour la pirogue ; épaules et genoux couverts dans les lieux de culte."
+        },
+        "goodToKnow": {
+          "en": "Agree the price of the pirogue crossing before you board.",
+          "fr": "Mettez-vous d'accord sur le prix de la traversée avant d'embarquer."
+        }
+      }
     },
     {
       "id": "aneho-beach",
@@ -222,7 +286,6 @@
         "address": "Aného"
       },
       "images": [],
-      "openingHours": "Open 24h",
       "entryFeeXof": 0,
       "ratingAvg": 4.6,
       "reviewCount": 189,
@@ -233,7 +296,28 @@
         "beach",
         "peace",
         "water"
-      ]
+      ],
+      "hours": {
+        "type": "always"
+      },
+      "story": {
+        "en": "Aného, about 45 km east of Lomé near the border with Benin, was one of Togo's first colonial capitals and keeps old colonial buildings along its lagoon. It is the home of the Guin people, who gather at nearby Glidji each year for Epe Ekpe, when the sacred stone is read to predict the year ahead. Between the town and the sea, a strip of palm trees and quiet sand makes for a slow day.",
+        "fr": "Aného, à environ 45 km à l'est de Lomé près de la frontière béninoise, fut l'une des premières capitales coloniales du Togo et garde de vieux bâtiments coloniaux le long de sa lagune. C'est le pays des Guin, qui se rassemblent chaque année à Glidji pour Epe Ekpe, la lecture de la pierre sacrée qui annonce l'année à venir. Entre la ville et la mer, une bande de cocotiers et de sable tranquille invite à la lenteur."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "November to March for calmer seas. Ask locally for the date of Epe Ekpe, usually in September.",
+          "fr": "De novembre à mars, quand la mer est plus calme. Renseignez-vous sur la date d'Epe Ekpe, en général en septembre."
+        },
+        "wear": {
+          "en": "Light clothes, a hat and sandals.",
+          "fr": "Vêtements légers, chapeau et sandales."
+        },
+        "goodToKnow": {
+          "en": "Swim only where locals do: Atlantic currents are strong along this coast.",
+          "fr": "Ne vous baignez que là où les habitants le font : les courants de l'Atlantique sont forts sur cette côte."
+        }
+      }
     },
     {
       "id": "mont-agou",
@@ -255,7 +339,6 @@
         "address": "Agou, Plateaux"
       },
       "images": [],
-      "openingHours": "06:00–17:00",
       "entryFeeXof": 1500,
       "ratingAvg": 4.8,
       "reviewCount": 274,
@@ -266,7 +349,30 @@
         "adventure",
         "hiking",
         "nature"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "06:00",
+        "close": "17:00"
+      },
+      "story": {
+        "en": "At 986 metres, Mount Agou is the highest point in Togo. The climb from the villages at its foot winds through farms of coffee, cocoa, bananas and fruit trees, then through forest to the summit. On a clear day the view stretches across the plains and over the border into Ghana.",
+        "fr": "Avec ses 986 mètres, le mont Agou est le point culminant du Togo. La montée depuis les villages du pied serpente entre les plantations de café, de cacao, de bananiers et d'arbres fruitiers, puis à travers la forêt jusqu'au sommet. Par temps clair, la vue s'étend sur les plaines et jusqu'au Ghana."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "November to February for clear views. Start early to avoid the midday heat.",
+          "fr": "De novembre à février pour une vue dégagée. Partez tôt pour éviter la chaleur de midi."
+        },
+        "wear": {
+          "en": "Hiking shoes and a light rain jacket: clouds can roll in fast.",
+          "fr": "Chaussures de randonnée et coupe-vent léger : les nuages arrivent vite."
+        },
+        "goodToKnow": {
+          "en": "Allow three to four hours return on foot, and carry water.",
+          "fr": "Comptez trois à quatre heures aller-retour à pied, et prenez de l'eau."
+        }
+      }
     },
     {
       "id": "akodessewa",
@@ -290,7 +396,6 @@
       "images": [
         "local:akodessewa"
       ],
-      "openingHours": "08:00–18:00",
       "entryFeeXof": 3000,
       "ratingAvg": 4.3,
       "reviewCount": 521,
@@ -300,7 +405,30 @@
       "moods": [
         "culture",
         "spiritual"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "story": {
+        "en": "In Lomé's Akodésséwa district, stalls are stacked with the ingredients of traditional medicine and vodun ritual: herbs, dried animals, bones and carved figures. Vodun is a living religion in Togo, and the healers here explain how each object is used and prepare protective charms on request. It can be confronting, but it is one of the most revealing places to understand local belief.",
+        "fr": "Dans le quartier d'Akodésséwa à Lomé, les étals débordent des ingrédients de la médecine traditionnelle et du rituel vodou : plantes, animaux séchés, ossements et statuettes sculptées. Le vodou est une religion vivante au Togo, et les guérisseurs expliquent l'usage de chaque objet et préparent des amulettes sur demande. Le lieu peut surprendre, mais c'est l'un des plus éclairants pour comprendre les croyances locales."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "Any time of year. Mornings are quieter.",
+          "fr": "Toute l'année. Les matinées sont plus calmes."
+        },
+        "wear": {
+          "en": "Comfortable clothes; nothing special required.",
+          "fr": "Une tenue confortable ; rien de particulier."
+        },
+        "goodToKnow": {
+          "en": "Agree the guide and photo fees at the entrance before you start.",
+          "fr": "Fixez le prix du guide et des photos à l'entrée avant de commencer."
+        }
+      }
     },
     {
       "id": "lome-beach",
@@ -325,7 +453,6 @@
         "local:lome-beach",
         "local:lome-beach-2"
       ],
-      "openingHours": "Open 24h",
       "entryFeeXof": 0,
       "ratingAvg": 4.4,
       "reviewCount": 812,
@@ -336,7 +463,28 @@
         "beach",
         "nightlife",
         "food"
-      ]
+      ],
+      "hours": {
+        "type": "always"
+      },
+      "story": {
+        "en": "Lomé's seafront runs for kilometres along the Boulevard du Mono. In the morning, fishermen haul their nets in by hand, singing as they pull. At sunset the beach bars light their grills and the city comes out to walk, play football and dance.",
+        "fr": "Le front de mer de Lomé s'étire sur des kilomètres le long du boulevard du Mono. Le matin, les pêcheurs ramènent leurs filets à la main en chantant. Au coucher du soleil, les buvettes allument leurs grills et la ville sort se promener, jouer au foot et danser."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "Late afternoon to sunset. Come early morning to watch the fishermen.",
+          "fr": "De la fin d'après-midi au coucher du soleil. Venez tôt le matin pour voir les pêcheurs."
+        },
+        "wear": {
+          "en": "Light clothes and sandals.",
+          "fr": "Vêtements légers et sandales."
+        },
+        "goodToKnow": {
+          "en": "Swimming is risky because of strong currents. Keep valuables close after dark.",
+          "fr": "La baignade est risquée à cause des courants. Gardez vos affaires près de vous le soir."
+        }
+      }
     },
     {
       "id": "grand-marche",
@@ -358,7 +506,6 @@
         "address": "Assigamé, Lomé"
       },
       "images": [],
-      "openingHours": "07:00–18:00",
       "entryFeeXof": 0,
       "ratingAvg": 4.5,
       "reviewCount": 640,
@@ -369,7 +516,30 @@
         "culture",
         "shopping",
         "food"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "07:00",
+        "close": "18:00"
+      },
+      "story": {
+        "en": "The Grand Marché is the commercial heart of Lomé. It is the realm of the Nana Benz, the women traders who built fortunes selling wax-print cloth in the decades after independence and became famous for their Mercedes-Benz cars. Inside you'll find fabric, spices, kitchenware and almost everything else; around it, the streets of the old centre turn into one big open-air market.",
+        "fr": "Le Grand Marché est le cœur commerçant de Lomé. C'est le royaume des Nana Benz, ces commerçantes qui ont fait fortune dans le pagne wax dans les décennies qui ont suivi l'indépendance et sont devenues célèbres pour leurs Mercedes-Benz. À l'intérieur, tissus, épices, ustensiles et presque tout le reste ; autour, les rues du vieux centre deviennent un immense marché à ciel ouvert."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "Mornings, before the heat and the crowds.",
+          "fr": "Le matin, avant la chaleur et la foule."
+        },
+        "wear": {
+          "en": "Light clothing and a small bag worn in front.",
+          "fr": "Vêtements légers et petit sac porté devant soi."
+        },
+        "goodToKnow": {
+          "en": "Bargaining is expected. Fabric sellers can direct you to a tailor nearby.",
+          "fr": "Le marchandage est d'usage. Les vendeuses de pagne vous indiqueront un tailleur."
+        }
+      }
     },
     {
       "id": "palais-de-lome",
@@ -393,7 +563,6 @@
       "images": [
         "local:palais-de-lome"
       ],
-      "openingHours": "Tue–Sun 10:00–18:00",
       "entryFeeXof": 2000,
       "ratingAvg": 4.7,
       "reviewCount": 403,
@@ -405,7 +574,33 @@
         "history",
         "peace",
         "art"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "10:00",
+        "close": "18:00",
+        "closedDays": [
+          1
+        ]
+      },
+      "story": {
+        "en": "Built by the German colonial administration at the turn of the 20th century, this palace housed Togo's governors and, after independence, the presidency, before falling into disuse. Restored and reopened in 2019 as the Palais de Lomé, it is now a centre for art and culture, with exhibitions, Togolese design and a botanical park that runs down to the sea.",
+        "fr": "Construit par l'administration coloniale allemande au tournant du XXe siècle, ce palais a abrité les gouverneurs du Togo puis, après l'indépendance, la présidence, avant d'être laissé à l'abandon. Restauré et rouvert en 2019 sous le nom de Palais de Lomé, c'est aujourd'hui un centre d'art et de culture, avec des expositions, du design togolais et un parc botanique qui descend jusqu'à la mer."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "Late afternoon, when the park is cooler. Check the current exhibitions before you go.",
+          "fr": "En fin d'après-midi, quand le parc est plus frais. Consultez les expositions en cours avant d'y aller."
+        },
+        "wear": {
+          "en": "Anything comfortable.",
+          "fr": "Une tenue confortable."
+        },
+        "goodToKnow": {
+          "en": "Closed on Mondays. Allow about two hours for the exhibitions and the gardens.",
+          "fr": "Fermé le lundi. Comptez environ deux heures pour les expositions et les jardins."
+        }
+      }
     },
     {
       "id": "independence-monument",
@@ -429,7 +624,6 @@
       "images": [
         "local:independence-monument"
       ],
-      "openingHours": "Open 24h",
       "entryFeeXof": 0,
       "ratingAvg": 4.2,
       "reviewCount": 298,
@@ -439,7 +633,28 @@
       "moods": [
         "history",
         "culture"
-      ]
+      ],
+      "hours": {
+        "type": "always"
+      },
+      "story": {
+        "en": "Built to mark independence on 27 April 1960 and designed by the Togolese artist Paul Ahyi, the monument rises from a large square in Lomé's administrative district. It is the focus of national celebrations every 27 April and a favourite landmark for photos at dusk.",
+        "fr": "Érigé pour l'indépendance du 27 avril 1960 et conçu par l'artiste togolais Paul Ahyi, le monument se dresse sur une grande place du quartier administratif de Lomé. Il est au cœur des célébrations nationales chaque 27 avril et un lieu prisé pour les photos au crépuscule."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "Dusk for photos, or around 27 April for Independence Day.",
+          "fr": "Au crépuscule pour les photos, ou autour du 27 avril pour la fête de l'Indépendance."
+        },
+        "wear": {
+          "en": "Anything comfortable.",
+          "fr": "Une tenue confortable."
+        },
+        "goodToKnow": {
+          "en": "Photograph the monument from the square, but avoid pointing your camera at nearby government buildings.",
+          "fr": "Photographiez le monument depuis la place, mais évitez de viser les bâtiments officiels alentour."
+        }
+      }
     },
     {
       "id": "fazao-malfakassa",
@@ -463,7 +678,6 @@
       "images": [
         "local:fazao-malfakassa"
       ],
-      "openingHours": "06:00–18:00",
       "entryFeeXof": 5000,
       "ratingAvg": 4.6,
       "reviewCount": 87,
@@ -474,7 +688,30 @@
         "nature",
         "wildlife",
         "adventure"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "06:00",
+        "close": "18:00"
+      },
+      "story": {
+        "en": "Fazao-Malfakassa is Togo's largest national park: forested hills, waterfalls and wooded savanna in the centre of the country. Wildlife is shy and best tracked with a ranger. Antelopes, monkeys and a remarkable range of birds are the usual sightings; elephants are seen only rarely.",
+        "fr": "Fazao-Malfakassa est le plus grand parc national du Togo : collines boisées, cascades et savane arborée au centre du pays. La faune est discrète et se piste mieux avec un écogarde. On y voit surtout des antilopes, des singes et une grande variété d'oiseaux ; les éléphants sont rarement observés."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "December to March, when the dry season thins the vegetation and animals gather near water.",
+          "fr": "De décembre à mars, quand la saison sèche éclaircit la végétation et que les animaux se rassemblent près de l'eau."
+        },
+        "wear": {
+          "en": "Neutral colours, long trousers, insect repellent and binoculars.",
+          "fr": "Couleurs neutres, pantalon long, anti-moustique et jumelles."
+        },
+        "goodToKnow": {
+          "en": "Arrange a ranger at the park entrance; a 4x4 is recommended.",
+          "fr": "Réservez un écogarde à l'entrée du parc ; un 4x4 est recommandé."
+        }
+      }
     },
     {
       "id": "kpime-falls",
@@ -499,7 +736,6 @@
         "local:kpime-falls",
         "local:kpime-falls-2"
       ],
-      "openingHours": "08:00–17:00",
       "entryFeeXof": 1000,
       "ratingAvg": 4.5,
       "reviewCount": 96,
@@ -509,7 +745,30 @@
       "moods": [
         "nature",
         "peace"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "story": {
+        "en": "North of Kpalimé, the Kpimé waterfall drops down a steep rock face in the hills of the Plateaux region. In the rainy season it is a roaring white ribbon; in the dry months it thins to a trickle, so timing matters. The forest around it is popular for short walks.",
+        "fr": "Au nord de Kpalimé, la cascade de Kpimé dévale une paroi rocheuse abrupte dans les collines des Plateaux. En saison des pluies, c'est un ruban blanc grondant ; en saison sèche, elle se réduit à un filet d'eau, d'où l'importance de bien choisir son moment. La forêt alentour se prête à de courtes balades."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "July to October, when the water is high.",
+          "fr": "De juillet à octobre, quand le débit est fort."
+        },
+        "wear": {
+          "en": "Walking shoes: the rocks near the pool are slippery.",
+          "fr": "Chaussures de marche : les rochers près du bassin sont glissants."
+        },
+        "goodToKnow": {
+          "en": "Combine it with Womé Falls and Mount Agou for a full day around Kpalimé.",
+          "fr": "Combinez-la avec la cascade de Womé et le mont Agou pour une journée autour de Kpalimé."
+        }
+      }
     },
     {
       "id": "chateau-viale",
@@ -531,7 +790,6 @@
         "address": "Plateau de Kloto, Kpalimé"
       },
       "images": [],
-      "openingHours": "09:00–17:00",
       "entryFeeXof": 1000,
       "ratingAvg": 4.4,
       "reviewCount": 64,
@@ -542,7 +800,30 @@
         "history",
         "peace",
         "nature"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "09:00",
+        "close": "17:00"
+      },
+      "story": {
+        "en": "Perched on the Kloto plateau above Kpalimé, Château Viale is a stone castle built in the 1940s by a Frenchman named Viale. It later passed to the Togolese state. Today it is admired mostly for its setting and its views over the forested hills towards Kpalimé.",
+        "fr": "Perché sur le plateau de Kloto au-dessus de Kpalimé, le château Viale est un château de pierre construit dans les années 1940 par un Français nommé Viale. Il est ensuite revenu à l'État togolais. On l'admire aujourd'hui surtout pour son site et sa vue sur les collines boisées vers Kpalimé."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "Clear mornings in the dry season, for the best views.",
+          "fr": "Les matinées claires de la saison sèche, pour la meilleure vue."
+        },
+        "wear": {
+          "en": "A light jacket: the plateau is cooler than the plain.",
+          "fr": "Une petite veste : le plateau est plus frais que la plaine."
+        },
+        "goodToKnow": {
+          "en": "Pair it with a walk in the Kloto forest, known for its butterflies.",
+          "fr": "Associez la visite à une balade dans la forêt de Kloto, réputée pour ses papillons."
+        }
+      }
     },
     {
       "id": "nok-caves",
@@ -564,7 +845,6 @@
         "address": "Nano, Région des Savanes"
       },
       "images": [],
-      "openingHours": "08:00–17:00",
       "entryFeeXof": 2000,
       "ratingAvg": 4.6,
       "reviewCount": 41,
@@ -575,7 +855,30 @@
         "adventure",
         "history",
         "hiking"
-      ]
+      ],
+      "hours": {
+        "type": "daily",
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "story": {
+        "en": "Near the village of Nano in the Savanes region, cliff dwellings and round clay granaries are tucked into a rock shelter high above the plain. Local tradition holds that families took refuge here in times of war. The climb is steep in places but short, and the view over the savanna is worth it.",
+        "fr": "Près du village de Nano, dans la région des Savanes, des habitations et des greniers ronds en terre se nichent dans un abri sous roche, haut au-dessus de la plaine. Selon la tradition locale, des familles s'y réfugiaient en temps de guerre. La montée est raide par endroits mais courte, et la vue sur la savane en vaut la peine."
+      },
+      "tips": {
+        "bestTime": {
+          "en": "November to February, early in the morning before the heat.",
+          "fr": "De novembre à février, tôt le matin avant la chaleur."
+        },
+        "wear": {
+          "en": "Closed shoes and water for the climb.",
+          "fr": "Chaussures fermées et eau pour la montée."
+        },
+        "goodToKnow": {
+          "en": "A guide from the village shows the way up and explains the site.",
+          "fr": "Un guide du village montre le chemin et explique le site."
+        }
+      }
     }
   ],
   "restaurants": [
@@ -900,6 +1203,338 @@
       "ratingAvg": 4.4,
       "reviewCount": 58,
       "isSponsored": false
+    }
+  ],
+  "reviews": [
+    {
+      "id": "r1",
+      "targetType": "place",
+      "targetId": "wome-falls",
+      "author": "Kossi A.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-11-02",
+      "comment": "Sentier facile et bassin magnifique. On s'est baignés, l'eau est fraîche !",
+      "status": "approved"
+    },
+    {
+      "id": "r2",
+      "targetType": "place",
+      "targetId": "wome-falls",
+      "author": "Hannah M.",
+      "rating": 5,
+      "lang": "en",
+      "date": "2026-09-14",
+      "comment": "Lush, green and full after the rains. Our guide from the village was great.",
+      "status": "approved"
+    },
+    {
+      "id": "r3",
+      "targetType": "place",
+      "targetId": "wome-falls",
+      "author": "Pierre D.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-07-20",
+      "comment": "Très beau site. Le chemin peut être glissant, prévoir de bonnes chaussures.",
+      "status": "approved"
+    },
+    {
+      "id": "r4",
+      "targetType": "place",
+      "targetId": "koutammakou",
+      "author": "Ama K.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-12-01",
+      "comment": "Un lieu unique. Notre guide Batammariba nous a fait visiter une takienta, inoubliable.",
+      "status": "approved"
+    },
+    {
+      "id": "r5",
+      "targetType": "place",
+      "targetId": "koutammakou",
+      "author": "James O.",
+      "rating": 5,
+      "lang": "en",
+      "date": "2026-11-18",
+      "comment": "Worth the long drive north. Go with a local guide, it makes all the difference.",
+      "status": "approved"
+    },
+    {
+      "id": "r6",
+      "targetType": "place",
+      "targetId": "lac-togo",
+      "author": "Sophie L.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-10-28",
+      "comment": "La traversée en pirogue au coucher du soleil, magique. Togoville est chargée d'histoire.",
+      "status": "approved"
+    },
+    {
+      "id": "r7",
+      "targetType": "place",
+      "targetId": "lac-togo",
+      "author": "Daniel E.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-08-09",
+      "comment": "Peaceful crossing and a fascinating little town. Agree the boat price first.",
+      "status": "approved"
+    },
+    {
+      "id": "r8",
+      "targetType": "place",
+      "targetId": "aneho-beach",
+      "author": "Yao T.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-11-25",
+      "comment": "Plage calme, loin du bruit de Lomé. Parfait pour une journée de repos.",
+      "status": "approved"
+    },
+    {
+      "id": "r9",
+      "targetType": "place",
+      "targetId": "aneho-beach",
+      "author": "Laura B.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-06-30",
+      "comment": "Beautiful palms and quiet sand. Currents are strong, so we stayed near the shore.",
+      "status": "approved"
+    },
+    {
+      "id": "r10",
+      "targetType": "place",
+      "targetId": "mont-agou",
+      "author": "Mawuli S.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-12-08",
+      "comment": "Montée exigeante mais la vue au sommet est incroyable. Partir tôt !",
+      "status": "approved"
+    },
+    {
+      "id": "r11",
+      "targetType": "place",
+      "targetId": "mont-agou",
+      "author": "Chris W.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-10-03",
+      "comment": "Great hike through the plantations. Clouds rolled in at the top, bring a jacket.",
+      "status": "approved"
+    },
+    {
+      "id": "r12",
+      "targetType": "place",
+      "targetId": "akodessewa",
+      "author": "Nadia R.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-09-21",
+      "comment": "Intense but fascinating. Agree the photo fee before you start.",
+      "status": "approved"
+    },
+    {
+      "id": "r13",
+      "targetType": "place",
+      "targetId": "akodessewa",
+      "author": "Edem F.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-08-15",
+      "comment": "Le guide explique très bien le vodou. Une visite qui ouvre l'esprit.",
+      "status": "approved"
+    },
+    {
+      "id": "r14",
+      "targetType": "place",
+      "targetId": "lome-beach",
+      "author": "Akosua N.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-12-12",
+      "comment": "Sunset grills and music, the best evening in Lomé.",
+      "status": "approved"
+    },
+    {
+      "id": "r15",
+      "targetType": "place",
+      "targetId": "lome-beach",
+      "author": "Julien P.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-11-05",
+      "comment": "Ambiance super le soir. Baignade déconseillée, mais la promenade vaut le coup.",
+      "status": "approved"
+    },
+    {
+      "id": "r16",
+      "targetType": "place",
+      "targetId": "grand-marche",
+      "author": "Afi D.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-11-30",
+      "comment": "Les pagnes sont superbes. Il faut négocier, mais c'est le jeu !",
+      "status": "approved"
+    },
+    {
+      "id": "r17",
+      "targetType": "place",
+      "targetId": "grand-marche",
+      "author": "Tom H.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-07-11",
+      "comment": "Chaotic in the best way. Go in the morning and keep your bag in front.",
+      "status": "approved"
+    },
+    {
+      "id": "r18",
+      "targetType": "place",
+      "targetId": "palais-de-lome",
+      "author": "Claire V.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-12-14",
+      "comment": "Bâtiment magnifiquement restauré et un parc très agréable. Belle expo de design togolais.",
+      "status": "approved"
+    },
+    {
+      "id": "r19",
+      "targetType": "place",
+      "targetId": "palais-de-lome",
+      "author": "Michael A.",
+      "rating": 5,
+      "lang": "en",
+      "date": "2026-10-19",
+      "comment": "A calm, beautiful space in the middle of the city. The gardens are lovely.",
+      "status": "approved"
+    },
+    {
+      "id": "r20",
+      "targetType": "place",
+      "targetId": "palais-de-lome",
+      "author": "Komi G.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-09-02",
+      "comment": "Très beau lieu. Attention, fermé le lundi.",
+      "status": "approved"
+    },
+    {
+      "id": "r21",
+      "targetType": "place",
+      "targetId": "independence-monument",
+      "author": "Esi B.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-11-11",
+      "comment": "Impressive at dusk. A quick but worthwhile stop.",
+      "status": "approved"
+    },
+    {
+      "id": "r22",
+      "targetType": "place",
+      "targetId": "independence-monument",
+      "author": "Marc T.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-08-27",
+      "comment": "Symbole fort de Lomé. Rapide à visiter.",
+      "status": "approved"
+    },
+    {
+      "id": "r23",
+      "targetType": "place",
+      "targetId": "fazao-malfakassa",
+      "author": "Kafui L.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-12-03",
+      "comment": "Paysages splendides et beaucoup d'oiseaux. L'écogarde était passionnant.",
+      "status": "approved"
+    },
+    {
+      "id": "r24",
+      "targetType": "place",
+      "targetId": "fazao-malfakassa",
+      "author": "Ben C.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-03-22",
+      "comment": "Beautiful hills and waterfalls. Wildlife is shy, so be patient.",
+      "status": "approved"
+    },
+    {
+      "id": "r25",
+      "targetType": "place",
+      "targetId": "kpime-falls",
+      "author": "Elom A.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-09-29",
+      "comment": "En pleine saison des pluies, la cascade est impressionnante.",
+      "status": "approved"
+    },
+    {
+      "id": "r26",
+      "targetType": "place",
+      "targetId": "kpime-falls",
+      "author": "Grace N.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-01-17",
+      "comment": "Only a trickle in January, but a lovely walk. Come in the rainy season.",
+      "status": "approved"
+    },
+    {
+      "id": "r27",
+      "targetType": "place",
+      "targetId": "chateau-viale",
+      "author": "Isabelle R.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-11-09",
+      "comment": "Vue superbe sur les collines. Prévoir une petite veste.",
+      "status": "approved"
+    },
+    {
+      "id": "r28",
+      "targetType": "place",
+      "targetId": "chateau-viale",
+      "author": "David K.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-10-12",
+      "comment": "The views are the highlight. Combine it with the Kloto forest walk.",
+      "status": "approved"
+    },
+    {
+      "id": "r29",
+      "targetType": "place",
+      "targetId": "nok-caves",
+      "author": "Lardja M.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-12-06",
+      "comment": "Montée courte mais raide, et un site vraiment étonnant. Le guide du village était top.",
+      "status": "approved"
+    },
+    {
+      "id": "r30",
+      "targetType": "place",
+      "targetId": "nok-caves",
+      "author": "Anna S.",
+      "rating": 5,
+      "lang": "en",
+      "date": "2026-02-08",
+      "comment": "A hidden gem in the north. Go early, it gets hot fast.",
+      "status": "approved"
     }
   ]
 }

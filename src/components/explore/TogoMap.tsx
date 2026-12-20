@@ -34,6 +34,8 @@ interface Props {
   origin: LatLng;
   isUserLocation: boolean;
   onOpenPlace: (id: string) => void;
+  /** Place to show selected when the map opens (from Place Details). */
+  initialSelected?: string;
 }
 
 interface Cluster {
@@ -42,6 +44,9 @@ interface Cluster {
   y: number;
   items: PlaceResult[];
 }
+
+/** Drop-pin outline (32x40 viewBox), anchored at its tip. */
+export const PIN_PATH = 'M16 0C7.2 0 0 7 0 15.7 0 27.5 16 40 16 40s16-12.5 16-24.3C32 7 24.8 0 16 0z';
 
 const PAD_X = 28;
 const PAD_TOP = 56;
@@ -58,10 +63,10 @@ const CLUSTER_CARD_H = 206;
  * Works without network or API keys. The Smart Map screen adds native
  * Google Maps / Mapbox tiles on top of this.
  */
-export function TogoMap({ results, activeRegions, origin, isUserLocation, onOpenPlace }: Props) {
+export function TogoMap({ results, activeRegions, origin, isUserLocation, onOpenPlace, initialSelected }: Props) {
   const { t, l } = useI18n();
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(initialSelected ?? null);
   const shift = useSharedValue(0);
 
   const onLayout = (e: LayoutChangeEvent) => {
@@ -301,7 +306,7 @@ function PlacePin({
       >
         <Svg width={PIN_W} height={PIN_H} viewBox="0 0 32 40">
           <Path
-            d="M16 0C7.2 0 0 7 0 15.7 0 27.5 16 40 16 40s16-12.5 16-24.3C32 7 24.8 0 16 0z"
+            d={PIN_PATH}
             fill={fill}
             stroke="#FFFFFF"
             strokeWidth={2}

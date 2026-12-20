@@ -27,3 +27,9 @@ export function formatDistance(km: number) {
 /** Opens turn-by-turn directions in Google Maps (app if installed, else web). */
 export const directionsUrl = ({ lat, lng }: LatLng) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+/** Opens navigation in Waze (app if installed, else web). */
+export const wazeUrl = ({ lat, lng }: LatLng) => `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+
+/** A shareable map link for a point. */
+export const mapLinkUrl = ({ lat, lng }: LatLng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;

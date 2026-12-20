@@ -15,6 +15,7 @@ import { I18nProvider } from './src/i18n/I18nProvider';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { FavoritesProvider } from './src/state/FavoritesProvider';
 import { LocationProvider } from './src/state/LocationProvider';
+import { ReviewsProvider } from './src/state/ReviewsProvider';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -33,9 +34,11 @@ export default function App() {
     <SafeAreaProvider>
       <I18nProvider>
         <FavoritesProvider>
-          <LocationProvider>
-            <RootNavigator />
-          </LocationProvider>
+          <ReviewsProvider>
+            <LocationProvider>
+              <RootNavigator />
+            </LocationProvider>
+          </ReviewsProvider>
         </FavoritesProvider>
       </I18nProvider>
     </SafeAreaProvider>
