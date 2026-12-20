@@ -1,0 +1,61 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BedDouble, Landmark, Mountain, Trees, UtensilsCrossed, Waves, type LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AfroPattern } from './AfroPattern';
+
+export type ImageTone = 'nature' | 'culture' | 'beach' | 'adventure' | 'restaurant' | 'hotel';
+
+const tones: Record<ImageTone, { colors: [string, string, string]; Icon: LucideIcon }> = {
+  nature: { colors: ['#0B7D5D', '#006A4E', '#082B22'], Icon: Trees },
+  culture: { colors: ['#C2410C', '#9A3412', '#431407'], Icon: Landmark },
+  beach: { colors: ['#0EA5E9', '#0F766E', '#134E4A'], Icon: Waves },
+  adventure: { colors: ['#A16207', '#3F6212', '#14532D'], Icon: Mountain },
+  restaurant: { colors: ['#F59E0B', '#C2410C', '#7C2D12'], Icon: UtensilsCrossed },
+  hotel: { colors: ['#3B82F6', '#1E3A8A', '#172554'], Icon: BedDouble },
+};
+
+interface Props {
+  uri?: string;
+  tone: ImageTone;
+  style?: StyleProp<ViewStyle>;
+  className?: string;
+  /** Size of the fallback glyph. */
+  iconSize?: number;
+  priority?: 'low' | 'normal' | 'high';
+}
+
+/**
+ * Remote photo with disk caching (expo-image). When the URL is missing or
+ * fails, it renders a branded gradient + kente motif instead of a grey box,
+ * so the layout always looks intentional, including offline.
+ */
+export function SmartImage({ uri, tone, style, className, iconSize = 44, priority = 'normal' }: Props) {
+  const [failed, setFailed] = useState(false);
+  const { colors, Icon } = tones[tone];
+  const showFallback = !uri || failed;
+
+  return (
+    <View className={`overflow-hidden ${className ?? ''}`} style={style}>
+      {showFallback ? (
+        <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}>
+          <AfroPattern />
+          <View className="absolute -bottom-3 -right-3 opacity-25">
+            <Icon size={iconSize * 2.2} color="#FFFFFF" strokeWidth={1.2} />
+          </View>
+        </LinearGradient>
+      ) : (
+        <Image
+          source={{ uri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          transition={350}
+          cachePolicy="memory-disk"
+          priority={priority}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </View>
+  );
+}

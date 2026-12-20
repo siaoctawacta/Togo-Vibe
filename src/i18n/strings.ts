@@ -1,0 +1,91 @@
+const en = {
+  tabs: { home: 'Home', explore: 'Explore', guide: 'Afiwa', profile: 'Profile' },
+  home: {
+    greeting: 'Woezɔ!',
+    greetingSub: 'Welcome to Togo',
+    searchPlaceholder: 'Places, food, stays…',
+    discover: 'Discover',
+    noResults: 'Nothing found for “{q}”. Try “Kpalimé” or “fufu”.',
+    featured: 'Featured places',
+    trending: 'Trending now in Lomé',
+    hiddenGems: 'Hidden gems',
+    hiddenGemsSub: 'Off the beaten path',
+    topEats: 'Flavors of Togo',
+    topEatsSub: 'Adémé, fufu & grilled tilapia',
+    stays: 'Rest & retreat',
+    staysSub: 'Hand-picked stays',
+    viewAll: 'View all',
+    perNight: '/ night',
+    sponsored: 'Sponsored',
+    free: 'Free',
+    reviews: 'reviews',
+  },
+  categories: {
+    all: 'All',
+    nature: 'Nature',
+    culture: 'Culture',
+    beach: 'Beaches',
+    adventure: 'Adventure',
+  },
+  kinds: { place: 'Place', restaurant: 'Eat', hotel: 'Stay' },
+  guideCta: {
+    eyebrow: 'Vibe check',
+    title: 'Tell Afiwa your mood.\nShe’ll plan the trip.',
+    body: 'Your AI local guide, fluent in Togo.',
+    moods: ['Nature & peace', 'Beach day', 'Culture & history'],
+    button: 'Ask Afiwa',
+  },
+  soon: {
+    title: 'Coming next',
+    body: 'This screen is part of the next build phase.',
+    back: 'Back to Home',
+  },
+};
+
+export type Strings = typeof en;
+
+const fr: Strings = {
+  tabs: { home: 'Accueil', explore: 'Explorer', guide: 'Afiwa', profile: 'Profil' },
+  home: {
+    greeting: 'Woezɔ !',
+    greetingSub: 'Bienvenue au Togo',
+    searchPlaceholder: 'Lieux, restos, hôtels…',
+    discover: 'Découvrir',
+    noResults: 'Aucun résultat pour « {q} ». Essayez « Kpalimé » ou « fufu ».',
+    featured: 'Lieux en vedette',
+    trending: 'Tendances à Lomé',
+    hiddenGems: 'Pépites cachées',
+    hiddenGemsSub: 'Hors des sentiers battus',
+    topEats: 'Saveurs du Togo',
+    topEatsSub: 'Adémé, fufu et tilapia braisé',
+    stays: 'Repos & évasion',
+    staysSub: 'Hébergements sélectionnés',
+    viewAll: 'Tout voir',
+    perNight: '/ nuit',
+    sponsored: 'Sponsorisé',
+    free: 'Gratuit',
+    reviews: 'avis',
+  },
+  categories: {
+    all: 'Tout',
+    nature: 'Nature',
+    culture: 'Culture',
+    beach: 'Plages',
+    adventure: 'Aventure',
+  },
+  kinds: { place: 'Lieu', restaurant: 'Resto', hotel: 'Hôtel' },
+  guideCta: {
+    eyebrow: 'Vibe check',
+    title: 'Dites votre humeur à Afiwa.\nElle planifie le voyage.',
+    body: 'Votre guide local IA, qui connaît le Togo par cœur.',
+    moods: ['Nature & calme', 'Journée plage', 'Culture & histoire'],
+    button: 'Demander à Afiwa',
+  },
+  soon: {
+    title: 'Bientôt disponible',
+    body: 'Cet écran fait partie de la prochaine phase.',
+    back: "Retour à l'accueil",
+  },
+};
+
+export const strings = { en, fr };
