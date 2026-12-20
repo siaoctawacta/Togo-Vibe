@@ -6,7 +6,7 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | --- | --- | --- | --- |
 | ![Home hero](docs/screenshots/home-hero.png) | ![Featured, Afiwa, trending](docs/screenshots/home-feeds.png) | ![Restaurants and hotels](docs/screenshots/home-eats-stays.png) | ![French UI](docs/screenshots/home-fr.png) |
 
-> The screenshots use the branded fallback artwork because the mock data has no photos yet. See [Images](#images).
+> Cards without a verified photo show the branded fallback artwork. See [Images](#images).
 
 ## Status
 
@@ -99,7 +99,11 @@ To move to a real API, replace `src/data/index.ts` with calls to the spec's endp
 
 ## Images
 
-Every `images` array is empty for now. `SmartImage` then renders a gradient in the category's colour with the kente motif, so layouts hold up without photos and offline. Add photo URLs (licensed, or from Wikimedia Commons) to the arrays and they replace the fallback automatically.
+13 openly licensed photos from Wikimedia Commons are bundled in `assets/photos/` (resized to 1080 px, 1.8 MB in total), so they also work offline. The dataset refers to them as `"local:<name>"`, and `src/data/localImages.ts` maps each name to its file. Any `https://` URL works as well.
+
+Places with no verified photo (Womé Falls, Aného Beach, Mount Agou, Grand Marché, Château Viale, Nok Caves), most restaurants and all hotels keep an empty `images` array. `SmartImage` then draws a gradient in the category's colour with the kente motif.
+
+**Licences:** the photos are CC BY, CC BY-SA or CC0. `assets/photos/CREDITS.md` lists each author and licence. The app needs an in-app credits screen before release, and CC BY-SA images must stay under that licence if edited. Replace them with commissioned photography whenever you can.
 
 ## Monetisation hooks already in the model
 

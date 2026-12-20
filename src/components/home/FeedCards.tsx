@@ -18,7 +18,7 @@ export function FeaturedPlaceCard({ place, onPress }: { place: Place; onPress: (
   return (
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={place.title}>
       <View style={shadows.card} className="h-[300px] w-[230px] overflow-hidden rounded-[28px] bg-forest-900">
-        <SmartImage uri={place.images[0]} tone={place.category} style={StyleSheet.absoluteFill} />
+        <SmartImage src={place.images[0]} tone={place.category} style={StyleSheet.absoluteFill} />
         <LinearGradient colors={bottomFade} locations={[0.35, 0.6, 1]} style={StyleSheet.absoluteFill} />
         <View className="absolute left-3 right-3 top-3 flex-row items-center justify-between">
           <GlassPill>
@@ -51,7 +51,7 @@ export function TrendingRow({ place, rank, onPress }: { place: Place; rank: numb
   return (
     <PressableScale onPress={onPress} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={place.title}>
       <View style={shadows.card} className="flex-row items-center gap-3.5 rounded-3xl bg-white p-2.5 pr-4">
-        <SmartImage uri={place.images[0]} tone={place.category} iconSize={22} className="h-[76px] w-[76px] rounded-2xl" />
+        <SmartImage src={place.images[0]} tone={place.category} iconSize={22} className="h-[76px] w-[76px] rounded-2xl" />
         <View className="flex-1">
           <Text numberOfLines={1} className="font-sans-bold text-[15px] text-ink">
             {place.title}
@@ -89,7 +89,7 @@ export function EatCard({ restaurant: r, onPress }: { restaurant: Restaurant; on
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={r.name}>
       <View style={shadows.card} className="w-[210px] rounded-[26px] bg-white p-2">
         <View className="h-[130px] overflow-hidden rounded-[20px]">
-          <SmartImage uri={r.images[0]} tone="restaurant" style={StyleSheet.absoluteFill} iconSize={30} />
+          <SmartImage src={r.images[0]} tone="restaurant" style={StyleSheet.absoluteFill} iconSize={30} />
           <View className="absolute left-2 right-2 top-2 flex-row items-center justify-between">
             {r.isSponsored ? (
               <View className="rounded-full bg-gold px-2.5 py-1">
@@ -136,7 +136,7 @@ export function StayCard({ hotel: h, onPress }: { hotel: Hotel; onPress: () => v
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={h.name}>
       <View style={shadows.card} className="w-[290px] rounded-[28px] bg-white p-2">
         <View className="h-[170px] overflow-hidden rounded-[22px]">
-          <SmartImage uri={h.images[0]} tone="hotel" style={StyleSheet.absoluteFill} />
+          <SmartImage src={h.images[0]} tone="hotel" style={StyleSheet.absoluteFill} />
           <View className="absolute left-2.5 right-2.5 top-2.5 flex-row items-center justify-between">
             <GlassPill>
               {Array.from({ length: h.stars }).map((_, i) => (
@@ -184,7 +184,7 @@ export function GemTile({ place, onPress }: { place: Place; onPress: () => void 
   return (
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={place.title} style={{ flex: 1 }}>
       <View className="aspect-[4/5] overflow-hidden rounded-3xl bg-forest-900">
-        <SmartImage uri={place.images[0]} tone={place.category} style={StyleSheet.absoluteFill} iconSize={34} />
+        <SmartImage src={place.images[0]} tone={place.category} style={StyleSheet.absoluteFill} iconSize={34} />
         <LinearGradient colors={bottomFade} locations={[0.3, 0.55, 1]} style={StyleSheet.absoluteFill} />
         <View className="absolute left-3 top-3 h-8 w-8 items-center justify-center rounded-full bg-white/90">
           <Gem size={15} color={palette.forest.DEFAULT} />

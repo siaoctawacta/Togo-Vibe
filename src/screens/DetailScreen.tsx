@@ -49,7 +49,7 @@ export function DetailScreen() {
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         <View className="h-[380px] overflow-hidden rounded-b-4xl">
-          <SmartImage uri={vm.image} tone={vm.tone} style={StyleSheet.absoluteFill} iconSize={80} priority="high" />
+          <SmartImage src={vm.image} tone={vm.tone} style={StyleSheet.absoluteFill} iconSize={80} priority="high" />
           <LinearGradient
             colors={['rgba(8,43,34,0.55)', 'rgba(8,43,34,0)', 'rgba(8,43,34,0.85)']}
             locations={[0, 0.35, 1]}

@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BedDouble, Landmark, Mountain, Trees, UtensilsCrossed, Waves, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { resolveImage } from '../data/images';
 import { AfroPattern } from './AfroPattern';
 
 export type ImageTone = 'nature' | 'culture' | 'beach' | 'adventure' | 'restaurant' | 'hotel';
@@ -17,7 +18,8 @@ const tones: Record<ImageTone, { colors: [string, string, string]; Icon: LucideI
 };
 
 interface Props {
-  uri?: string;
+  /** "local:<name>" for a bundled photo (works offline) or an https URL. */
+  src?: string;
   tone: ImageTone;
   style?: StyleProp<ViewStyle>;
   className?: string;
@@ -27,14 +29,15 @@ interface Props {
 }
 
 /**
- * Remote photo with disk caching (expo-image). When the URL is missing or
+ * Bundled or remote photo (expo-image, disk-cached). When the image is missing or
  * fails, it renders a branded gradient + kente motif instead of a grey box,
  * so the layout always looks intentional, including offline.
  */
-export function SmartImage({ uri, tone, style, className, iconSize = 44, priority = 'normal' }: Props) {
+export function SmartImage({ src, tone, style, className, iconSize = 44, priority = 'normal' }: Props) {
   const [failed, setFailed] = useState(false);
   const { colors, Icon } = tones[tone];
-  const showFallback = !uri || failed;
+  const source = resolveImage(src);
+  const showFallback = !source || failed;
 
   return (
     <View className={`overflow-hidden ${className ?? ''}`} style={style}>
@@ -47,7 +50,7 @@ export function SmartImage({ uri, tone, style, className, iconSize = 44, priorit
         </LinearGradient>
       ) : (
         <Image
-          source={{ uri }}
+          source={source}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={350}

@@ -152,7 +152,7 @@ function Slide({
         style={[{ position: 'absolute', top: 0, bottom: 0, left: -width * PARALLAX, width: width * (1 + 2 * PARALLAX) }, photoStyle]}
       >
         <SmartImage
-          uri={place.images[0]}
+          src={place.images[0]}
           tone={place.category}
           style={StyleSheet.absoluteFill}
           iconSize={90}

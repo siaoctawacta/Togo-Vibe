@@ -85,7 +85,7 @@ export function UniversalSearch({ query, onChangeQuery, onOpenHit, onOpenFilters
                   onPress={() => onOpenHit(hit)}
                   className="flex-row items-center gap-3 rounded-2xl px-2 py-2 active:bg-sand"
                 >
-                  <SmartImage uri={hit.image} tone={hit.category ?? k.tone} iconSize={14} className="h-12 w-12 rounded-xl" />
+                  <SmartImage src={hit.image} tone={hit.category ?? k.tone} iconSize={14} className="h-12 w-12 rounded-xl" />
                   <View className="flex-1">
                     <Text numberOfLines={1} className="font-sans-semibold text-[14px] text-ink">
                       {hit.title}
