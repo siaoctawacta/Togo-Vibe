@@ -889,8 +889,14 @@
       "region": "maritime",
       "cuisine": "international",
       "specialties": [
-        "African & continental",
-        "Garden terrace"
+        {
+          "en": "African & continental",
+          "fr": "Africain & continental"
+        },
+        {
+          "en": "Garden terrace",
+          "fr": "Terrasse-jardin"
+        }
       ],
       "priceTier": 2,
       "location": {
@@ -914,9 +920,18 @@
       "region": "maritime",
       "cuisine": "grill",
       "specialties": [
-        "Grills",
-        "German classics",
-        "Bè Beach"
+        {
+          "en": "Grills",
+          "fr": "Grillades"
+        },
+        {
+          "en": "German classics",
+          "fr": "Classiques allemands"
+        },
+        {
+          "en": "Bè Beach",
+          "fr": "Plage de Bè"
+        }
       ],
       "priceTier": 3,
       "location": {
@@ -940,8 +955,14 @@
       "region": "plateaux",
       "cuisine": "local",
       "specialties": [
-        "Fufu",
-        "Goat pepper soup"
+        {
+          "en": "Fufu",
+          "fr": "Foufou"
+        },
+        {
+          "en": "Goat pepper soup",
+          "fr": "Soupe de chèvre pimentée"
+        }
       ],
       "priceTier": 1,
       "location": {
@@ -965,8 +986,14 @@
       "region": "plateaux",
       "cuisine": "local",
       "specialties": [
-        "Local plates",
-        "Fresh juices"
+        {
+          "en": "Local plates",
+          "fr": "Plats locaux"
+        },
+        {
+          "en": "Fresh juices",
+          "fr": "Jus frais"
+        }
       ],
       "priceTier": 1,
       "location": {
@@ -991,9 +1018,18 @@
       "region": "maritime",
       "cuisine": "local",
       "specialties": [
-        "Adémé sauce",
-        "Akoumé",
-        "Pâte rouge"
+        {
+          "en": "Adémé sauce",
+          "fr": "Sauce adémé"
+        },
+        {
+          "en": "Akoumé",
+          "fr": "Akoumé"
+        },
+        {
+          "en": "Pâte rouge",
+          "fr": "Pâte rouge"
+        }
       ],
       "priceTier": 1,
       "location": {
@@ -1018,8 +1054,14 @@
       "region": "maritime",
       "cuisine": "seafood",
       "specialties": [
-        "Grilled tilapia",
-        "Lagoon shrimp"
+        {
+          "en": "Grilled tilapia",
+          "fr": "Tilapia braisé"
+        },
+        {
+          "en": "Lagoon shrimp",
+          "fr": "Crevettes de la lagune"
+        }
       ],
       "priceTier": 2,
       "location": {
@@ -1046,9 +1088,18 @@
       "region": "kara",
       "cuisine": "local",
       "specialties": [
-        "Fufu",
-        "Grilled guinea fowl",
-        "Tchoukoutou"
+        {
+          "en": "Fufu",
+          "fr": "Foufou"
+        },
+        {
+          "en": "Grilled guinea fowl",
+          "fr": "Pintade grillée"
+        },
+        {
+          "en": "Tchoukoutou (millet beer)",
+          "fr": "Tchoukoutou (bière de mil)"
+        }
       ],
       "priceTier": 1,
       "location": {
@@ -1064,6 +1115,166 @@
       "ratingAvg": 4.5,
       "reviewCount": 77,
       "isSponsored": false
+    },
+    {
+      "id": "la-table-du-golfe",
+      "sample": true,
+      "name": "La Table du Golfe",
+      "city": "Lomé",
+      "region": "maritime",
+      "cuisine": "international",
+      "specialties": [
+        {
+          "en": "Tasting menu",
+          "fr": "Menu dégustation"
+        },
+        {
+          "en": "Ocean view",
+          "fr": "Vue sur l'océan"
+        }
+      ],
+      "priceTier": 4,
+      "location": {
+        "lat": 6.128,
+        "lng": 1.236,
+        "address": "Boulevard du Mono, Lomé"
+      },
+      "contact": {
+        "phone": "+228 90 45 67 89",
+        "whatsapp": "+22890456789"
+      },
+      "ratingAvg": 4.8,
+      "reviewCount": 189,
+      "isSponsored": true,
+      "images": []
+    },
+    {
+      "id": "pecheurs-de-be",
+      "sample": true,
+      "name": "Les Pêcheurs de Bè",
+      "city": "Lomé",
+      "region": "maritime",
+      "cuisine": "seafood",
+      "specialties": [
+        {
+          "en": "Grilled tilapia",
+          "fr": "Tilapia braisé"
+        },
+        {
+          "en": "Gboma dessi",
+          "fr": "Gboma dessi"
+        }
+      ],
+      "priceTier": 2,
+      "location": {
+        "lat": 6.127,
+        "lng": 1.252,
+        "address": "Bè, Lomé"
+      },
+      "contact": {
+        "phone": "+228 91 78 90 12",
+        "whatsapp": "+22891789012"
+      },
+      "ratingAvg": 4.6,
+      "reviewCount": 231,
+      "isSponsored": false,
+      "images": []
+    },
+    {
+      "id": "maquis-le-baobab",
+      "sample": true,
+      "name": "Maquis Le Baobab",
+      "city": "Sokodé",
+      "region": "centrale",
+      "cuisine": "local",
+      "specialties": [
+        {
+          "en": "Fufu",
+          "fr": "Foufou"
+        },
+        {
+          "en": "Peanut soup",
+          "fr": "Sauce arachide"
+        }
+      ],
+      "priceTier": 1,
+      "location": {
+        "lat": 8.983,
+        "lng": 1.137,
+        "address": "Sokodé"
+      },
+      "contact": {
+        "phone": "+228 92 56 78 90",
+        "whatsapp": "+22892567890"
+      },
+      "ratingAvg": 4.5,
+      "reviewCount": 64,
+      "isSponsored": false,
+      "images": []
+    },
+    {
+      "id": "grillade-du-nord",
+      "sample": true,
+      "name": "Grillade du Nord",
+      "city": "Dapaong",
+      "region": "savanes",
+      "cuisine": "grill",
+      "specialties": [
+        {
+          "en": "Grilled lamb",
+          "fr": "Mouton grillé"
+        },
+        {
+          "en": "Tchoukoutou (millet beer)",
+          "fr": "Tchoukoutou (bière de mil)"
+        }
+      ],
+      "priceTier": 1,
+      "location": {
+        "lat": 10.862,
+        "lng": 0.205,
+        "address": "Dapaong"
+      },
+      "contact": {
+        "phone": "+228 93 67 89 01",
+        "whatsapp": "+22893678901"
+      },
+      "ratingAvg": 4.4,
+      "reviewCount": 51,
+      "isSponsored": false,
+      "images": []
+    },
+    {
+      "id": "cafe-des-collines",
+      "sample": true,
+      "name": "Café des Collines",
+      "city": "Kpalimé",
+      "region": "plateaux",
+      "cuisine": "international",
+      "specialties": [
+        {
+          "en": "Kpalimé coffee",
+          "fr": "Café de Kpalimé"
+        },
+        {
+          "en": "Brunch",
+          "fr": "Brunch"
+        }
+      ],
+      "priceTier": 2,
+      "location": {
+        "lat": 6.905,
+        "lng": 0.632,
+        "address": "Kpalimé"
+      },
+      "contact": {
+        "phone": "+228 90 89 01 23",
+        "whatsapp": "+22890890123"
+      },
+      "ratingAvg": 4.6,
+      "reviewCount": 88,
+      "isSponsored": false,
+      "images": []
     }
   ],
   "hotels": [

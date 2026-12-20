@@ -7,7 +7,6 @@ import {
   Map,
   Sparkles,
   UserRound,
-  UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react-native';
 import type { ReactNode } from 'react';
@@ -152,16 +151,6 @@ export function ProfileScreen() {
         </View>
       </View>
     </ComingSoon>
-  );
-}
-
-export function RestaurantsScreen() {
-  return (
-    <ComingSoon
-      title="Flavors of Togo"
-      Icon={UtensilsCrossed}
-      features={['Chips: Local fufu, Seafood, International', 'Price tiers $ to $$$$', 'Direct WhatsApp / phone CTA', 'Google Maps directions']}
-    />
   );
 }
 

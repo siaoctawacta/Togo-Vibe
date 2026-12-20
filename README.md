@@ -14,22 +14,27 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | --- | --- | --- | --- |
 | ![Photo carousel and title](docs/screenshots/place-top.png) | ![Audio guide playing](docs/screenshots/place-audio.png) | ![Opening hours and admission](docs/screenshots/place-hours.png) | ![Mini map, directions and reviews](docs/screenshots/place-map-reviews.png) |
 
+| Restaurants | Filtered | Direct contact |
+| --- | --- | --- |
+| ![Flavors of Togo with featured listings](docs/screenshots/restaurants-top.png) | ![Seafood at $$](docs/screenshots/restaurants-filtered.png) | ![Cards with WhatsApp, call and directions](docs/screenshots/restaurants-list.png) |
+
 > Cards without a verified photo show the branded fallback artwork. See [Images](#images).
 
 ## Status
 
-**Built so far: navigation structure, the Home screen, the Places (Explore) screen and Place Details.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details and Restaurants.**
 
 | Area | State |
 | --- | --- |
 | Bottom tabs: Home · Explore · Afiwa (AI guide) · Profile | Done (custom floating tab bar) |
-| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Places open the full Place Details screen; restaurants and hotels still use a basic page; the other three are placeholders listing their scope |
+| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Places open the full Place Details screen; restaurants and hotels use a basic page (restaurants with WhatsApp / call / directions); Hotels and Smart Map are placeholders listing their scope |
 | Home: hero slider, universal search, category chips, featured places, Afiwa CTA, trending in Lomé, Flavors of Togo, Rest & Retreat, hidden gems | Done |
-| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details and tabs |
+| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details, Restaurants and tabs |
 | Favourites (heart on any card) | In memory, shown as a count on Profile |
 | Places (Explore tab): search, filter drawer (sort, region, type), list/map toggle, distance badges | Done. See [Places screen](#places-screen) |
 | Place Details: carousel + full-screen viewer, audio guide, hours, admission, tips, mini map + directions, reviews, save | Done. See [Place Details](#place-details) |
-| Restaurants, hotels, full Smart Map, Afiwa chat, profile, admin portal | Next phases |
+| Restaurants ("Flavors of Togo"): cuisine chips, $–$$$$ price selector, city filter, featured listings, WhatsApp / call / directions | Done. See [Restaurants](#restaurants) |
+| Restaurant details page (dish photos, menu, reviews), hotels, full Smart Map, Afiwa chat, profile, admin portal | Next phases |
 
 ## Run it
 
@@ -84,6 +89,8 @@ src/
     hours.ts                 open-now status and weekly hours in Togo time (GMT)
     currency.ts              FCFA to EUR (fixed peg) and USD (approximate)
     photoCredits.ts          author and licence per bundled photo
+    restaurants.ts           restaurant filters (cuisine, price, city), sorting, cities
+    contact.ts               tel: and WhatsApp click-to-chat links
     togoMap.ts               generated region outlines + projection for the map
   navigation/
     RootNavigator.tsx        stack + tabs
@@ -94,11 +101,13 @@ src/
     DetailScreen.tsx         shared detail page for place / restaurant / hotel
     ExploreScreen.tsx        the Places screen (Explore tab)
     PlaceDetailScreen.tsx    Place Details
-    placeholders.tsx         Afiwa, Profile, Restaurants, Hotels, Smart Map
+    RestaurantsScreen.tsx    Flavors of Togo (restaurants)
+    placeholders.tsx         Afiwa, Profile, Hotels, Smart Map
   components/
     home/                    HeroSlider, HomeHeader, UniversalSearch, CategoryChips, FeedCards, AfiwaCta
     explore/                 PlaceListCard, FilterSheet, ViewToggle, TogoMap
     place/                   PhotoCarousel, PhotoViewer, AudioGuide, HoursCard, LocationCard, ReviewsSection, ReviewComposer
+    restaurants/             RestaurantCard, FeaturedRestaurantCard, PriceSelector, ContactActions
     SmartImage.tsx           cached photo with branded gradient fallback
     AfroPattern.tsx          kente-inspired SVG motif
     PressableScale.tsx       springy press feedback
@@ -134,6 +143,21 @@ Tapping a place anywhere in the app opens its details page.
 - **Location:** an offline mini map centred on the place, with its region highlighted and other places shown as dots. Below it are the address and distance, and **Google Maps** and **Waze** directions. Tapping the map opens the Explore map with this place selected.
 - **Reviews:** the rating summary and the latest reviews. "Write a review" takes 1–5 stars and a comment. New reviews show to their author as "Awaiting moderation", matching the spec's moderation queue. They are kept in memory until the backend (`POST /api/v1/reviews`, signed-in users) exists.
 - **Nearby** places, with **Save** and **Directions** pinned at the bottom of the screen and **Share** in the header.
+
+## Restaurants
+
+"View all" next to **Flavors of Togo** on Home opens the restaurant directory.
+
+- **Search** matches restaurant names, dishes (in English and French, so "fufu" and "foufou" both work), towns and cuisine words such as "poisson" or "grill".
+- **Cuisine chips:** Local & fufu, Seafood, Grills and International.
+- **Price selector:** $ to $$$$. You can pick several tiers; picking one shows what it means (for example "$$ · Casual").
+- **City chips** with counts, plus the "Use my location" chip for distances.
+- **Featured:** a carousel of sponsored restaurants, shown when no filters are on (Featured Listings revenue). Sponsored places also come first under "Top picks". You can also sort by Nearest or Cheapest.
+- **Every card** has **WhatsApp** (click-to-chat with a "book a table" message in the user's language), **Call** and **Directions** (Google Maps). The restaurant detail page has the same buttons.
+
+**Sample phone numbers:** the restaurant numbers in the mock data are placeholders and could belong to real people. Until a restaurant's `contact.verified` is `true`, WhatsApp and Call ask for confirmation before opening. Set `verified: true` only after you have confirmed the number with the business.
+
+The directory has 12 restaurants. Five more sample entries (marked `"sample": true`) were added to cover fine dining, seafood in Lomé, and Sokodé, Dapaong and Kpalimé. Restaurants without a photo show artwork in their cuisine's colour.
 
 ## Brand palette
 

@@ -25,8 +25,8 @@ interface Props {
 
 /** One search box for places, restaurants and hotels, with live results. */
 export function UniversalSearch({ query, onChangeQuery, onOpenHit, onOpenFilters }: Props) {
-  const { t } = useI18n();
-  const hits = useMemo(() => searchAll(query, 6), [query]);
+  const { t, lang } = useI18n();
+  const hits = useMemo(() => searchAll(query, 6, lang), [query, lang]);
   const showPanel = query.trim().length >= 2;
 
   return (

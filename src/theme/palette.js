@@ -33,6 +33,12 @@ const palette = {
     DEFAULT: '#2563EB', // Hotel pins
     50: '#DBEAFE',
   },
+  // Third-party brand colour for the WhatsApp button only.
+  whatsapp: {
+    DEFAULT: '#25D366',
+    700: '#128C4B', // text/icons on white (AA)
+    50: '#E7F9EE',
+  },
   ink: {
     DEFAULT: '#121212',
     800: '#1F2937',

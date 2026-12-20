@@ -6,7 +6,8 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SmartImage, type ImageTone } from '../components/SmartImage';
+import { ContactActions } from '../components/restaurants/ContactActions';
+import { cuisineTone, SmartImage, type ImageTone } from '../components/SmartImage';
 import { PriceTier, Rating, SaveButton } from '../components/ui';
 import { formatXof, getHotel, getRestaurant } from '../data';
 import { useI18n } from '../i18n/I18nProvider';
@@ -38,7 +39,8 @@ function BasicDetail({ kind, id }: { kind: 'restaurant' | 'hotel'; id: string })
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { l, t } = useI18n();
-  const vm = toViewModel(params.kind, params.id, l, t.home.free, t.explore.feeVaries, t.home.perNight);
+  const vm = toViewModel(params.kind, params.id, l, t.home.perNight);
+  const restaurant = kind === 'restaurant' ? getRestaurant(id) : undefined;
 
   if (!vm) {
     return (
@@ -96,8 +98,15 @@ function BasicDetail({ kind, id }: { kind: 'restaurant' | 'hotel'; id: string })
             ))}
           </View>
           {vm.body ? <Text className="mt-6 font-sans text-[15px] leading-6 text-ink-800">{vm.body}</Text> : null}
+          {restaurant && (
+            <View className="mt-6">
+              <ContactActions restaurant={restaurant} />
+            </View>
+          )}
           <Text className="mt-6 font-sans text-[12px] text-ink-400">
-            Gallery, menu, booking and reviews arrive with the Restaurants and Hotels screens.
+            {kind === 'restaurant'
+              ? 'Photos of dishes, the menu and reviews arrive with the restaurant details page.'
+              : 'Gallery, booking and reviews arrive with the Hotels screen.'}
           </Text>
         </Animated.View>
       </ScrollView>
@@ -109,8 +118,6 @@ function toViewModel(
   kind: 'restaurant' | 'hotel',
   id: string,
   l: ReturnType<typeof useI18n>['l'],
-  freeLabel: string,
-  variesLabel: string,
   perNight: string,
 ): ViewModel | null {
   if (kind === 'restaurant') {
@@ -119,11 +126,11 @@ function toViewModel(
     return {
       title: r.name,
       image: r.images[0],
-      tone: 'restaurant',
+      tone: cuisineTone(r.cuisine),
       location: r.city,
       rating: r.ratingAvg,
       reviews: r.reviewCount,
-      body: r.specialties.join(' · '),
+      body: r.specialties.map(l).join(' · '),
       facts: [
         { Icon: Ticket, label: 'Price', value: <PriceTier tier={r.priceTier} /> },
         { Icon: Phone, label: 'Phone', value: r.contact.phone },

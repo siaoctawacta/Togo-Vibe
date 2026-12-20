@@ -1,12 +1,34 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BedDouble, Landmark, Mountain, Trees, UtensilsCrossed, Waves, type LucideIcon } from 'lucide-react-native';
+import {
+  BedDouble,
+  Fish,
+  Flame,
+  Globe,
+  Landmark,
+  Mountain,
+  Soup,
+  Trees,
+  UtensilsCrossed,
+  Waves,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { resolveImage } from '../data/images';
 import { AfroPattern } from './AfroPattern';
 
-export type ImageTone = 'nature' | 'culture' | 'beach' | 'adventure' | 'restaurant' | 'hotel';
+export type ImageTone =
+  | 'nature'
+  | 'culture'
+  | 'beach'
+  | 'adventure'
+  | 'restaurant'
+  | 'hotel'
+  | 'food-local'
+  | 'food-seafood'
+  | 'food-grill'
+  | 'food-international';
 
 const tones: Record<ImageTone, { colors: [string, string, string]; Icon: LucideIcon }> = {
   nature: { colors: ['#0B7D5D', '#006A4E', '#082B22'], Icon: Trees },
@@ -15,7 +37,15 @@ const tones: Record<ImageTone, { colors: [string, string, string]; Icon: LucideI
   adventure: { colors: ['#A16207', '#3F6212', '#14532D'], Icon: Mountain },
   restaurant: { colors: ['#F59E0B', '#C2410C', '#7C2D12'], Icon: UtensilsCrossed },
   hotel: { colors: ['#3B82F6', '#1E3A8A', '#172554'], Icon: BedDouble },
+  // Restaurants without a photo, one look per cuisine (same icons as the cuisine chips).
+  'food-local': { colors: ['#F59E0B', '#C2410C', '#7C2D12'], Icon: Soup },
+  'food-seafood': { colors: ['#38BDF8', '#0369A1', '#0C4A6E'], Icon: Fish },
+  'food-grill': { colors: ['#EF4444', '#991B1B', '#450A0A'], Icon: Flame },
+  'food-international': { colors: ['#B45309', '#78350F', '#292524'], Icon: Globe },
 };
+
+/** Fallback artwork tone for a restaurant's cuisine. */
+export const cuisineTone = (cuisine: 'local' | 'seafood' | 'grill' | 'international'): ImageTone => `food-${cuisine}`;
 
 interface Props {
   /** "local:<name>" for a bundled photo (works offline) or an https URL. */

@@ -1,6 +1,6 @@
 import { haversineKm } from './geo';
 import raw from './togo.json';
-import type { EntityKind, Hotel, Place, PlaceCategory, Restaurant, TogoDataset } from './types';
+import type { EntityKind, Hotel, Lang, Place, PlaceCategory, Restaurant, TogoDataset } from './types';
 
 // The JSON is the mock backend. Swap this module for API calls
 // (GET /api/v1/places, /restaurants, /hotels) without touching screens.
@@ -73,7 +73,7 @@ const scoreFields = (query: string, primary: string, secondary: string[]) => {
   return 0;
 };
 
-export function searchAll(query: string, limit = 8): SearchHit[] {
+export function searchAll(query: string, limit = 8, lang: Lang = 'en'): SearchHit[] {
   if (normalize(query).length < 2) return [];
 
   const placeHits = data.places.map((p: Place) => ({
@@ -89,9 +89,9 @@ export function searchAll(query: string, limit = 8): SearchHit[] {
     kind: 'restaurant' as const,
     id: r.id,
     title: r.name,
-    subtitle: `${r.city} · ${r.specialties[0]}`,
+    subtitle: `${r.city} · ${r.specialties[0][lang]}`,
     image: r.images[0],
-    score: scoreFields(query, r.name, [r.city, r.region, r.cuisine, ...r.specialties]),
+    score: scoreFields(query, r.name, [r.city, r.region, r.cuisine, ...r.specialties.flatMap((s) => [s.en, s.fr])]),
   }));
   const stayHits = data.hotels.map((h: Hotel) => ({
     kind: 'hotel' as const,

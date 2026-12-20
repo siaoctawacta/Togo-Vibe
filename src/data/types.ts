@@ -72,12 +72,17 @@ export interface Restaurant {
   city: string;
   region: RegionId;
   cuisine: Cuisine;
-  specialties: string[];
+  /** Signature dishes, shown on cards and searched. */
+  specialties: Localized[];
   /** 1 = $, 4 = $$$$ */
   priceTier: 1 | 2 | 3 | 4;
   location: GeoPoint;
   images: string[];
-  contact: { phone: string; whatsapp: string };
+  /**
+   * `verified` must be true once the number is confirmed with the business.
+   * Until then the app asks before calling, since sample numbers may belong to someone else.
+   */
+  contact: { phone: string; whatsapp: string; verified?: boolean };
   ratingAvg: number;
   reviewCount: number;
   isSponsored: boolean;

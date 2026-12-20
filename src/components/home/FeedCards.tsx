@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { palette } from '../../theme/palette';
 import { shadows } from '../../theme/shadows';
 import { PressableScale } from '../PressableScale';
-import { SmartImage } from '../SmartImage';
+import { cuisineTone, SmartImage } from '../SmartImage';
 import { GlassPill, PriceTier, Rating, SaveButton } from '../ui';
 
 const bottomFade = ['rgba(8,43,34,0)', 'rgba(8,43,34,0.25)', 'rgba(8,43,34,0.9)'] as const;
@@ -75,13 +75,6 @@ export function TrendingRow({ place, rank, onPress }: { place: Place; rank: numb
   );
 }
 
-const cuisineLabel: Record<Restaurant['cuisine'], { en: string; fr: string }> = {
-  local: { en: 'Local', fr: 'Local' },
-  seafood: { en: 'Seafood', fr: 'Fruits de mer' },
-  international: { en: 'International', fr: 'International' },
-  grill: { en: 'Grill', fr: 'Grillades' },
-};
-
 /** Restaurant card for "Flavors of Togo". */
 export function EatCard({ restaurant: r, onPress }: { restaurant: Restaurant; onPress: () => void }) {
   const { l, t } = useI18n();
@@ -89,7 +82,7 @@ export function EatCard({ restaurant: r, onPress }: { restaurant: Restaurant; on
     <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={r.name}>
       <View style={shadows.card} className="w-[210px] rounded-[26px] bg-white p-2">
         <View className="h-[130px] overflow-hidden rounded-[20px]">
-          <SmartImage src={r.images[0]} tone="restaurant" style={StyleSheet.absoluteFill} iconSize={30} />
+          <SmartImage src={r.images[0]} tone={cuisineTone(r.cuisine)} style={StyleSheet.absoluteFill} iconSize={30} />
           <View className="absolute left-2 right-2 top-2 flex-row items-center justify-between">
             {r.isSponsored ? (
               <View className="rounded-full bg-gold px-2.5 py-1">
@@ -106,7 +99,7 @@ export function EatCard({ restaurant: r, onPress }: { restaurant: Restaurant; on
         <View className="px-2 pb-2 pt-3">
           <View className="flex-row items-center justify-between">
             <Text className="font-sans-bold text-[11px] uppercase tracking-wider text-amber">
-              {l(cuisineLabel[r.cuisine])}
+              {t.restaurants.cuisineShort[r.cuisine]}
             </Text>
             <PriceTier tier={r.priceTier} />
           </View>
@@ -114,7 +107,7 @@ export function EatCard({ restaurant: r, onPress }: { restaurant: Restaurant; on
             {r.name}
           </Text>
           <Text numberOfLines={1} className="mt-0.5 font-sans text-[12px] text-ink-500">
-            {r.specialties.join(' · ')}
+            {r.specialties.map(l).join(' · ')}
           </Text>
           <View className="mt-2 flex-row items-center justify-between">
             <View className="flex-row items-center gap-1">

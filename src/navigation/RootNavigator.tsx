@@ -4,11 +4,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { DetailScreen } from '../screens/DetailScreen';
 import { ExploreScreen } from '../screens/ExploreScreen';
 import { HomeScreen } from '../screens/HomeScreen';
+import { RestaurantsScreen } from '../screens/RestaurantsScreen';
 import {
   GuideScreen,
   HotelsScreen,
   ProfileScreen,
-  RestaurantsScreen,
   SmartMapScreen,
 } from '../screens/placeholders';
 import { palette } from '../theme/palette';

@@ -6,6 +6,7 @@ export declare const palette: {
   scarlet: Shades;
   amber: Shades;
   lagoon: Shades;
+  whatsapp: Shades;
   ink: Shades;
   sand: Shades;
 };
