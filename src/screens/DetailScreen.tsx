@@ -8,9 +8,10 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SmartImage, type ImageTone } from '../components/SmartImage';
 import { PriceTier, Rating, SaveButton } from '../components/ui';
-import { entryFeeLabel, formatXof, getHotel, getPlace, getRestaurant } from '../data';
+import { formatXof, getHotel, getRestaurant } from '../data';
 import { useI18n } from '../i18n/I18nProvider';
 import type { RootStackParamList } from '../navigation/types';
+import { PlaceDetailScreen } from './PlaceDetailScreen';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -25,12 +26,15 @@ interface ViewModel {
   facts: { Icon: typeof Clock; label: string; value: ReactNode }[];
 }
 
-/**
- * Lightweight detail page shared by places, restaurants and hotels.
- * The full version (carousel, map + directions, audio guide, reviews) is next phase.
- */
+/** Places get the full Place Details screen; restaurants and hotels keep this page until their own screens. */
 export function DetailScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Detail'>>();
+  return params.kind === 'place' ? <PlaceDetailScreen id={params.id} /> : <BasicDetail kind={params.kind} id={params.id} />;
+}
+
+/** Lightweight detail page for restaurants and hotels. */
+function BasicDetail({ kind, id }: { kind: 'restaurant' | 'hotel'; id: string }) {
+  const params = { kind, id };
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { l, t } = useI18n();
@@ -93,7 +97,7 @@ export function DetailScreen() {
           </View>
           {vm.body ? <Text className="mt-6 font-sans text-[15px] leading-6 text-ink-800">{vm.body}</Text> : null}
           <Text className="mt-6 font-sans text-[12px] text-ink-400">
-            Gallery, map with directions, audio guide and reviews arrive with the full detail screen.
+            Gallery, menu, booking and reviews arrive with the Restaurants and Hotels screens.
           </Text>
         </Animated.View>
       </ScrollView>
@@ -102,30 +106,13 @@ export function DetailScreen() {
 }
 
 function toViewModel(
-  kind: RootStackParamList['Detail']['kind'],
+  kind: 'restaurant' | 'hotel',
   id: string,
   l: ReturnType<typeof useI18n>['l'],
   freeLabel: string,
   variesLabel: string,
   perNight: string,
 ): ViewModel | null {
-  if (kind === 'place') {
-    const p = getPlace(id);
-    if (!p) return null;
-    return {
-      title: p.title,
-      image: p.images[0],
-      tone: p.category,
-      location: p.city,
-      rating: p.ratingAvg,
-      reviews: p.reviewCount,
-      body: l(p.description),
-      facts: [
-        { Icon: Clock, label: 'Hours', value: p.openingHours },
-        { Icon: Ticket, label: 'Entry', value: entryFeeLabel(p.entryFeeXof, { free: freeLabel, varies: variesLabel }) },
-      ],
-    };
-  }
   if (kind === 'restaurant') {
     const r = getRestaurant(id);
     if (!r) return null;

@@ -9,6 +9,7 @@ import { palette } from '../../theme/palette';
 import { shadows } from '../../theme/shadows';
 import { categoryIcons } from '../home/CategoryChips';
 import { PressableScale } from '../PressableScale';
+import { hoursLabel, toneColor } from '../place/hoursLabel';
 import { SmartImage } from '../SmartImage';
 import { GlassPill, Rating, SaveButton } from '../ui';
 
@@ -18,6 +19,7 @@ export function PlaceListCard({ result, onPress }: { result: PlaceResult; onPres
   const { t, l } = useI18n();
   const CategoryIcon = categoryIcons[place.category];
   const region = regionName(place.region);
+  const hours = hoursLabel(place.hours, t);
 
   return (
     <PressableScale onPress={onPress} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={place.title}>
@@ -69,9 +71,9 @@ export function PlaceListCard({ result, onPress }: { result: PlaceResult; onPres
               </Text>
             </View>
             <View className="flex-1 flex-row items-center gap-1.5">
-              <Clock size={14} color={palette.forest.DEFAULT} />
-              <Text numberOfLines={1} className="flex-1 font-sans-semibold text-[12px] text-ink-800">
-                {place.openingHours}
+              <Clock size={14} color={toneColor[hours.tone]} />
+              <Text numberOfLines={1} style={{ color: toneColor[hours.tone] }} className="flex-1 font-sans-semibold text-[12px]">
+                {hours.text}
               </Text>
             </View>
           </View>

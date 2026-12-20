@@ -1,3 +1,4 @@
+import { haversineKm } from './geo';
 import raw from './togo.json';
 import type { EntityKind, Hotel, Place, PlaceCategory, Restaurant, TogoDataset } from './types';
 
@@ -8,6 +9,15 @@ export const data = raw as unknown as TogoDataset;
 export const getPlace = (id: string) => data.places.find((p) => p.id === id);
 export const getRestaurant = (id: string) => data.restaurants.find((r) => r.id === id);
 export const getHotel = (id: string) => data.hotels.find((h) => h.id === id);
+
+/** Closest other places to a place (straight-line km), nearest first. */
+export function nearbyPlaces(place: Place, limit = 4) {
+  return data.places
+    .filter((p) => p.id !== place.id)
+    .map((p) => ({ place: p, distanceKm: haversineKm(place.location, p.location) }))
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit);
+}
 
 const byRating = <T extends { ratingAvg: number; reviewCount: number }>(a: T, b: T) =>
   b.ratingAvg - a.ratingAvg || b.reviewCount - a.reviewCount;

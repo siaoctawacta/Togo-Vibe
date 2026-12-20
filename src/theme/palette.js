@@ -27,6 +27,7 @@ const palette = {
   amber: {
     DEFAULT: '#F59E0B', // Food pins
     50: '#FEF3C7',
+    700: '#B45309', // "closing soon" text (AA contrast on white)
   },
   lagoon: {
     DEFAULT: '#2563EB', // Hotel pins

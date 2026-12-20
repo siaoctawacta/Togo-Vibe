@@ -25,6 +25,21 @@ export interface HeroSlide {
   headline: Localized;
 }
 
+/**
+ * Opening hours in Togo time (UTC+0 all year, no daylight saving).
+ * `closedDays` uses 0 = Sunday … 6 = Saturday.
+ */
+export type OpeningHours =
+  | { type: 'daily'; open: string; close: string; closedDays?: number[] }
+  | { type: 'always' }
+  | { type: 'daylight' };
+
+export interface VisitTips {
+  bestTime: Localized;
+  wear: Localized;
+  goodToKnow: Localized;
+}
+
 export interface Place {
   id: string;
   title: string;
@@ -33,9 +48,12 @@ export interface Place {
   category: PlaceCategory;
   tagline: Localized;
   description: Localized;
+  /** Longer history & culture text, also read aloud by the audio guide. */
+  story: Localized;
+  tips: VisitTips;
   location: GeoPoint;
   images: string[];
-  openingHours: string;
+  hours: OpeningHours;
   /** null = free with a guide / price varies; 0 = free */
   entryFeeXof: number | null;
   ratingAvg: number;
@@ -86,10 +104,26 @@ export interface Hotel {
 
 export type EntityKind = 'place' | 'restaurant' | 'hotel';
 
+/** Mirrors the spec's `reviews` collection. Only approved reviews are public. */
+export interface Review {
+  id: string;
+  targetType: EntityKind;
+  targetId: string;
+  author: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  comment: string;
+  /** Language the review was written in. */
+  lang: Lang;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  status: 'approved' | 'pending';
+}
+
 export interface TogoDataset {
   regions: Region[];
   heroSlides: HeroSlide[];
   places: Place[];
   restaurants: Restaurant[];
   hotels: Hotel[];
+  reviews: Review[];
 }

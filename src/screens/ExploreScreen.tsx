@@ -54,9 +54,22 @@ export function ExploreScreen() {
       }));
     }
   }
+  // "Show on the Explore map" from Place Details: all places, map view, that pin selected.
+  // The counter remounts the map so the same place can be focused again later.
+  const paramFocus = route.params?.focus;
+  const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
+  const [consumedFocus, setConsumedFocus] = useState<string | undefined>(undefined);
+  if (paramFocus !== consumedFocus) {
+    setConsumedFocus(paramFocus);
+    if (paramFocus) {
+      setFilters(emptyFilters);
+      setView('map');
+      setFocus((f) => ({ id: paramFocus, n: (f?.n ?? 0) + 1 }));
+    }
+  }
   useEffect(() => {
-    if (paramKey) navigation.setParams({ category: undefined, region: undefined } as never);
-  }, [paramKey, navigation]);
+    if (paramKey || paramFocus) navigation.setParams({ category: undefined, region: undefined, focus: undefined } as never);
+  }, [paramKey, paramFocus, navigation]);
 
   const results = useMemo(() => filterPlaces(filters, origin), [filters, origin]);
   const badge = activeFilterCount(filters);
@@ -215,7 +228,7 @@ export function ExploreScreen() {
         </Animated.View>
       ) : (
         <Animated.View
-          key="map"
+          key={`map-${focus?.n ?? 0}`}
           entering={FadeIn.duration(260)}
           exiting={FadeOut.duration(150)}
           className="mt-2 flex-1"
@@ -226,6 +239,7 @@ export function ExploreScreen() {
             origin={origin}
             isUserLocation={isUserLocation}
             onOpenPlace={openPlace}
+            initialSelected={focus?.id}
           />
         </Animated.View>
       )}
