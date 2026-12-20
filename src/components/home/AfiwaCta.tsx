@@ -20,7 +20,7 @@ export function AfiwaCta({ onAsk }: { onAsk: (mood?: string) => void }) {
   const pulse = useSharedValue(0);
 
   useEffect(() => {
-    pulse.value = withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), -1, false);
+    pulse.set(withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), -1, false));
   }, [pulse]);
 
   // Expanding "pulse" ring behind the sparkle: the app's namesake motion.

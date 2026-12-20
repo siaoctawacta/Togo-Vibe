@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider } from './src/i18n/I18nProvider';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { FavoritesProvider } from './src/state/FavoritesProvider';
+import { LocationProvider } from './src/state/LocationProvider';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -32,7 +33,9 @@ export default function App() {
     <SafeAreaProvider>
       <I18nProvider>
         <FavoritesProvider>
-          <RootNavigator />
+          <LocationProvider>
+            <RootNavigator />
+          </LocationProvider>
         </FavoritesProvider>
       </I18nProvider>
     </SafeAreaProvider>

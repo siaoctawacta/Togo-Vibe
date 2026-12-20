@@ -26,7 +26,16 @@
     },
     "plugins": [
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TogoPulse uses your location to show how far places are from you.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false
+        }
+      ]
     ],
     "scheme": "togopulse"
   }

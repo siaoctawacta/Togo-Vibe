@@ -8,7 +8,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SmartImage, type ImageTone } from '../components/SmartImage';
 import { PriceTier, Rating, SaveButton } from '../components/ui';
-import { formatXof, getHotel, getPlace, getRestaurant } from '../data';
+import { entryFeeLabel, formatXof, getHotel, getPlace, getRestaurant } from '../data';
 import { useI18n } from '../i18n/I18nProvider';
 import type { RootStackParamList } from '../navigation/types';
 import { palette } from '../theme/palette';
@@ -34,7 +34,7 @@ export function DetailScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { l, t } = useI18n();
-  const vm = toViewModel(params.kind, params.id, l, t.home.free, t.home.perNight);
+  const vm = toViewModel(params.kind, params.id, l, t.home.free, t.explore.feeVaries, t.home.perNight);
 
   if (!vm) {
     return (
@@ -106,6 +106,7 @@ function toViewModel(
   id: string,
   l: ReturnType<typeof useI18n>['l'],
   freeLabel: string,
+  variesLabel: string,
   perNight: string,
 ): ViewModel | null {
   if (kind === 'place') {
@@ -121,7 +122,7 @@ function toViewModel(
       body: l(p.description),
       facts: [
         { Icon: Clock, label: 'Hours', value: p.openingHours },
-        { Icon: Ticket, label: 'Entry', value: p.entryFeeXof ? formatXof(p.entryFeeXof) : freeLabel },
+        { Icon: Ticket, label: 'Entry', value: entryFeeLabel(p.entryFeeXof, { free: freeLabel, varies: variesLabel }) },
       ],
     };
   }

@@ -19,9 +19,9 @@ export type RootStackParamList = {
 };
 
 declare global {
-  // Types every useNavigation() call in the app.
-  // eslint-disable-next-line @typescript-eslint/no-namespace
+  // Types every useNavigation() call in the app (React Navigation's documented pattern).
   namespace ReactNavigation {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     interface RootParamList extends RootStackParamList {}
   }
 }

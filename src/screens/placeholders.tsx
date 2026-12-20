@@ -4,7 +4,6 @@ import {
   BedDouble,
   Check,
   ChevronLeft,
-  Compass,
   Map,
   Sparkles,
   UserRound,
@@ -94,24 +93,6 @@ function ComingSoon({
         </View>
       </ScrollView>
     </View>
-  );
-}
-
-export function ExploreScreen() {
-  const { t } = useI18n();
-  const { params } = useRoute<RouteProp<TabParamList, 'Explore'>>();
-  return (
-    <ComingSoon
-      isTab
-      title={t.tabs.explore}
-      Icon={Compass}
-      features={[
-        'Grand Marché finder: Beaches, Mountains, Historical sites',
-        'Filter drawer: Maritime, Plateaux, Centrale, Kara, Savanes',
-        'List / Map toggle with distance badges',
-        ...(params?.category ? [`Opened with category filter: ${params.category}`] : []),
-      ]}
-    />
   );
 }
 

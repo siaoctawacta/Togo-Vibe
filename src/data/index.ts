@@ -101,3 +101,7 @@ export function searchAll(query: string, limit = 8): SearchHit[] {
 /** 145000 -> "145 000 FCFA" (manual grouping: Intl support varies across Hermes builds). */
 export const formatXof = (amount: number) =>
   `${String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`;
+
+/** Entry fee label: null means the price varies (guide, negotiation), 0 means free. */
+export const entryFeeLabel = (fee: number | null, labels: { free: string; varies: string }) =>
+  fee === null ? labels.varies : fee === 0 ? labels.free : formatXof(fee);

@@ -7,6 +7,13 @@ import { PressableScale } from '../PressableScale';
 
 export type CategoryFilter = PlaceCategory | 'all';
 
+export const categoryIcons: Record<PlaceCategory, LucideIcon> = {
+  nature: Trees,
+  culture: Landmark,
+  beach: Waves,
+  adventure: Mountain,
+};
+
 const chips: { id: CategoryFilter; Icon: LucideIcon }[] = [
   { id: 'all', Icon: LayoutGrid },
   { id: 'nature', Icon: Trees },

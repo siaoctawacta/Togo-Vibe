@@ -24,11 +24,11 @@ export function PressableScale({ children, scaleTo = 0.96, onPressIn, onPressOut
       {...rest}
       style={[style, animatedStyle]}
       onPressIn={(e) => {
-        scale.value = withSpring(scaleTo, { damping: 18, stiffness: 320 });
+        scale.set(withSpring(scaleTo, { damping: 18, stiffness: 320 }));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.value = withSpring(1, { damping: 14, stiffness: 260 });
+        scale.set(withSpring(1, { damping: 14, stiffness: 260 }));
         onPressOut?.(e);
       }}
     >

@@ -48,7 +48,7 @@ export function SaveButton({ kind, id, size = 34 }: { kind: EntityKind; id: stri
       accessibilityLabel={saved ? 'Remove from favourites' : 'Save to favourites'}
       hitSlop={8}
       onPress={() => {
-        scale.value = withSequence(withSpring(1.3, { damping: 6 }), withSpring(1));
+        scale.set(withSequence(withSpring(1.3, { damping: 6 }), withSpring(1)));
         toggle(kind, id);
       }}
     >
