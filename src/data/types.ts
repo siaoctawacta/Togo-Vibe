@@ -129,7 +129,35 @@ export interface Hotel {
   isSponsored: boolean;
 }
 
-export type EntityKind = 'place' | 'restaurant' | 'hotel';
+/** `spot`: a listing from the open-data spots set (src/data/spots.json). */
+export type EntityKind = 'place' | 'restaurant' | 'hotel' | 'spot';
+
+/**
+ * A spot from open data (Overture Maps), an editorial entry (a festival, a
+ * ceremony, a landmark that is not a business) or a flagged sample.
+ */
+export interface Spot {
+  id: string;
+  name: string;
+  /** Subcategory id from src/data/categories.ts. */
+  sub: string;
+  city: string;
+  region: RegionId;
+  lat: number;
+  lng: number;
+  address?: string;
+  phone?: string;
+  website?: string;
+  /** Usually a Facebook page. */
+  social?: string;
+  source: 'overture' | 'editorial' | 'sample';
+  /** The pin is only neighbourhood- or town-level. */
+  approx?: boolean;
+  sample?: boolean;
+  /** Events: the usual season. */
+  when?: Localized;
+  about?: Localized;
+}
 
 /** Mirrors the spec's `reviews` collection. Only approved reviews are public. */
 export interface Review {

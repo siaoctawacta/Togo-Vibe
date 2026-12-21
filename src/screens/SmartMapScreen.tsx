@@ -1,7 +1,7 @@
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronLeft, LocateFixed, Maximize, Minus, Plus, Search, X, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,11 +10,14 @@ import { MapCanvas } from '../components/map/MapCanvas';
 import { layerColor } from '../components/map/MapPin';
 import { MapPreviewCard } from '../components/map/MapPreviewCard';
 import { MapSheet, SHEET_PEEK } from '../components/map/MapSheet';
+import { categoryIcons, subIcons, vibeColors } from '../components/vibes/icons';
+import { getCategory, getSubcategory } from '../data/categories';
 import type { MapCanvasHandle } from '../components/map/types';
 import { haversineKm } from '../data/geo';
 import {
   filterMapItems,
   fitItems,
+  type VibeFilter,
   focusView,
   itemKey,
   itemsInView,
@@ -40,8 +43,9 @@ const TOP_BAR_H = 118;
 const COUNTS = layerCounts();
 
 /**
- * Smart Map: every place, restaurant and hotel on one native map, with the
- * spec's pin colours (emerald places, amber food, blue stays), zoom-aware
+ * Smart Map: every place, restaurant, hotel and local spot on one native map,
+ * with the spec's pin colours (emerald places, amber food, blue stays; spots
+ * in their category's colour), an optional category filter, zoom-aware
  * clusters, layer chips, search, region shortcuts, "locate me", a list of
  * what is in view, and a preview card with the next step for each listing.
  */
@@ -54,19 +58,29 @@ export function SmartMapScreen() {
   const m = t.smartMap;
   const { origin, isUserLocation, status, request } = useLocation();
   const map = useRef<MapCanvasHandle>(null);
+  const chipRow = useRef<ComponentRef<typeof ScrollView>>(null);
+  const chipRowPlaced = useRef(false);
 
   const focusKey = params?.focus ? itemKey(params.focus.kind, params.focus.id) : null;
   const focusItem = MAP_ITEMS.find((i) => i.key === focusKey);
-  const [initialRegion] = useState<MapRegion>(() => (focusItem ? focusView(focusItem.location, 0.1) : TOGO_REGION));
+  // A category opened from its screen frames its own listings rather than all of Togo.
+  const [initialRegion] = useState<MapRegion>(() =>
+    focusItem
+      ? focusView(focusItem.location, 0.1)
+      : params?.vibe
+        ? fitItems(filterMapItems(MAP_LAYERS, '', params.vibe))
+        : TOGO_REGION,
+  );
   const [region, setRegion] = useState<MapRegion>(initialRegion);
   const [layer, setLayer] = useState<MapLayer | 'all'>(focusItem?.kind ?? params?.layer ?? 'all');
   const [query, setQuery] = useState('');
+  const [vibe, setVibe] = useState<VibeFilter>(params?.vibe ?? null);
   const [selectedKey, setSelectedKey] = useState<string | null>(focusItem?.key ?? null);
   const [expanded, setExpanded] = useState(false);
   const [bookingHotel, setBookingHotel] = useState<Hotel | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
 
-  const items = useMemo(() => filterMapItems(layer === 'all' ? MAP_LAYERS : [layer], query), [layer, query]);
+  const items = useMemo(() => filterMapItems(layer === 'all' ? MAP_LAYERS : [layer], query, vibe), [layer, query, vibe]);
   const searching = query.trim() !== '';
   const listItems = useMemo(
     () =>
@@ -188,7 +202,20 @@ export function SmartMapScreen() {
           </View>
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2.5" contentContainerClassName="gap-2 px-4 pb-2">
+        <ScrollView
+          ref={chipRow}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="mt-2.5"
+          contentContainerClassName="gap-2 px-4 pb-2"
+          // Opened on the last layer (local spots): start with that chip in view.
+          onContentSizeChange={() => {
+            if (chipRowPlaced.current) return;
+            chipRowPlaced.current = true;
+            if (layer === 'spot') chipRow.current?.scrollToEnd({ animated: false });
+          }}
+        >
+          {vibe && <VibeChip vibe={vibe} onClear={() => setVibe(null)} label={m.clearCategory} />}
           {(['all', ...MAP_LAYERS] as const).map((id) => {
             const on = layer === id;
             return (
@@ -213,9 +240,11 @@ export function SmartMapScreen() {
                   <View style={{ backgroundColor: layerColor[id] }} className="h-2.5 w-2.5 rounded-full border border-white" />
                 )}
                 <Text className={`font-sans-semibold text-[13px] ${on ? 'text-white' : 'text-ink-800'}`}>{m.layers[id]}</Text>
-                <Text className={`font-sans-bold text-[11px] ${on ? 'text-gold' : 'text-ink-400'}`}>
-                  {id === 'all' ? MAP_ITEMS.length : COUNTS[id]}
-                </Text>
+                {!vibe && (
+                  <Text className={`font-sans-bold text-[11px] ${on ? 'text-gold' : 'text-ink-400'}`}>
+                    {id === 'all' ? MAP_ITEMS.length : COUNTS[id]}
+                  </Text>
+                )}
               </Pressable>
             );
           })}
@@ -286,6 +315,31 @@ export function SmartMapScreen() {
 
       {bookingHotel && <BookingSheet hotel={bookingHotel} visible={bookingOpen} onClose={() => setBookingOpen(false)} />}
     </View>
+  );
+}
+
+/** The active category filter, with its icon and colour; tap to show everything again. */
+function VibeChip({ vibe, onClear, label }: { vibe: NonNullable<VibeFilter>; onClear: () => void; label: string }) {
+  const { lang } = useI18n();
+  const c = vibeColors(vibe.category);
+  const Icon = vibe.sub ? subIcons[vibe.sub] : categoryIcons[vibe.category];
+  const name = vibe.sub ? getSubcategory(vibe.sub)?.label[lang] : getCategory(vibe.category).label[lang];
+  return (
+    <Pressable
+      onPress={onClear}
+      accessibilityRole="button"
+      accessibilityLabel={`${name}. ${label}`}
+      style={[shadows.card, { backgroundColor: c.solid }]}
+      className="h-10 flex-row items-center gap-1.5 rounded-full pl-2 pr-3"
+    >
+      <View className="h-7 w-7 items-center justify-center rounded-full bg-white/25">
+        <Icon size={15} color="#FFFFFF" />
+      </View>
+      <Text numberOfLines={1} className="max-w-[160px] font-sans-semibold text-[13px] text-white">
+        {name}
+      </Text>
+      <X size={14} color="#FFFFFF" />
+    </Pressable>
   );
 }
 

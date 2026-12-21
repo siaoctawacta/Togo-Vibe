@@ -9,11 +9,13 @@ import { palette } from '../../theme/palette';
 import { shadows } from '../../theme/shadows';
 import { PressableScale } from '../PressableScale';
 import { SmartImage, type ImageTone } from '../SmartImage';
+import { SpotThumb } from '../vibes/SpotThumb';
 
 const kindStyle: Record<EntityKind, { bg: string; text: string; tone: ImageTone }> = {
   place: { bg: 'bg-forest-50', text: 'text-forest', tone: 'nature' },
   restaurant: { bg: 'bg-amber-50', text: 'text-amber', tone: 'restaurant' },
   hotel: { bg: 'bg-lagoon-50', text: 'text-lagoon', tone: 'hotel' },
+  spot: { bg: 'bg-vibe-culture-50', text: 'text-vibe-culture-700', tone: 'culture' },
 };
 
 interface Props {
@@ -23,7 +25,7 @@ interface Props {
   onOpenFilters: () => void;
 }
 
-/** One search box for places, restaurants and hotels, with live results. */
+/** One search box for places, restaurants, hotels and local spots, with live results. */
 export function UniversalSearch({ query, onChangeQuery, onOpenHit, onOpenFilters }: Props) {
   const { t, lang } = useI18n();
   const hits = useMemo(() => searchAll(query, 6, lang), [query, lang]);
@@ -85,7 +87,11 @@ export function UniversalSearch({ query, onChangeQuery, onOpenHit, onOpenFilters
                   onPress={() => onOpenHit(hit)}
                   className="flex-row items-center gap-3 rounded-2xl px-2 py-2 active:bg-sand"
                 >
-                  <SmartImage src={hit.image} tone={hit.category ?? k.tone} iconSize={14} className="h-12 w-12 rounded-xl" />
+                  {hit.sub ? (
+                    <SpotThumb sub={hit.sub} size={48} radius={12} />
+                  ) : (
+                    <SmartImage src={hit.image} tone={hit.category ?? k.tone} iconSize={14} className="h-12 w-12 rounded-xl" />
+                  )}
                   <View className="flex-1">
                     <Text numberOfLines={1} className="font-sans-semibold text-[14px] text-ink">
                       {hit.title}

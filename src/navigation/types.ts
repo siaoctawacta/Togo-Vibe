@@ -1,4 +1,5 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { CategoryId, SubcategoryId } from '../data/categories';
 import type { MapLayer } from '../data/smartMap';
 import type { EntityKind, PlaceCategory, RegionId } from '../data/types';
 
@@ -17,8 +18,15 @@ export type RootStackParamList = {
   Detail: { kind: EntityKind; id: string };
   Restaurants: undefined;
   Hotels: undefined;
-  /** `focus`: a listing to show selected; `layer`: open on one layer. */
-  SmartMap: { focus?: { kind: EntityKind; id: string }; layer?: MapLayer } | undefined;
+  /** One of the seven categories, optionally opened on a subcategory. */
+  Vibe: { category: CategoryId; sub?: SubcategoryId };
+  /**
+   * `focus`: a listing to show selected; `layer`: open on one layer;
+   * `vibe`: only listings in this category (or subcategory).
+   */
+  SmartMap:
+    | { focus?: { kind: EntityKind; id: string }; layer?: MapLayer; vibe?: { category: CategoryId; sub?: SubcategoryId } }
+    | undefined;
 };
 
 declare global {

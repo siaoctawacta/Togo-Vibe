@@ -1,6 +1,8 @@
+import { getSubcategory, type SubcategoryId } from './categories';
 import { haversineKm } from './geo';
+import spotsRaw from './spots.json';
 import raw from './togo.json';
-import type { EntityKind, Hotel, Lang, Place, PlaceCategory, Restaurant, TogoDataset } from './types';
+import type { EntityKind, Hotel, Lang, Place, PlaceCategory, Restaurant, Spot, TogoDataset } from './types';
 
 // The JSON is the mock backend. Swap this module for API calls
 // (GET /api/v1/places, /restaurants, /hotels) without touching screens.
@@ -60,6 +62,8 @@ export interface SearchHit {
   image?: string;
   /** Places only: drives the thumbnail fallback colour. */
   category?: PlaceCategory;
+  /** Spots only: drives the icon and colour of the thumbnail. */
+  sub?: SubcategoryId;
   score: number;
 }
 
@@ -102,7 +106,20 @@ export function searchAll(query: string, limit = 8, lang: Lang = 'en'): SearchHi
     score: scoreFields(query, h.name, [h.city, h.region, h.type, ...h.amenities]),
   }));
 
-  return [...placeHits, ...eatHits, ...stayHits]
+  // Spots rank just below curated listings with the same score: those have photos and reviews.
+  const spotHits = (spotsRaw.spots as Spot[]).map((s) => {
+    const sub = getSubcategory(s.sub);
+    return {
+      kind: 'spot' as const,
+      id: s.id,
+      title: s.name,
+      subtitle: `${s.city} · ${sub?.label[lang] ?? ''}`,
+      sub: sub?.id,
+      score: scoreFields(query, s.name, [s.city, s.region, sub?.label.en ?? '', sub?.label.fr ?? '']) * 0.99,
+    };
+  });
+
+  return [...placeHits, ...eatHits, ...stayHits, ...spotHits]
     .filter((h) => h.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);

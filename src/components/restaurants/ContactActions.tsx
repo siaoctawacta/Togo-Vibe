@@ -13,12 +13,15 @@ import { PressableScale } from '../PressableScale';
  */
 export function useOpenContact() {
   const { t } = useI18n();
-  return (url: string, verified?: boolean) => {
+  /** `copy` replaces the default warning (e.g. numbers from open data rather than samples). */
+  return (url: string, verified?: boolean, copy?: { title: string; body: string }) => {
     if (verified) {
       Linking.openURL(url);
       return;
     }
-    const { unverifiedTitle, unverifiedBody, cancel } = t.restaurants;
+    const { cancel } = t.restaurants;
+    const unverifiedTitle = copy?.title ?? t.restaurants.unverifiedTitle;
+    const unverifiedBody = copy?.body ?? t.restaurants.unverifiedBody;
     if (Platform.OS === 'web') {
       if (window.confirm(`${unverifiedTitle}\n\n${unverifiedBody}`)) Linking.openURL(url);
       return;

@@ -14,6 +14,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { RootStackParamList } from '../navigation/types';
 import { HotelDetailScreen } from './HotelDetailScreen';
 import { PlaceDetailScreen } from './PlaceDetailScreen';
+import { SpotDetailScreen } from './SpotDetailScreen';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -28,11 +29,12 @@ interface ViewModel {
   facts: { Icon: typeof Clock; label: string; value: ReactNode }[];
 }
 
-/** Places and hotels have full detail screens; restaurants keep this page until theirs. */
+/** Places, hotels and local spots have full detail screens; restaurants keep this page until theirs. */
 export function DetailScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Detail'>>();
   if (params.kind === 'place') return <PlaceDetailScreen id={params.id} />;
   if (params.kind === 'hotel') return <HotelDetailScreen id={params.id} />;
+  if (params.kind === 'spot') return <SpotDetailScreen id={params.id} />;
   return <BasicDetail id={params.id} />;
 }
 

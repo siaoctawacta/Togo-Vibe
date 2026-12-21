@@ -10,6 +10,7 @@ import { PlaceListCard } from '../components/explore/PlaceListCard';
 import { TogoMap } from '../components/explore/TogoMap';
 import { ViewToggle, type ExploreView } from '../components/explore/ViewToggle';
 import { PressableScale } from '../components/PressableScale';
+import { VibeStrip } from '../components/vibes/VibeStrip';
 import { activeFilterCount, emptyFilters, filterPlaces, regionName, type PlaceFilters } from '../data/explore';
 import { useI18n } from '../i18n/I18nProvider';
 import { TAB_BAR_CLEARANCE } from '../navigation/TabBar';
@@ -223,6 +224,7 @@ export function ExploreScreen() {
                 <PlaceListCard result={item} onPress={() => openPlace(item.place.id)} />
               </Animated.View>
             )}
+            ListHeaderComponent={<VibeStrip onOpen={(category) => navigation.navigate('Vibe', { category })} />}
             ListEmptyComponent={<EmptyState onReset={() => setFilters(emptyFilters)} />}
           />
         </Animated.View>

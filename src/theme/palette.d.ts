@@ -8,5 +8,6 @@ export declare const palette: {
   lagoon: Shades;
   whatsapp: Shades;
   ink: Shades;
+  vibe: Record<string, string>;
   sand: Shades;
 };

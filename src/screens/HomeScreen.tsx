@@ -9,6 +9,7 @@ import { EatCard, FeaturedPlaceCard, GemTile, StayCard, TrendingRow } from '../c
 import { HeroSlider } from '../components/home/HeroSlider';
 import { HomeHeader } from '../components/home/HomeHeader';
 import { UniversalSearch } from '../components/home/UniversalSearch';
+import { VibeGrid } from '../components/vibes/VibeGrid';
 import { FlagStripe, SectionHeader } from '../components/ui';
 import { featuredPlaces, hiddenGems, placesByCategory, topHotels, topRestaurants, trendingInLome } from '../data';
 import type { EntityKind } from '../data/types';
@@ -94,13 +95,22 @@ export function HomeScreen() {
           </ScrollView>
         </Animated.View>
 
-        {/* 4. AI guide entry */}
+        {/* 4. The seven categories */}
         <Animated.View entering={enter(2)} className="mt-9">
+          <SectionHeader title={t.vibes.title} subtitle={t.vibes.subtitle} />
+          <VibeGrid
+            onOpen={(category) => navigation.navigate('Vibe', { category })}
+            onOpenMap={() => navigation.navigate('SmartMap', { layer: 'spot' })}
+          />
+        </Animated.View>
+
+        {/* 5. AI guide entry */}
+        <Animated.View entering={enter(3)} className="mt-9">
           <AfiwaCta onAsk={(mood) => navigation.navigate('Tabs', { screen: 'Guide', params: { mood } })} />
         </Animated.View>
 
-        {/* 5. Trending in Lomé */}
-        <Animated.View entering={enter(3)} className="mt-10">
+        {/* 6. Trending in Lomé */}
+        <Animated.View entering={enter(4)} className="mt-10">
           <SectionHeader title={t.home.trending} />
           <View className="gap-3 px-5">
             {trending.map((place, i) => (
@@ -109,8 +119,8 @@ export function HomeScreen() {
           </View>
         </Animated.View>
 
-        {/* 6. Top eats */}
-        <Animated.View entering={enter(4)} className="mt-10">
+        {/* 7. Top eats */}
+        <Animated.View entering={enter(5)} className="mt-10">
           <SectionHeader
             title={t.home.topEats}
             subtitle={t.home.topEatsSub}
@@ -124,8 +134,8 @@ export function HomeScreen() {
           </ScrollView>
         </Animated.View>
 
-        {/* 7. Stays */}
-        <Animated.View entering={enter(5)} className="mt-8">
+        {/* 8. Stays */}
+        <Animated.View entering={enter(6)} className="mt-8">
           <SectionHeader
             title={t.home.stays}
             subtitle={t.home.staysSub}
@@ -139,8 +149,8 @@ export function HomeScreen() {
           </ScrollView>
         </Animated.View>
 
-        {/* 8. Hidden gems */}
-        <Animated.View entering={enter(6)} className="mt-8">
+        {/* 9. Hidden gems */}
+        <Animated.View entering={enter(7)} className="mt-8">
           <SectionHeader title={t.home.hiddenGems} subtitle={t.home.hiddenGemsSub} />
           <View className="gap-3 px-5">
             {[gems.slice(0, 2), gems.slice(2, 4)].map((row, r) => (

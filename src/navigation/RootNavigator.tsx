@@ -7,6 +7,7 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { HotelsScreen } from '../screens/HotelsScreen';
 import { GuideScreen, ProfileScreen } from '../screens/placeholders';
 import { RestaurantsScreen } from '../screens/RestaurantsScreen';
+import { CategoryScreen } from '../screens/CategoryScreen';
 import { SmartMapScreen } from '../screens/SmartMapScreen';
 import { palette } from '../theme/palette';
 import { TabBar } from './TabBar';
@@ -54,6 +55,7 @@ export function RootNavigator() {
         <Stack.Screen name="Detail" component={DetailScreen} />
         <Stack.Screen name="Restaurants" component={RestaurantsScreen} />
         <Stack.Screen name="Hotels" component={HotelsScreen} />
+        <Stack.Screen name="Vibe" component={CategoryScreen} />
         <Stack.Screen name="SmartMap" component={SmartMapScreen} options={{ animation: 'fade_from_bottom' }} />
       </Stack.Navigator>
     </NavigationContainer>

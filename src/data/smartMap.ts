@@ -1,11 +1,16 @@
+import { getCategory, getSubcategory, type CategoryId, type SubcategoryId } from './categories';
 import { data, normalize } from './index';
 import { haversineKm, type LatLng } from './geo';
+import { SPOTS, subOfCurated } from './spots';
 import { regionShapes, unproject } from './togoMap';
-import type { EntityKind, Hotel, Place, RegionId, Restaurant } from './types';
+import type { EntityKind, Hotel, Place, RegionId, Restaurant, Spot } from './types';
 
-/** A map layer is one kind of listing (spec pins: emerald places, amber food, blue hotels). */
+/**
+ * A map layer is one kind of listing (spec pins: emerald places, amber food,
+ * blue hotels; local spots take their category's colour).
+ */
 export type MapLayer = EntityKind;
-export const MAP_LAYERS: MapLayer[] = ['place', 'restaurant', 'hotel'];
+export const MAP_LAYERS: MapLayer[] = ['place', 'restaurant', 'hotel', 'spot'];
 
 /** Visible map area, in react-native-maps' Region shape. */
 export interface MapRegion {
@@ -18,7 +23,8 @@ export interface MapRegion {
 export type MapItem =
   | { kind: 'place'; key: string; id: string; name: string; city: string; region: RegionId; location: LatLng; sponsored: boolean; entity: Place }
   | { kind: 'restaurant'; key: string; id: string; name: string; city: string; region: RegionId; location: LatLng; sponsored: boolean; entity: Restaurant }
-  | { kind: 'hotel'; key: string; id: string; name: string; city: string; region: RegionId; location: LatLng; sponsored: boolean; entity: Hotel };
+  | { kind: 'hotel'; key: string; id: string; name: string; city: string; region: RegionId; location: LatLng; sponsored: boolean; entity: Hotel }
+  | { kind: 'spot'; key: string; id: string; name: string; city: string; region: RegionId; location: LatLng; sponsored: boolean; entity: Spot };
 
 export const itemKey = (kind: EntityKind, id: string) => `${kind}:${id}`;
 
@@ -57,28 +63,55 @@ export const MAP_ITEMS: MapItem[] = [
     sponsored: h.isSponsored,
     entity: h,
   })),
+  ...SPOTS.map((sp) => ({
+    kind: 'spot' as const,
+    key: itemKey('spot', sp.id),
+    id: sp.id,
+    name: sp.name,
+    city: sp.city,
+    region: sp.region,
+    location: { lat: sp.lat, lng: sp.lng },
+    sponsored: false,
+    entity: sp,
+  })),
 ];
+
+/** The subcategory an item is filed under (spots always; curated listings when mapped). */
+export const itemSub = (i: MapItem): SubcategoryId | undefined =>
+  i.kind === 'spot' ? (i.entity.sub as SubcategoryId) : subOfCurated(i.kind, i.id);
 
 export const layerCounts = () =>
   MAP_LAYERS.reduce((acc, k) => ({ ...acc, [k]: MAP_ITEMS.filter((i) => i.kind === k).length }), {} as Record<MapLayer, number>);
 
 const haystack = (i: MapItem) => {
+  const sub = getSubcategory(itemSub(i) ?? '');
+  const subWords = sub ? [sub.label.en, sub.label.fr, getCategory(sub.category).label.en, getCategory(sub.category).label.fr] : [];
   const extra =
     i.kind === 'place'
-      ? [i.entity.category, i.entity.tagline.en, i.entity.tagline.fr]
+      ? [i.entity.category, i.entity.tagline.en, i.entity.tagline.fr, i.entity.location.address]
       : i.kind === 'restaurant'
-        ? [i.entity.cuisine, ...i.entity.specialties.flatMap((s) => [s.en, s.fr])]
-        : [i.entity.type, ...i.entity.amenities];
-  return normalize([i.name, i.city, i.entity.location.address, ...extra].join(' '));
+        ? [i.entity.cuisine, ...i.entity.specialties.flatMap((s) => [s.en, s.fr]), i.entity.location.address]
+        : i.kind === 'hotel'
+          ? [i.entity.type, ...i.entity.amenities, i.entity.location.address]
+          : [i.entity.address ?? ''];
+  return normalize([i.name, i.city, ...extra, ...subWords].join(' '));
 };
 const haystacks = new Map(MAP_ITEMS.map((i) => [i.key, haystack(i)]));
 
-/** Items on the chosen layers that match the search (every word must match). */
-export function filterMapItems(layers: MapLayer[], query: string) {
+/** Optional category filter: a whole category or one subcategory. */
+export type VibeFilter = { category: CategoryId; sub?: SubcategoryId } | null;
+
+/** Items on the chosen layers that match the category filter and the search (every word must match). */
+export function filterMapItems(layers: MapLayer[], query: string, vibe: VibeFilter = null) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
-  return MAP_ITEMS.filter(
-    (i) => layers.includes(i.kind) && words.every((w) => haystacks.get(i.key)!.includes(w)),
-  );
+  return MAP_ITEMS.filter((i) => {
+    if (!layers.includes(i.kind)) return false;
+    if (vibe) {
+      const sub = getSubcategory(itemSub(i) ?? '');
+      if (!sub || sub.category !== vibe.category || (vibe.sub && sub.id !== vibe.sub)) return false;
+    }
+    return words.every((w) => haystacks.get(i.key)!.includes(w));
+  });
 }
 
 // ---------------------------------------------------------------------------

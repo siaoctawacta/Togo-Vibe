@@ -3,15 +3,17 @@ import { useEffect, useMemo, useRef } from 'react';
 import { FlatList, PanResponder, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { data } from '../../data';
+import { getSubcategory, type SubcategoryId } from '../../data/categories';
 import { formatDistance } from '../../data/geo';
 import type { MapItem } from '../../data/smartMap';
-import type { RegionId } from '../../data/types';
+import type { RegionId, Spot } from '../../data/types';
 import { useI18n } from '../../i18n/I18nProvider';
 import { palette } from '../../theme/palette';
 import { shadows } from '../../theme/shadows';
 import { hotelSlides } from '../hotels/amenities';
 import { cuisineTone, SmartImage } from '../SmartImage';
-import { layerColor } from './MapPin';
+import { SpotThumb } from '../vibes/SpotThumb';
+import { itemColor } from './MapPin';
 
 /** Height of the collapsed sheet (handle, title, region chips), before the safe area. */
 export const SHEET_PEEK = 150;
@@ -158,35 +160,42 @@ function JumpChip({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 function Row({ item, distanceKm, onPress }: { item: MapItem; distanceKm: number; onPress: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const img =
     item.kind === 'place'
       ? { src: item.entity.images[0], tone: item.entity.category }
       : item.kind === 'restaurant'
         ? { src: item.entity.images[0], tone: cuisineTone(item.entity.cuisine) }
-        : hotelSlides(item.entity)[0];
+        : item.kind === 'hotel'
+          ? hotelSlides(item.entity)[0]
+          : null;
+  const kindLabel = item.kind === 'spot' ? getSubcategory(item.entity.sub)?.label[lang] : t.smartMap.kinds[item.kind];
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${item.name}, ${t.smartMap.kinds[item.kind]}, ${item.city}`}
+      accessibilityLabel={`${item.name}, ${kindLabel}, ${item.city}`}
       className="flex-row items-center gap-3 rounded-2xl bg-white p-2 pr-3"
     >
-      <SmartImage src={img.src} tone={img.tone} iconSize={14} className="h-12 w-12 rounded-xl" />
+      {img ? (
+        <SmartImage src={img.src} tone={img.tone} iconSize={14} className="h-12 w-12 rounded-xl" />
+      ) : (
+        <SpotThumb sub={(item.entity as Spot).sub as SubcategoryId} size={48} radius={12} />
+      )}
       <View className="flex-1">
         <Text numberOfLines={1} className="font-sans-bold text-[14px] text-ink">
           {item.name}
         </Text>
         <View className="mt-0.5 flex-row items-center gap-1.5">
-          <View style={{ backgroundColor: layerColor[item.kind] }} className="h-2 w-2 rounded-full" />
+          <View style={{ backgroundColor: itemColor(item) }} className="h-2 w-2 rounded-full" />
           <Text numberOfLines={1} className="flex-shrink font-sans text-[12px] text-ink-500">
-            {t.smartMap.kinds[item.kind]} · {item.city}
+            {kindLabel} · {item.city}
           </Text>
         </View>
       </View>
       <View className="items-end">
         <Text className="font-sans-bold text-[12px] text-forest">{formatDistance(distanceKm)}</Text>
-        <Text className="font-sans text-[11px] text-ink-500">★ {item.entity.ratingAvg.toFixed(1)}</Text>
+        {item.kind !== 'spot' && <Text className="font-sans text-[11px] text-ink-500">★ {item.entity.ratingAvg.toFixed(1)}</Text>}
       </View>
     </Pressable>
   );

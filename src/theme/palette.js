@@ -48,6 +48,31 @@ const palette = {
     200: '#E5E7EB',
     100: '#F3F4F6',
   },
+  // One colour per category (Food & Drink, Nature…), used for icons, pins and tints.
+  // DEFAULT carries white icons; 50 is the soft background; 700 is text on 50 (AA).
+  vibe: {
+    food: '#E8590C',
+    'food-50': '#FFF0E6',
+    'food-700': '#B23F04',
+    nature: '#2B8A3E',
+    'nature-50': '#EBFBEE',
+    'nature-700': '#1E6B2F',
+    culture: '#862E9C',
+    'culture-50': '#F8F0FC',
+    'culture-700': '#6B2380',
+    experiences: '#0C8599',
+    'experiences-50': '#E3FAFC',
+    'experiences-700': '#08697A',
+    events: '#C2255C',
+    'events-50': '#FFF0F6',
+    'events-700': '#A01C4A',
+    shopping: '#B0721A',
+    'shopping-50': '#FFF4E0',
+    'shopping-700': '#8A5810',
+    chill: '#4263EB',
+    'chill-50': '#EDF2FF',
+    'chill-700': '#3049C2',
+  },
   sand: {
     DEFAULT: '#FAF8F3', // warm off-white page background
     100: '#F3EFE6',
