@@ -6,7 +6,12 @@ import { ExploreScreen } from '../screens/ExploreScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { HotelsScreen } from '../screens/HotelsScreen';
 import { AfiwaScreen } from '../screens/AfiwaScreen';
-import { ProfileScreen } from '../screens/placeholders';
+import { AboutScreen } from '../screens/AboutScreen';
+import { HelpScreen } from '../screens/HelpScreen';
+import { LegalScreen } from '../screens/LegalScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
+import { SavedScreen } from '../screens/SavedScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 import { RestaurantsScreen } from '../screens/RestaurantsScreen';
 import { CategoryScreen } from '../screens/CategoryScreen';
 import { SmartMapScreen } from '../screens/SmartMapScreen';
@@ -58,6 +63,11 @@ export function RootNavigator() {
         <Stack.Screen name="Hotels" component={HotelsScreen} />
         <Stack.Screen name="Vibe" component={CategoryScreen} />
         <Stack.Screen name="SmartMap" component={SmartMapScreen} options={{ animation: 'fade_from_bottom' }} />
+        <Stack.Screen name="Saved" component={SavedScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Help" component={HelpScreen} />
+        <Stack.Screen name="About" component={AboutScreen} />
+        <Stack.Screen name="Legal" component={LegalScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

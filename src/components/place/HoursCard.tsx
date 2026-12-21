@@ -1,21 +1,22 @@
 import { Clock, Ticket } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { formatXof } from '../../data';
-import { convertXof } from '../../data/currency';
 import { DAYLIGHT, togoWeekday, weekSchedule } from '../../data/hours';
 import type { OpeningHours } from '../../data/types';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useSecondPrice } from '../../state/useMoney';
 import { palette } from '../../theme/palette';
 import { shadows } from '../../theme/shadows';
 import { hoursLabel, toneColor } from './hoursLabel';
 
-/** Opening hours (live status + week, in Togo time) and admission in FCFA / EUR / USD. */
+/** Opening hours (live status + week, in Togo time) and admission in FCFA plus the traveller's second currency. */
 export function HoursCard({ hours, feeXof }: { hours: OpeningHours; feeXof: number | null }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
+  const second = useSecondPrice();
   const status = hoursLabel(hours, t);
   const today = togoWeekday();
   const rows = weekSchedule(hours);
-  const fee = feeXof && feeXof > 0 ? convertXof(feeXof, lang === 'fr' ? 'fr-FR' : 'en-GB') : null;
+  const fee = feeXof && feeXof > 0 ? second(feeXof) : null;
 
   return (
     <View style={shadows.card} className="rounded-3xl bg-white p-4">
@@ -84,7 +85,7 @@ export function HoursCard({ hours, feeXof }: { hours: OpeningHours; feeXof: numb
             <Text className="font-sans text-[12px] leading-[18px] text-ink-500">{t.place.variesNote}</Text>
           ) : fee ? (
             <Text className="font-sans text-[12px] leading-[18px] text-ink-500">
-              ≈ {fee.eur} · ≈ {fee.usd}
+              ≈ {fee}
             </Text>
           ) : null}
         </View>

@@ -1,3 +1,5 @@
+import { accountEn, accountFr } from './accountStrings';
+
 const en = {
   tabs: { home: 'Home', explore: 'Explore', guide: 'Afiwa', profile: 'Profile' },
   home: {
@@ -422,11 +424,7 @@ const en = {
     location: { use: 'Use my location', on: 'Using your location', denied: 'Location is off. Distances are from Lomé.' },
     cardHint: 'Tap a card for photos, directions and booking.',
   },
-  soon: {
-    title: 'Coming next',
-    body: 'This screen is part of the next build phase.',
-    back: 'Back to Home',
-  },
+  account: accountEn,
 };
 
 export type Strings = typeof en;
@@ -855,11 +853,7 @@ const fr: Strings = {
     location: { use: 'Utiliser ma position', on: 'Position utilisée', denied: 'Position désactivée. Distances depuis Lomé.' },
     cardHint: 'Touchez une fiche pour les photos, l’itinéraire et la réservation.',
   },
-  soon: {
-    title: 'Bientôt disponible',
-    body: 'Cet écran fait partie de la prochaine phase.',
-    back: "Retour à l'accueil",
-  },
+  account: accountFr,
 };
 
 export const strings = { en, fr };

@@ -17,6 +17,7 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 import { FavoritesProvider } from './src/state/FavoritesProvider';
 import { LocationProvider } from './src/state/LocationProvider';
 import { ReviewsProvider } from './src/state/ReviewsProvider';
+import { SettingsProvider } from './src/state/SettingsProvider';
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -34,15 +35,17 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <I18nProvider>
-        <FavoritesProvider>
-          <ReviewsProvider>
-            <LocationProvider>
-              <AfiwaProvider>
-                <RootNavigator />
-              </AfiwaProvider>
-            </LocationProvider>
-          </ReviewsProvider>
-        </FavoritesProvider>
+        <SettingsProvider>
+          <FavoritesProvider>
+            <ReviewsProvider>
+              <LocationProvider>
+                <AfiwaProvider>
+                  <RootNavigator />
+                </AfiwaProvider>
+              </LocationProvider>
+            </ReviewsProvider>
+          </FavoritesProvider>
+        </SettingsProvider>
       </I18nProvider>
     </SafeAreaProvider>
   );

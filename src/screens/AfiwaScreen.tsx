@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAfiwa, type ChatMessage } from '../afiwa/AfiwaProvider';
+import { SPEECH_RATES, useSettings } from '../state/SettingsProvider';
 import { AFIWA_LIMITS } from '../afiwa/spec';
 import { plainText } from '../components/afiwa/Markdown';
 import { MessageBubble } from '../components/afiwa/MessageBubble';
@@ -52,6 +53,7 @@ export function AfiwaScreen() {
   const { t, lang } = useI18n();
   const a = t.afiwa;
   const { messages, busy, mode, unreachable, send, stop, reset } = useAfiwa();
+  const { settings } = useSettings();
   const { isUserLocation, status: locStatus, request } = useLocation();
   const [draft, setDraft] = useState('');
   const [speaking, setSpeaking] = useState<string | null>(null);
@@ -90,7 +92,7 @@ export function AfiwaScreen() {
     Speech.stop();
     if (speaking === m.id) return setSpeaking(null);
     const done = () => setSpeaking((cur) => (cur === m.id ? null : cur));
-    Speech.speak(plainText(m.text), { language: lang === 'fr' ? 'fr-FR' : 'en-US', rate: 1, onDone: done, onStopped: done, onError: done });
+    Speech.speak(plainText(m.text), { language: lang === 'fr' ? 'fr-FR' : 'en-US', rate: SPEECH_RATES[settings.speechRate], onDone: done, onStopped: done, onError: done });
     setSpeaking(m.id);
   };
 
@@ -105,6 +107,19 @@ export function AfiwaScreen() {
   };
 
   const lastAfiwa = [...messages].reverse().find((m) => m.role === 'afiwa');
+
+  // Settings › Afiwa › "Read answers aloud": speak each answer once it is complete.
+  const wasBusy = useRef(busy);
+  useEffect(() => {
+    const finished = wasBusy.current && !busy;
+    wasBusy.current = busy;
+    if (!finished || !settings.autoRead || !focused || !lastAfiwa?.text.trim()) return;
+    Speech.stop();
+    const id = lastAfiwa.id;
+    const done = () => setSpeaking((cur) => (cur === id ? null : cur));
+    Speech.speak(plainText(lastAfiwa.text), { language: lang === 'fr' ? 'fr-FR' : 'en-US', rate: SPEECH_RATES[settings.speechRate], onDone: done, onStopped: done, onError: done });
+    setSpeaking(id);
+  }, [busy, settings.autoRead, settings.speechRate, focused, lastAfiwa, lang]);
   const statusText = mode === 'offline' ? a.status.offline : unreachable ? a.status.unreachable : a.status.ai;
   const statusDot = mode === 'ai' && !unreachable ? 'bg-forest-500' : 'bg-amber';
 

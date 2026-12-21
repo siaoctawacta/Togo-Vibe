@@ -3,11 +3,11 @@ import { ExternalLink, Minus, Plus, ShieldCheck } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { formatXof } from '../../data';
-import { convertXof } from '../../data/currency';
 import { addDays, bookingLink, defaultStay, estimateStay, type StayRequest } from '../../data/hotels';
 import { togoToday } from '../../data/hours';
 import type { Hotel } from '../../data/types';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useSecondPrice } from '../../state/useMoney';
 import { palette } from '../../theme/palette';
 import { BottomSheet } from '../BottomSheet';
 import { PressableScale } from '../PressableScale';
@@ -32,6 +32,7 @@ const fmt = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions) =>
 export function BookingSheet({ hotel: h, visible, onClose }: Props) {
   const { t, lang } = useI18n();
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB';
+  const second = useSecondPrice();
   const [stay, setStay] = useState<StayRequest>(defaultStay);
   const [opening, setOpening] = useState(false);
   const set = (patch: Partial<StayRequest>) => setStay((s) => ({ ...s, ...patch }));
@@ -40,7 +41,7 @@ export function BookingSheet({ hotel: h, visible, onClose }: Props) {
   const days = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)), [today]);
   const checkOut = addDays(stay.checkIn, stay.nights);
   const total = estimateStay(h, stay);
-  const { eur } = convertXof(total ?? 0, locale);
+  const eur = total === null ? null : second(total);
   const link = bookingLink(h, stay);
   const b = t.hotels.booking;
 
@@ -157,7 +158,7 @@ export function BookingSheet({ hotel: h, visible, onClose }: Props) {
             <Text className="font-sans-bold text-[11px] uppercase tracking-[1.5px] text-gold">{b.estimate}</Text>
             <View className="mt-1 flex-row items-baseline gap-2">
               <Text className="font-display text-[30px] leading-9 text-white">{formatXof(total)}</Text>
-              <Text className="font-sans-semibold text-[14px] text-white/70">≈ {eur}</Text>
+              {eur && <Text className="font-sans-semibold text-[14px] text-white/70">≈ {eur}</Text>}
             </View>
             <Text className="mt-1.5 font-sans text-[12px] leading-[18px] text-white/70">
               {b.estimateNote

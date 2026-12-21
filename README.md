@@ -34,6 +34,10 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | --- | --- | --- | --- | --- |
 | ![Category tiles on Home](docs/screenshots/vibes-home.png) | ![Culture & Heritage with subcategory chips](docs/screenshots/vibes-category.png) | ![Evala, with its season](docs/screenshots/vibes-event.png) | ![A bakery from open data](docs/screenshots/vibes-spot.png) | ![Smart Map filtered to one category](docs/screenshots/vibes-map.png) |
 
+| Profile | Saved places | Settings | About |
+| --- | --- | --- | --- |
+| ![Profile with stats and the Rate TogoPulse card](docs/screenshots/profile.png) | ![Saved places with kind filters](docs/screenshots/profile-saved.png) | ![Language, currency and voice settings](docs/screenshots/settings.png) | ![About, counts and data sources](docs/screenshots/about.png) |
+
 | Afiwa | Day-by-day plan | Cards and follow-ups | AI mode at work | Backend down |
 | --- | --- | --- | --- | --- |
 | ![Afiwa welcome with moods and starter questions](docs/screenshots/afiwa-welcome.png) | ![A 3-day Kpalimé plan](docs/screenshots/afiwa-plan.png) | ![Listing cards and suggestion chips](docs/screenshots/afiwa-cards.png) | ![Tool status while the AI searches](docs/screenshots/afiwa-tools.png) | ![Fallback to the offline guide](docs/screenshots/afiwa-fallback.png) |
@@ -46,15 +50,15 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 
 ## Status
 
-**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, nine categories with 700 local spots, a directory of 218 hotels by region, and Afiwa, the AI guide.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, nine categories with 700 local spots, a directory of 218 hotels by region, Afiwa, the AI guide, and Profile with full settings.**
 
 | Area | State |
 | --- | --- |
 | Bottom tabs: Home · Explore · Afiwa (AI guide) · Profile | Done (custom floating tab bar) |
 | Root stack: Detail · Restaurants · Hotels · Vibe (category) · Smart Map | Routes wired. Places, hotels and spots open full details screens; restaurants use a basic page with WhatsApp / call / directions |
 | Home: hero slider, universal search, category chips, featured places, Afiwa CTA, trending in Lomé, Flavors of Togo, Rest & Retreat, hidden gems | Done |
-| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details, Restaurants, Hotels, Smart Map and tabs |
-| Favourites (heart on any card) | In memory, shown as a count on Profile |
+| EN/FR switch (phone language, or English / French chosen in Settings) | Done for every screen |
+| Favourites (heart on any card) | Saved on the phone; listed in Profile › Saved places |
 | Places (Explore tab): search, filter drawer (sort, region, type), list/map toggle, distance badges | Done. See [Places screen](#places-screen) |
 | Place Details: carousel + full-screen viewer, audio guide, hours, admission, tips, mini map + directions, reviews, save | Done. See [Place Details](#place-details) |
 | Restaurants ("Flavors of Togo"): cuisine chips, $–$$$$ price selector, city filter, featured listings, WhatsApp / call / directions | Done. See [Restaurants](#restaurants) |
@@ -62,7 +66,8 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | Smart Map: native map, layer chips, custom pins, clusters, search, region shortcuts, locate me, in-view list, pin previews | Done. See [Smart Map](#smart-map) |
 | Categories: 9 categories, 36 subcategories (now with markets, malls, supermarkets, shops, gyms, game rooms, cinemas and sports grounds), animated icons, category pages, spot details, 700 spots from open data and editorial entries | Done. See [Categories and local spots](#categories-and-local-spots) |
 | Afiwa (AI tab): chat with Claude over the app's own listings, offline guide, listing cards, trip plans, read-aloud, stop, EN/FR | Done. AI mode needs the backend in `server/` deployed. See [Afiwa](#afiwa-ai-guide) |
-| Restaurant details page (dish photos, menu, reviews), profile, admin portal | Next phases |
+| Profile: name, stats, saved places, my reviews, Rate TogoPulse (Play Store / App Store), share, list your business, settings, help, about, legal | Done. See [Profile & Settings](#profile--settings) |
+| Restaurant details page (dish photos, menu, reviews), accounts and sync, push notifications service, admin portal | Next phases |
 
 ## Run it
 
@@ -147,7 +152,12 @@ src/
     CategoryScreen.tsx       one category: subcategory chips, search, listings
     SpotDetailScreen.tsx     details for a local spot
     AfiwaScreen.tsx          Afiwa chat (AI tab)
-    placeholders.tsx         Profile
+    ProfileScreen.tsx        Profile tab: name, stats, Rate TogoPulse, menus
+    SavedScreen.tsx          saved places and my reviews
+    SettingsScreen.tsx       language, currency, voice, notifications, location, data, privacy, reset
+    HelpScreen.tsx           FAQ, contact, report a problem
+    AboutScreen.tsx          version, counts, data sources
+    LegalScreen.tsx          privacy summary, terms summary, licences and photo credits
   components/
     home/                    HeroSlider, HomeHeader, UniversalSearch, CategoryChips, FeedCards, AfiwaCta
     explore/                 PlaceListCard, FilterSheet, ViewToggle, TogoMap
@@ -156,6 +166,7 @@ src/
     hotels/                  HotelCard, HotelGallery, HotelFilterSheet, BookingSheet, amenity icons
     map/                     MapCanvas (native) + MapCanvas.web (offline SVG), MapPin, MapSheet, MapPreviewCard
     afiwa/                   MessageBubble, ListingCards, Markdown, Welcome
+    profile/                 RateCard, SettingsUI (page shell, groups, rows, toggles, segmented choices)
     vibes/                   category icons and colours, VibeBadge (animated icon), VibeGrid, VibeStrip, VibeRow, SpotThumb
     BottomSheet.tsx          animated slide-up sheet
     SmartImage.tsx           cached photo with branded gradient fallback
@@ -164,7 +175,8 @@ src/
     ui.tsx                   Rating, SaveButton, SectionHeader, PriceTier, FlagStripe
   afiwa/                     Afiwa's brain: tool specs + system prompt, catalogue tools, offline guide, backend client, provider
   i18n/                      EN/FR strings + provider (ready for Éwé / Kabiyè)
-  state/                     FavoritesProvider, LocationProvider, ReviewsProvider
+  state/                     Favorites, Reviews, Settings and Location providers, storage, rating, contact links
+  config/app.ts              app version and the support / privacy settings read from env
   theme/                     palette, shadows, NativeWind interop for Reanimated
 server/                      Afiwa's backend: holds the API key and relays chat turns to Claude
 scripts/spots/               fetch Togo's places from Overture Maps and build spots.json and hotelsDirectory.json
@@ -362,6 +374,52 @@ Restart `npx expo start` after changing `.env.local`. The header shows "AI guide
 
 **Tested:** the relay has tests against a fake Claude API (`cd server && npm test`). The full app-to-relay loop (tool calls, cards, Stop, refusal, fallback when the backend is down) was checked on web against a scripted fake API. It has not yet run against the live model.
 
+## Profile & Settings
+
+The Profile tab works without an account. Everything is kept on the phone with AsyncStorage: the first name, saved places, the reviews written, settings and the language.
+
+- **Header:** editable first name, "exploring since" date, and counts of saved items, reviews and regions covered.
+- **Rate TogoPulse:** five animated stars. The rating is kept on the phone. Every rating, low or high, gets the same "Rate us on Google Play / App Store" button. A rating of 3 or less also offers "Tell us what to improve" (email to support, or Help when no email is set).
+- **Saved places:** everything saved, newest first, with kind filters, remove, clear all and a "My reviews" tab.
+- **Share TogoPulse** (system share sheet, with the store link once it exists) and **List your business** (email to partners).
+- **Settings:** language (phone / English / Français), the second currency shown next to FCFA (euro, dollar or none; applied to admission fees, hotel prices and booking totals), Afiwa's voice speed with a test button, auto-read of Afiwa's answers, notifications with topics, location, offline data, clear image cache, clear the Afiwa chat, clear saved places or reviews, privacy, reset settings, erase all data.
+- **Help & support:** FAQ, Ask Afiwa, email, WhatsApp, report a problem (pre-filled with the app version and platform), suggest a place.
+- **About / Legal:** version, counts, data sources, privacy and terms summaries, open-source licences and the photo credits that CC BY / CC BY-SA require.
+
+### Store reviews
+
+`src/state/rating.ts` uses `expo-store-review`:
+
+- The **Rate** button opens the store page. Add the link to `app.json` once the app is published (the package name is already `com.togopulse.app`):
+
+  ```json
+  "android": { "playStoreUrl": "https://play.google.com/store/apps/details?id=com.togopulse.app" },
+  "ios": { "appStoreUrl": "https://apps.apple.com/app/id<your-app-id>" }
+  ```
+
+  Until then, the button says the app is not on the store yet.
+- The **in-app review sheet** (Google Play / Apple) appears on its own after the 5th and the 15th saved item, at most once every 120 days. Google and Apple decide whether it actually shows.
+- No review gating: the app never sends only happy users to the store. Google Play and the App Store forbid that, so every rating gets the same store button.
+
+### Contact settings
+
+Support details are not hard-coded. Set them in `.env.local` or as EAS environment variables:
+
+```bash
+EXPO_PUBLIC_SUPPORT_EMAIL=support@your-domain
+EXPO_PUBLIC_SUPPORT_WHATSAPP=228XXXXXXXX
+EXPO_PUBLIC_PARTNERS_EMAIL=partners@your-domain
+EXPO_PUBLIC_PRIVACY_URL=https://your-domain/privacy
+```
+
+Rows whose setting is empty are hidden. Help then points to Afiwa. Without `EXPO_PUBLIC_PRIVACY_URL`, the in-app privacy summary opens.
+
+### Before launch
+
+- The privacy and terms texts are plain-language summaries of what the app does. Have them reviewed, and publish a full privacy policy at a public URL (Google Play requires one).
+- Notifications: the app asks for permission and stores the chosen topics. Sending alerts needs a push service (for example Expo push notifications with EAS), which is not built yet.
+- `assets/icon.png` and the splash image are still the Expo defaults. Replace them with the TogoPulse icon before the store listing.
+
 ## Brand palette
 
 From the spec, section 5.1:
@@ -387,10 +445,10 @@ To move to a real API, replace `src/data/index.ts` with calls to the spec's endp
 
 Places with no verified photo (Womé Falls, Aného Beach, Mount Agou, Grand Marché, Château Viale, Nok Caves), most restaurants and all hotels keep an empty `images` array. `SmartImage` then draws a gradient in the category's colour with the kente motif. Hotels get several artwork slides instead of one.
 
-**Licences:** the photos are CC BY, CC BY-SA or CC0. `assets/photos/CREDITS.md` lists each author and licence. The app needs an in-app credits screen before release, and CC BY-SA images must stay under that licence if edited. Replace them with commissioned photography whenever you can.
+**Licences:** the photos are CC BY, CC BY-SA or CC0. `assets/photos/CREDITS.md` lists each author and licence, and Profile › About › Open-source licences shows them in the app. CC BY-SA images must stay under that licence if edited. Replace them with commissioned photography whenever you can.
 
 ## Monetisation hooks already in the model
 
 - `isSponsored` on restaurants and hotels: sponsored listings sort first and show a gold "Sponsored" badge (Featured Listings revenue).
 - `bookingUrl` on hotels is the partner redirect for booking commissions. Without one, the app sends users to Booking.com, with your affiliate id from `EXPO_PUBLIC_BOOKING_AID` when set.
-- The Profile placeholder lists the Pro Pass scope (offline audio and maps, no ads).
+- Profile shows a "Pro Pass, coming soon" card (offline audio and maps, no ads, early access) and a "List your business" row that emails partners.

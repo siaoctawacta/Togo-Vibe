@@ -16,12 +16,12 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useI18n } from '../../i18n/I18nProvider';
+import { SPEECH_RATES, useSettings } from '../../state/SettingsProvider';
 import { palette } from '../../theme/palette';
 import { AfroPattern } from '../AfroPattern';
 import { PressableScale } from '../PressableScale';
 
 /** Speech rate and the matching reading speed used to estimate progress. */
-const RATE = 0.95;
 const CHARS_PER_SECOND = 14;
 
 /**
@@ -31,6 +31,7 @@ const CHARS_PER_SECOND = 14;
  */
 export function AudioGuide({ text }: { text: string }) {
   const { t, lang } = useI18n();
+  const RATE = SPEECH_RATES[useSettings().settings.speechRate];
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const progress = useSharedValue(0);
@@ -97,7 +98,7 @@ export function AudioGuide({ text }: { text: string }) {
       if (boundary.current === null && estimated > text.length * 1.15) stop();
     }, 400);
     return () => clearInterval(id);
-  }, [playing, text, progress, stop]);
+  }, [playing, text, progress, stop, RATE]);
 
   // Never keep talking after leaving the screen or switching language.
   useFocusEffect(useCallback(() => () => stop(), [stop]));

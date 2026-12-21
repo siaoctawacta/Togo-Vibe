@@ -35,12 +35,12 @@ import { ReviewsSection, Stars } from '../components/place/ReviewsSection';
 import { PressableScale } from '../components/PressableScale';
 import { SaveButton } from '../components/ui';
 import { getHotel } from '../data';
-import { convertXof } from '../data/currency';
 import { regionName } from '../data/explore';
 import { formatDistance, haversineKm, mapLinkUrl } from '../data/geo';
 import type { Hotel } from '../data/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useLocation } from '../state/LocationProvider';
+import { useSecondPrice } from '../state/useMoney';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -59,7 +59,8 @@ export function HotelDetailScreen({ id }: { id: string }) {
 function HotelDetail({ hotel: h }: { hotel: Hotel }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { t, l, lang } = useI18n();
+  const { t, l } = useI18n();
+  const second = useSecondPrice();
   const { origin, isUserLocation } = useLocation();
   const callHotel = useCallHotel();
   const price = useHotelPrice();
@@ -86,7 +87,8 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
   const region = regionName(h.region);
   const distanceKm = haversineKm(origin, h.location);
   const slides = hotelSlides(h);
-  const eur = h.pricePerNightXof === null ? null : convertXof(h.pricePerNightXof, lang === 'fr' ? 'fr-FR' : 'en-GB').eur;
+  const priced = h.pricePerNightXof !== null;
+  const eur = h.pricePerNightXof === null ? null : second(h.pricePerNightXof);
   const openData = h.source === 'overture';
   const call = () => callHotel(h);
   const share = () =>
@@ -166,7 +168,7 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
                 <Text className="font-sans-semibold text-[12px] text-ink-500">{d.notRated}</Text>
               )}
             </Fact>
-            <Fact label={eur ? `${d.from} ${t.hotels.perNight}` : d.price} divider>
+            <Fact label={priced ? `${d.from} ${t.hotels.perNight}` : d.price} divider>
               <Text numberOfLines={1} className="font-sans-bold text-[13px] text-ink">
                 {price(h)}
               </Text>
@@ -312,7 +314,7 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
             {price(h)}
           </Text>
           <Text numberOfLines={1} className="font-sans text-[11px] text-ink-500">
-            {eur ? d.nightly : t.hotels.typeShort[h.type]}
+            {priced ? d.nightly : t.hotels.typeShort[h.type]}
           </Text>
         </View>
         <PressableScale

@@ -27,6 +27,12 @@ export type RootStackParamList = {
   SmartMap:
     | { focus?: { kind: EntityKind; id: string }; layer?: MapLayer; vibe?: { category: CategoryId; sub?: SubcategoryId } }
     | undefined;
+  /** Profile pages. `tab`: open Saved on "My reviews". */
+  Saved: { tab?: 'saved' | 'reviews' } | undefined;
+  Settings: undefined;
+  Help: undefined;
+  About: undefined;
+  Legal: { doc: 'privacy' | 'terms' | 'licenses' };
 };
 
 declare global {
