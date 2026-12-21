@@ -1,6 +1,6 @@
 import { useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import { Compass, LocateFixed, Navigation2, Search, SlidersHorizontal, X } from 'lucide-react-native';
+import { Compass, LocateFixed, Map as MapIcon, Navigation2, Search, SlidersHorizontal, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
@@ -54,7 +54,7 @@ export function ExploreScreen() {
       }));
     }
   }
-  // "Show on the Explore map" from Place Details: all places, map view, that pin selected.
+  // Legacy deep link: all places, map view, that pin selected.
   // The counter remounts the map so the same place can be focused again later.
   const paramFocus = route.params?.focus;
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
@@ -241,6 +241,16 @@ export function ExploreScreen() {
             onOpenPlace={openPlace}
             initialSelected={focus?.id}
           />
+          <Pressable
+            onPress={() => navigation.navigate('SmartMap', { layer: 'place' })}
+            accessibilityRole="button"
+            accessibilityLabel={t.smartMap.openA11y}
+            style={shadows.card}
+            className="absolute right-5 top-2 h-9 flex-row items-center gap-1.5 rounded-full bg-white px-3.5"
+          >
+            <MapIcon size={14} color={palette.forest.DEFAULT} />
+            <Text className="font-sans-bold text-[12px] text-forest">{t.smartMap.open}</Text>
+          </Pressable>
         </Animated.View>
       )}
 

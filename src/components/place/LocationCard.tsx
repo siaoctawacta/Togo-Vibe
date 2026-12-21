@@ -58,7 +58,7 @@ interface Props {
 /**
  * Offline mini map centred on the place (its region highlighted, other places
  * as dots), the address and distance, and one-tap directions in Google Maps or Waze.
- * Tapping the map can open the full Explore map with this point selected.
+ * Tapping the map can open the full map with this point selected.
  */
 export function LocationCard({
   place,

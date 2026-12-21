@@ -215,6 +215,7 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
               origin={origin}
               isUserLocation={isUserLocation}
               distanceKm={distanceKm}
+              onOpenMap={() => navigation.navigate('SmartMap', { focus: { kind: 'hotel', id: h.id } })}
             />
           </Section>
 

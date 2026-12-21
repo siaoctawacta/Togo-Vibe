@@ -1,4 +1,4 @@
-import { StackActions, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { CalendarDays, ChevronLeft, Heart, Info, MapPin, Navigation, Share2, Shirt } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
@@ -84,8 +84,7 @@ function PlaceDetail({ place }: { place: Place }) {
     Share.share({ title: place.title, message: `${place.title} · ${l(place.tagline)}\n${mapLinkUrl(place.location)}` }).catch(
       () => undefined,
     );
-  // popTo returns to the existing tab shell (React Navigation 7's navigate would push a second one).
-  const openMap = () => navigation.dispatch(StackActions.popTo('Tabs', { screen: 'Explore', params: { focus: place.id } }));
+  const openMap = () => navigation.navigate('SmartMap', { focus: { kind: 'place', id: place.id } });
 
   return (
     <View className="flex-1 bg-sand">

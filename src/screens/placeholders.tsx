@@ -3,7 +3,6 @@ import { StatusBar } from 'expo-status-bar';
 import {
   Check,
   ChevronLeft,
-  Map,
   Sparkles,
   UserRound,
   type LucideIcon,
@@ -150,15 +149,5 @@ export function ProfileScreen() {
         </View>
       </View>
     </ComingSoon>
-  );
-}
-
-export function SmartMapScreen() {
-  return (
-    <ComingSoon
-      title="Smart Map"
-      Icon={Map}
-      features={['Native Google Maps / Mapbox', 'Pins: emerald places, amber food, blue hotels', 'Clusters + bottom-sheet previews']}
-    />
   );
 }

@@ -18,6 +18,11 @@ export function project(lat: number, lng: number) {
   return { x: (lng - MIN_LNG) * COS_LAT * K, y: (MAX_LAT - lat) * K };
 }
 
+/** Map units back to latitude/longitude. */
+export function unproject(x: number, y: number) {
+  return { lat: MAX_LAT - y / K, lng: x / (COS_LAT * K) + MIN_LNG };
+}
+
 export interface RegionShape {
   id: RegionId;
   /** SVG path in map units. */

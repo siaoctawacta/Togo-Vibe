@@ -22,24 +22,31 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | --- | --- | --- | --- | --- |
 | ![Rest & Retreat with swipeable galleries](docs/screenshots/hotels-top.png) | ![Stars, price per night, amenities, town](docs/screenshots/hotels-filters.png) | ![Dates, guests and estimated total](docs/screenshots/hotels-booking.png) | ![Hotel gallery and quick facts](docs/screenshots/hotel-detail.png) | ![Amenities grid and direct contact](docs/screenshots/hotel-amenities.png) |
 
+| Smart Map | In view | Zoomed in | Pin preview |
+| --- | --- | --- | --- |
+| ![All listings with layer chips and clusters](docs/screenshots/smartmap-overview.png) | ![List of what is in view](docs/screenshots/smartmap-list.png) | ![Restaurant preview with WhatsApp](docs/screenshots/smartmap-zoomed.png) | ![Hotel preview with booking](docs/screenshots/smartmap-preview.png) |
+
+> The Smart Map screenshots show the web build, which uses the offline vector map. Phones show Apple Maps (iOS) or Google Maps (Android) under the same pins and controls.
+
 > Cards without a verified photo show the branded fallback artwork. See [Images](#images).
 
 ## Status
 
-**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants and Hotels.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels and the Smart Map.**
 
 | Area | State |
 | --- | --- |
 | Bottom tabs: Home · Explore · Afiwa (AI guide) · Profile | Done (custom floating tab bar) |
-| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Places and hotels open full details screens; restaurants use a basic page with WhatsApp / call / directions; Smart Map is a placeholder listing its scope |
+| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Places and hotels open full details screens; restaurants use a basic page with WhatsApp / call / directions |
 | Home: hero slider, universal search, category chips, featured places, Afiwa CTA, trending in Lomé, Flavors of Togo, Rest & Retreat, hidden gems | Done |
-| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details, Restaurants, Hotels and tabs |
+| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details, Restaurants, Hotels, Smart Map and tabs |
 | Favourites (heart on any card) | In memory, shown as a count on Profile |
 | Places (Explore tab): search, filter drawer (sort, region, type), list/map toggle, distance badges | Done. See [Places screen](#places-screen) |
 | Place Details: carousel + full-screen viewer, audio guide, hours, admission, tips, mini map + directions, reviews, save | Done. See [Place Details](#place-details) |
 | Restaurants ("Flavors of Togo"): cuisine chips, $–$$$$ price selector, city filter, featured listings, WhatsApp / call / directions | Done. See [Restaurants](#restaurants) |
 | Hotels ("Rest & Retreat"): type chips, filter sheet (stars, price per night, amenities, town), swipeable galleries, partner booking redirect, call / directions, hotel details | Done. See [Hotels](#hotels) |
-| Restaurant details page (dish photos, menu, reviews), full Smart Map, Afiwa chat, profile, admin portal | Next phases |
+| Smart Map: native map, layer chips, custom pins, clusters, search, region shortcuts, locate me, in-view list, pin previews | Done. See [Smart Map](#smart-map) |
+| Restaurant details page (dish photos, menu, reviews), Afiwa chat, profile, admin portal | Next phases |
 
 ## Run it
 
@@ -65,7 +72,9 @@ npx tsc --noEmit
 npx expo lint
 ```
 
-The app uses `expo-location`, `expo-speech` and `expo-web-browser`, which Expo Go already includes, so no development build is needed yet.
+The app uses `expo-location`, `expo-speech`, `expo-web-browser` and `react-native-maps`, which Expo Go already includes, so no development build is needed yet.
+
+For Android builds (not Expo Go), the Smart Map needs a Google Maps SDK for Android key. Put it in `.env.local` or an EAS environment variable as `GOOGLE_MAPS_ANDROID_API_KEY`; `app.config.js` passes it to the `react-native-maps` config plugin. iOS uses Apple Maps and needs no key.
 
 ## Stack
 
@@ -96,6 +105,7 @@ src/
     photoCredits.ts          author and licence per bundled photo
     restaurants.ts           restaurant filters (cuisine, price, city), sorting, cities
     hotels.ts                hotel filters (type, stars, price band, amenities, town), sorting, booking links
+    smartMap.ts              map items from all listings, layers, search, clustering, region views
     contact.ts               tel: and WhatsApp click-to-chat links
     togoMap.ts               generated region outlines + projection for the map
   navigation/
@@ -110,13 +120,15 @@ src/
     RestaurantsScreen.tsx    Flavors of Togo (restaurants)
     HotelsScreen.tsx         Rest & Retreat (hotels)
     HotelDetailScreen.tsx    Hotel details
-    placeholders.tsx         Afiwa, Profile, Smart Map
+    SmartMapScreen.tsx       Smart Map
+    placeholders.tsx         Afiwa, Profile
   components/
     home/                    HeroSlider, HomeHeader, UniversalSearch, CategoryChips, FeedCards, AfiwaCta
     explore/                 PlaceListCard, FilterSheet, ViewToggle, TogoMap
     place/                   PhotoCarousel, PhotoViewer, AudioGuide, HoursCard, LocationCard, ReviewsSection, ReviewComposer
     restaurants/             RestaurantCard, FeaturedRestaurantCard, PriceSelector, ContactActions
     hotels/                  HotelCard, HotelGallery, HotelFilterSheet, BookingSheet, amenity icons
+    map/                     MapCanvas (native) + MapCanvas.web (offline SVG), MapPin, MapSheet, MapPreviewCard
     BottomSheet.tsx          animated slide-up sheet
     SmartImage.tsx           cached photo with branded gradient fallback
     AfroPattern.tsx          kente-inspired SVG motif
@@ -137,7 +149,7 @@ The Explore tab lists the 14 places with a search bar, a filter drawer and a Lis
 - **Map view** is an offline SVG map of Togo's five regions. The regions you filter on are highlighted, and pins use the spec's colours (forest green for places, gold when selected). Nearby pins merge into a numbered cluster. Tapping a pin opens a preview with **Directions** (Google Maps) and **Details**; tapping a cluster lists its places.
 - **"View all"** on Home opens Explore already filtered to that category.
 
-**Why not Google Maps here:** an SVG map needs no API key or native build, works offline (which the spec asks for) and renders the same on iOS, Android and web. The Smart Map screen can still use `react-native-maps` with Google tiles if you want street-level detail; directions already open Google Maps.
+**Why not Google Maps here:** an SVG map needs no API key or native build, works offline (which the spec asks for) and renders the same on iOS, Android and web. For street-level detail there is the [Smart Map](#smart-map), which the "Smart Map" button on this view opens.
 
 **Map data:** region outlines come from [Natural Earth](https://www.naturalearthdata.com/) 1:10m admin-1 boundaries (public domain), simplified and projected into `src/data/togoMap.ts`.
 
@@ -150,7 +162,7 @@ Tapping a place anywhere in the app opens its details page.
 - **History & culture** and **visit tips:** best time to visit, what to wear, and good to know.
 - **Opening hours:** a live "Open now / Closed · Opens …" status in Togo time (GMT, no daylight saving), plus the week's hours with today highlighted. Sites with no fixed hours show daylight hours.
 - **Admission:** shown in FCFA with EUR and USD. EUR uses the fixed peg (1 € = 655.957 FCFA). USD uses an approximate rate in `src/data/currency.ts`, so replace it with a live rate before launch.
-- **Location:** an offline mini map centred on the place, with its region highlighted and other places shown as dots. Below it are the address and distance, and **Google Maps** and **Waze** directions. Tapping the map opens the Explore map with this place selected.
+- **Location:** an offline mini map centred on the place, with its region highlighted and other places shown as dots. Below it are the address and distance, and **Google Maps** and **Waze** directions. Tapping the map opens the Smart Map with this place selected.
 - **Reviews:** the rating summary and the latest reviews. "Write a review" takes 1–5 stars and a comment. New reviews show to their author as "Awaiting moderation", matching the spec's moderation queue. They are kept in memory until the backend (`POST /api/v1/reviews`, signed-in users) exists.
 - **Nearby** places, with **Save** and **Directions** pinned at the bottom of the screen and **Share** in the header.
 
@@ -187,6 +199,19 @@ The directory has 12 restaurants. Five more sample entries (marked `"sample": tr
 **Phone numbers:** all hotel numbers are placeholders, including those of the two real hotels. Call asks for confirmation until `contactVerified` is `true`. The details page also says the number is unconfirmed.
 
 There are 8 hotels. Radisson Blu Hotel 2 Février and Hôtel Sarakawa are real Lomé hotels; their prices are placeholders. The other six are samples (`"sample": true`), including a furnished residence in Lomé, a guesthouse in Atakpamé and a lodge near Fazao-Malfakassa park.
+
+## Smart Map
+
+The map button on Home (top right), "Smart Map" on the Explore map, and the mini map on Place and Hotel details all open it. From a details page, that listing is already selected.
+
+- **One map for everything:** 14 places, 12 restaurants and 8 stays, with the spec's pin colours: emerald places, amber food, blue stays. Each pin carries its icon (the place's category, cutlery or a bed); sponsored listings get a gold dot.
+- **Layer chips** (All, Places, Food, Stays) with counts, and **search** across names, towns, dishes, place types and amenities.
+- **Clusters:** pins that would overlap merge into a numbered bubble, with coloured dots for the layers inside. Tapping a bubble zooms in until its pins separate.
+- **Pin preview:** tapping a pin turns it gold and shows a card with the photo, rating, distance and the key facts (open now and admission for places, price tier for restaurants, stars and nightly price for stays). The buttons are Directions, then WhatsApp for restaurants or Book for stays (the same booking sheet as the Hotels screen), then Details.
+- **Bottom sheet:** lists what is currently in view, closest to the centre of the map first, or all search results. Drag it or tap its header to expand it. "Jump to" chips fly to all of Togo or one of the five regions.
+- **Controls:** locate me (asks for location the first time), show all of Togo, zoom in and out.
+
+**Platforms:** on phones the base map is native: Apple Maps on iOS, Google Maps on Android, with a quiet custom style so the pins stand out (see the Android key note under [Run it](#run-it)). `react-native-maps` has no web version, so the web build uses the offline vector map instead (drag to move, scroll or the buttons to zoom), with the same pins, clusters, sheet and previews. Only the web version has been tested so far; the native map has been compiled but not yet run on a device.
 
 ## Brand palette
 

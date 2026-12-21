@@ -1,4 +1,5 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { MapLayer } from '../data/smartMap';
 import type { EntityKind, PlaceCategory, RegionId } from '../data/types';
 
 /** Bottom tabs: Home, Explore, AI Guide (Afiwa), Profile. */
@@ -16,7 +17,8 @@ export type RootStackParamList = {
   Detail: { kind: EntityKind; id: string };
   Restaurants: undefined;
   Hotels: undefined;
-  SmartMap: undefined;
+  /** `focus`: a listing to show selected; `layer`: open on one layer. */
+  SmartMap: { focus?: { kind: EntityKind; id: string }; layer?: MapLayer } | undefined;
 };
 
 declare global {

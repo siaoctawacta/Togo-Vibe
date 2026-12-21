@@ -1,13 +1,15 @@
-import { Activity, Bell } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
+import { Activity, Map as MapIcon } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '../../i18n/I18nProvider';
 import { palette } from '../../theme/palette';
 import { FlagStripe } from '../ui';
 
-/** Brand row floating over the hero: logo, greeting, language switch, alerts. */
+/** Brand row floating over the hero: logo, greeting, language switch, Smart Map. */
 export function HomeHeader() {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const { t, lang, setLang } = useI18n();
 
   return (
@@ -52,12 +54,12 @@ export function HomeHeader() {
           ))}
         </Pressable>
         <Pressable
+          onPress={() => navigation.navigate('SmartMap')}
           accessibilityRole="button"
-          accessibilityLabel="Notifications"
+          accessibilityLabel={t.smartMap.openA11y}
           className="h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/15"
         >
-          <Bell size={18} color="#FFFFFF" />
-          <View className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border border-white bg-scarlet" />
+          <MapIcon size={18} color="#FFFFFF" />
         </Pressable>
       </View>
     </View>
