@@ -4,7 +4,21 @@ export type Localized = Record<Lang, string>;
 export type RegionId = 'maritime' | 'plateaux' | 'centrale' | 'kara' | 'savanes';
 export type PlaceCategory = 'nature' | 'culture' | 'beach' | 'adventure';
 export type Cuisine = 'local' | 'seafood' | 'international' | 'grill';
-export type HotelType = 'luxury' | 'boutique' | 'eco-lodge' | 'guesthouse';
+export type HotelType = 'luxury' | 'boutique' | 'eco-lodge' | 'guesthouse' | 'residence';
+
+/** Amenity ids used by hotel filters and icons (see src/data/hotels.ts). */
+export type Amenity =
+  | 'wifi'
+  | 'pool'
+  | 'ac'
+  | 'parking'
+  | 'airport-shuttle'
+  | 'breakfast'
+  | 'restaurant'
+  | 'beach'
+  | 'spa'
+  | 'kitchen'
+  | 'guided-hikes';
 
 export interface GeoPoint {
   lat: number;
@@ -96,12 +110,20 @@ export interface Hotel {
   region: RegionId;
   type: HotelType;
   stars: number;
+  /** Lowest nightly rate for one room, in CFA francs. */
   pricePerNightXof: number;
-  amenities: string[];
+  amenities: Amenity[];
   location: GeoPoint;
   images: string[];
+  description: Localized;
+  /**
+   * Partner booking page (affiliate / channel-manager link). Empty means the
+   * app falls back to a Booking.com search for the hotel.
+   */
   bookingUrl: string;
   contactPhone: string;
+  /** Set once the number has been confirmed with the hotel. */
+  contactVerified?: boolean;
   ratingAvg: number;
   reviewCount: number;
   isSponsored: boolean;

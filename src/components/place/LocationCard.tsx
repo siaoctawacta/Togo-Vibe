@@ -1,4 +1,4 @@
-import { Maximize2, MapPin, Navigation, Navigation2 } from 'lucide-react-native';
+import { Maximize2, MapPin, Navigation, Navigation2, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -7,12 +7,11 @@ import { data } from '../../data';
 import { regionName } from '../../data/explore';
 import { directionsUrl, formatDistance, wazeUrl, type LatLng } from '../../data/geo';
 import { project, regionShapes } from '../../data/togoMap';
-import type { Place } from '../../data/types';
+import type { GeoPoint, RegionId } from '../../data/types';
 import { useI18n } from '../../i18n/I18nProvider';
 import { palette } from '../../theme/palette';
 import { shadows } from '../../theme/shadows';
 import { PIN_PATH } from '../explore/TogoMap';
-import { categoryIcons } from '../home/CategoryChips';
 import { PressableScale } from '../PressableScale';
 
 const MAP_H = 200;
@@ -35,20 +34,42 @@ const SEA = [
   })
   .join(' ');
 
+/** Anything with a position: a place, restaurant or hotel. */
+export interface MapPoint {
+  id: string;
+  region: RegionId;
+  location: GeoPoint;
+}
+
 interface Props {
-  place: Place;
+  place: MapPoint;
+  /** Glyph inside the pin. */
+  Icon: LucideIcon;
+  /** Pin colour and glyph colour (spec: gold/emerald places, blue hotels). */
+  pinColor?: string;
+  iconColor?: string;
   origin: LatLng;
   isUserLocation: boolean;
   distanceKm: number;
-  onOpenMap: () => void;
+  /** Opens the full map; without it the mini map is not tappable. */
+  onOpenMap?: () => void;
 }
 
 /**
  * Offline mini map centred on the place (its region highlighted, other places
  * as dots), the address and distance, and one-tap directions in Google Maps or Waze.
- * Tapping the map opens the full Explore map with this place selected.
+ * Tapping the map can open the full Explore map with this point selected.
  */
-export function LocationCard({ place, origin, isUserLocation, distanceKm, onOpenMap }: Props) {
+export function LocationCard({
+  place,
+  Icon,
+  pinColor = palette.gold.DEFAULT,
+  iconColor = palette.forest[900],
+  origin,
+  isUserLocation,
+  distanceKm,
+  onOpenMap,
+}: Props) {
   const { t, l } = useI18n();
   const [width, setWidth] = useState(0);
   const region = regionName(place.region);
@@ -67,14 +88,14 @@ export function LocationCard({ place, origin, isUserLocation, distanceKm, onOpen
   const pin = toScreen(place.location.lat, place.location.lng);
   const others = data.places.filter((p) => p.id !== place.id).map((p) => ({ id: p.id, ...toScreen(p.location.lat, p.location.lng) }));
   const user = isUserLocation ? toScreen(origin.lat, origin.lng) : null;
-  const Icon = categoryIcons[place.category];
 
   return (
     <View style={shadows.card} className="overflow-hidden rounded-3xl bg-white">
       <Pressable
         onPress={onOpenMap}
-        accessibilityRole="button"
-        accessibilityLabel={t.place.openMap}
+        disabled={!onOpenMap}
+        accessibilityRole={onOpenMap ? 'button' : 'image'}
+        accessibilityLabel={onOpenMap ? t.place.openMap : place.location.address}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         style={{ height: MAP_H }}
         className="overflow-hidden bg-sand-100"
@@ -137,19 +158,21 @@ export function LocationCard({ place, origin, isUserLocation, distanceKm, onOpen
             <Pulse x={pin.x} y={pin.y} />
             <View pointerEvents="none" style={{ position: 'absolute', left: pin.x - 18, top: pin.y - 46 }}>
               <Svg width={36} height={45} viewBox="0 0 32 40">
-                <Path d={PIN_PATH} fill={palette.gold.DEFAULT} stroke="#FFFFFF" strokeWidth={2} />
+                <Path d={PIN_PATH} fill={pinColor} stroke="#FFFFFF" strokeWidth={2} />
               </Svg>
               <View className="absolute left-0 right-0 top-[9px] items-center">
-                <Icon size={16} color={palette.forest[900]} strokeWidth={2.4} />
+                <Icon size={16} color={iconColor} strokeWidth={2.4} />
               </View>
             </View>
           </>
         )}
 
-        <View className="absolute right-3 top-3 flex-row items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5">
-          <Maximize2 size={12} color={palette.forest.DEFAULT} />
-          <Text className="font-sans-bold text-[11px] text-forest">{t.place.openMap}</Text>
-        </View>
+        {onOpenMap && (
+          <View className="absolute right-3 top-3 flex-row items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5">
+            <Maximize2 size={12} color={palette.forest.DEFAULT} />
+            <Text className="font-sans-bold text-[11px] text-forest">{t.place.openMap}</Text>
+          </View>
+        )}
       </Pressable>
 
       <View className="p-4">

@@ -15,6 +15,8 @@ import { SmartImage, type ImageTone } from '../SmartImage';
 interface Props {
   images: string[];
   tone: ImageTone;
+  /** Artwork slides to show while there are no photos (defaults to one `tone` slide). */
+  fallbackTones?: ImageTone[];
   height: number;
   /** Vertical scroll of the page: stretches the photo on pull-down, parallax on scroll. */
   scrollY: SharedValue<number>;
@@ -22,13 +24,14 @@ interface Props {
 }
 
 /** Full-width swipeable gallery with animated dots and a counter. */
-export function PhotoCarousel({ images, tone, height, scrollY, onOpen }: Props) {
+export function PhotoCarousel({ images, tone, fallbackTones, height, scrollY, onOpen }: Props) {
   const { width } = useWindowDimensions();
   const { t } = useI18n();
   const scrollX = useSharedValue(0);
   const [index, setIndex] = useState(0);
-  // A place without photos still gets one branded slide.
-  const slides = images.length > 0 ? images : [undefined];
+  // Without photos, show branded artwork slides instead.
+  const slides: { src?: string; tone: ImageTone }[] =
+    images.length > 0 ? images.map((src) => ({ src, tone })) : (fallbackTones ?? [tone]).map((t2) => ({ tone: t2 }));
 
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollX.value = e.contentOffset.x;
@@ -62,9 +65,9 @@ export function PhotoCarousel({ images, tone, height, scrollY, onOpen }: Props) 
           scrollEventThrottle={16}
           scrollEnabled={slides.length > 1}
         >
-          {slides.map((src, i) => (
+          {slides.map(({ src, tone: slideTone }, i) => (
             <Pressable
-              key={src ?? 'fallback'}
+              key={src ?? `${slideTone}-${i}`}
               onPress={src ? () => onOpen(i) : undefined}
               disabled={!src}
               accessibilityRole={src ? 'imagebutton' : 'image'}
@@ -73,7 +76,7 @@ export function PhotoCarousel({ images, tone, height, scrollY, onOpen }: Props) 
               }
               style={{ width, height }}
             >
-              <SmartImage src={src} tone={tone} iconSize={84} priority={i === 0 ? 'high' : 'normal'} style={{ flex: 1 }} />
+              <SmartImage src={src} tone={slideTone} iconSize={84} priority={i === 0 ? 'high' : 'normal'} style={{ flex: 1 }} />
             </Pressable>
           ))}
         </Animated.ScrollView>

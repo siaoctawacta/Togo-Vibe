@@ -9,9 +9,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ContactActions } from '../components/restaurants/ContactActions';
 import { cuisineTone, SmartImage, type ImageTone } from '../components/SmartImage';
 import { PriceTier, Rating, SaveButton } from '../components/ui';
-import { formatXof, getHotel, getRestaurant } from '../data';
+import { getRestaurant } from '../data';
 import { useI18n } from '../i18n/I18nProvider';
 import type { RootStackParamList } from '../navigation/types';
+import { HotelDetailScreen } from './HotelDetailScreen';
 import { PlaceDetailScreen } from './PlaceDetailScreen';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
@@ -27,20 +28,21 @@ interface ViewModel {
   facts: { Icon: typeof Clock; label: string; value: ReactNode }[];
 }
 
-/** Places get the full Place Details screen; restaurants and hotels keep this page until their own screens. */
+/** Places and hotels have full detail screens; restaurants keep this page until theirs. */
 export function DetailScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Detail'>>();
-  return params.kind === 'place' ? <PlaceDetailScreen id={params.id} /> : <BasicDetail kind={params.kind} id={params.id} />;
+  if (params.kind === 'place') return <PlaceDetailScreen id={params.id} />;
+  if (params.kind === 'hotel') return <HotelDetailScreen id={params.id} />;
+  return <BasicDetail id={params.id} />;
 }
 
-/** Lightweight detail page for restaurants and hotels. */
-function BasicDetail({ kind, id }: { kind: 'restaurant' | 'hotel'; id: string }) {
-  const params = { kind, id };
+/** Lightweight detail page for restaurants. */
+function BasicDetail({ id }: { id: string }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { l, t } = useI18n();
-  const vm = toViewModel(params.kind, params.id, l, t.home.perNight);
-  const restaurant = kind === 'restaurant' ? getRestaurant(id) : undefined;
+  const { l } = useI18n();
+  const vm = toViewModel(id, l);
+  const restaurant = getRestaurant(id);
 
   if (!vm) {
     return (
@@ -69,7 +71,7 @@ function BasicDetail({ kind, id }: { kind: 'restaurant' | 'hotel'; id: string })
             >
               <ChevronLeft size={22} color={palette.ink.DEFAULT} />
             </Pressable>
-            <SaveButton kind={params.kind} id={params.id} size={40} />
+            <SaveButton kind="restaurant" id={id} size={40} />
           </View>
           <View className="absolute bottom-6 left-5 right-5">
             <Text className="font-display text-[32px] leading-[38px] text-white">{vm.title}</Text>
@@ -104,9 +106,7 @@ function BasicDetail({ kind, id }: { kind: 'restaurant' | 'hotel'; id: string })
             </View>
           )}
           <Text className="mt-6 font-sans text-[12px] text-ink-400">
-            {kind === 'restaurant'
-              ? 'Photos of dishes, the menu and reviews arrive with the restaurant details page.'
-              : 'Gallery, booking and reviews arrive with the Hotels screen.'}
+            Photos of dishes, the menu and reviews arrive with the restaurant details page.
           </Text>
         </Animated.View>
       </ScrollView>
@@ -114,41 +114,20 @@ function BasicDetail({ kind, id }: { kind: 'restaurant' | 'hotel'; id: string })
   );
 }
 
-function toViewModel(
-  kind: 'restaurant' | 'hotel',
-  id: string,
-  l: ReturnType<typeof useI18n>['l'],
-  perNight: string,
-): ViewModel | null {
-  if (kind === 'restaurant') {
-    const r = getRestaurant(id);
-    if (!r) return null;
-    return {
-      title: r.name,
-      image: r.images[0],
-      tone: cuisineTone(r.cuisine),
-      location: r.city,
-      rating: r.ratingAvg,
-      reviews: r.reviewCount,
-      body: r.specialties.map(l).join(' · '),
-      facts: [
-        { Icon: Ticket, label: 'Price', value: <PriceTier tier={r.priceTier} /> },
-        { Icon: Phone, label: 'Phone', value: r.contact.phone },
-      ],
-    };
-  }
-  const h = getHotel(id);
-  if (!h) return null;
+function toViewModel(id: string, l: ReturnType<typeof useI18n>['l']): ViewModel | null {
+  const r = getRestaurant(id);
+  if (!r) return null;
   return {
-    title: h.name,
-    image: h.images[0],
-    tone: 'hotel',
-    location: h.city,
-    rating: h.ratingAvg,
-    reviews: h.reviewCount,
+    title: r.name,
+    image: r.images[0],
+    tone: cuisineTone(r.cuisine),
+    location: r.city,
+    rating: r.ratingAvg,
+    reviews: r.reviewCount,
+    body: r.specialties.map(l).join(' · '),
     facts: [
-      { Icon: Ticket, label: 'From', value: `${formatXof(h.pricePerNightXof)} ${perNight}` },
-      { Icon: Phone, label: 'Phone', value: h.contactPhone },
+      { Icon: Ticket, label: 'Price', value: <PriceTier tier={r.priceTier} /> },
+      { Icon: Phone, label: 'Phone', value: r.contact.phone },
     ],
   };
 }

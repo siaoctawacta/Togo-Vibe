@@ -11,7 +11,7 @@ import { PressableScale } from '../PressableScale';
  * Opens a call or chat. Numbers not yet confirmed with the business
  * (`contact.verified`) ask first: sample numbers may reach a stranger.
  */
-function useOpenContact() {
+export function useOpenContact() {
   const { t } = useI18n();
   return (url: string, verified?: boolean) => {
     if (verified) {

@@ -2,15 +2,21 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   BedDouble,
+  Building2,
+  Coffee,
   Fish,
   Flame,
   Globe,
+  House,
   Landmark,
   Mountain,
   Soup,
+  Tent,
+  TreePalm,
   Trees,
   UtensilsCrossed,
   Waves,
+  WavesLadder,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -28,7 +34,13 @@ export type ImageTone =
   | 'food-local'
   | 'food-seafood'
   | 'food-grill'
-  | 'food-international';
+  | 'food-international'
+  | 'stay-city'
+  | 'stay-home'
+  | 'stay-lodge'
+  | 'stay-pool'
+  | 'stay-beach'
+  | 'stay-dining';
 
 const tones: Record<ImageTone, { colors: [string, string, string]; Icon: LucideIcon }> = {
   nature: { colors: ['#0B7D5D', '#006A4E', '#082B22'], Icon: Trees },
@@ -42,6 +54,13 @@ const tones: Record<ImageTone, { colors: [string, string, string]; Icon: LucideI
   'food-seafood': { colors: ['#38BDF8', '#0369A1', '#0C4A6E'], Icon: Fish },
   'food-grill': { colors: ['#EF4444', '#991B1B', '#450A0A'], Icon: Flame },
   'food-international': { colors: ['#B45309', '#78350F', '#292524'], Icon: Globe },
+  // Hotel gallery slides while a hotel has no photos yet (see components/hotels/gallery.ts).
+  'stay-city': { colors: ['#60A5FA', '#1D4ED8', '#172554'], Icon: Building2 },
+  'stay-home': { colors: ['#FBBF24', '#B45309', '#451A03'], Icon: House },
+  'stay-lodge': { colors: ['#4ADE80', '#15803D', '#052E16'], Icon: Tent },
+  'stay-pool': { colors: ['#67E8F9', '#0891B2', '#164E63'], Icon: WavesLadder },
+  'stay-beach': { colors: ['#FDE68A', '#0EA5E9', '#0C4A6E'], Icon: TreePalm },
+  'stay-dining': { colors: ['#FCA5A5', '#B91C1C', '#450A0A'], Icon: Coffee },
 };
 
 /** Fallback artwork tone for a restaurant's cuisine. */

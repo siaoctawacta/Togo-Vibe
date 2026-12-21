@@ -1,7 +1,6 @@
 import { useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import {
-  BedDouble,
   Check,
   ChevronLeft,
   Map,
@@ -151,16 +150,6 @@ export function ProfileScreen() {
         </View>
       </View>
     </ComingSoon>
-  );
-}
-
-export function HotelsScreen() {
-  return (
-    <ComingSoon
-      title="Rest & Retreat"
-      Icon={BedDouble}
-      features={['Swipeable galleries', 'Filter by amenities & star rating', 'Booking webview / partner redirect', 'Contact info']}
-    />
   );
 }
 

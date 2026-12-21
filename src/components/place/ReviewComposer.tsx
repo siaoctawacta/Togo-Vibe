@@ -2,7 +2,8 @@ import { Star, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Place, Review } from '../../data/types';
+import type { Review } from '../../data/types';
+import type { ReviewTarget } from './ReviewsSection';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useReviews } from '../../state/ReviewsProvider';
 import { palette } from '../../theme/palette';
@@ -13,13 +14,13 @@ const MAX_CHARS = 500;
 
 interface Props {
   visible: boolean;
-  place: Place;
+  target: ReviewTarget;
   onClose: () => void;
   onPosted: () => void;
 }
 
 /** Bottom sheet to rate (1–5 stars) and comment. Posted reviews wait for moderation. */
-export function ReviewComposer({ visible, place, onClose, onPosted }: Props) {
+export function ReviewComposer({ visible, target, onClose, onPosted }: Props) {
   const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
   const { add } = useReviews();
@@ -36,8 +37,8 @@ export function ReviewComposer({ visible, place, onClose, onPosted }: Props) {
   const post = () => {
     if (!canPost) return;
     add({
-      targetType: 'place',
-      targetId: place.id,
+      targetType: target.kind,
+      targetId: target.id,
       rating: rating as Review['rating'],
       comment: comment.trim(),
       lang,
@@ -55,7 +56,7 @@ export function ReviewComposer({ visible, place, onClose, onPosted }: Props) {
           <View className="mb-3 h-1 w-10 self-center rounded-full bg-sand-200" />
           <View className="flex-row items-center justify-between">
             <Text accessibilityRole="header" className="flex-1 font-display text-[22px] text-ink">
-              {t.place.composer.title.replace('{place}', place.title)}
+              {t.place.composer.title.replace('{place}', target.title)}
             </Text>
             <Pressable
               onPress={close}

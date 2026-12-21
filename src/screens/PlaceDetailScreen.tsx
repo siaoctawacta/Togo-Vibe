@@ -186,6 +186,7 @@ function PlaceDetail({ place }: { place: Place }) {
           <Section title={t.place.location}>
             <LocationCard
               place={place}
+              Icon={CategoryIcon}
               origin={origin}
               isUserLocation={isUserLocation}
               distanceKm={distanceKm}
@@ -194,7 +195,15 @@ function PlaceDetail({ place }: { place: Place }) {
           </Section>
 
           <Section title={t.place.reviews}>
-            <ReviewsSection place={place} />
+            <ReviewsSection
+              target={{
+                kind: 'place',
+                id: place.id,
+                title: place.title,
+                ratingAvg: place.ratingAvg,
+                reviewCount: place.reviewCount,
+              }}
+            />
           </Section>
 
           <Section title={t.place.nearby} subtitle={t.place.nearbySub}>

@@ -35,7 +35,8 @@
           "locationAlwaysAndWhenInUsePermission": false,
           "motionUsagePermission": false
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "scheme": "togopulse"
   }

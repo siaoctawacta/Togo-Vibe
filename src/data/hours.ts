@@ -45,3 +45,6 @@ export function weekSchedule(hours: OpeningHours) {
 
 /** Today's weekday in Togo (0 = Sunday). */
 export const togoWeekday = (now = new Date()) => togoNow(now).day;
+
+/** Today's date in Togo, YYYY-MM-DD. */
+export const togoToday = (now = new Date()) => now.toISOString().slice(0, 10);

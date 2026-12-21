@@ -1291,6 +1291,7 @@
         "pool",
         "ac",
         "parking",
+        "restaurant",
         "airport-shuttle",
         "spa"
       ],
@@ -1300,6 +1301,10 @@
         "address": "Place de l'Indépendance, Lomé"
       },
       "images": [],
+      "description": {
+        "en": "Lomé's landmark tower on Place de l'Indépendance, the tallest building in Togo, with city and ocean views, a large outdoor pool and a spa.",
+        "fr": "La tour emblématique de Lomé, place de l'Indépendance : le plus haut bâtiment du Togo, avec vue sur la ville et l'océan, grande piscine et spa."
+      },
       "bookingUrl": "",
       "contactPhone": "+228 22 00 00 00",
       "ratingAvg": 4.7,
@@ -1319,6 +1324,7 @@
         "pool",
         "ac",
         "parking",
+        "restaurant",
         "beach"
       ],
       "location": {
@@ -1327,6 +1333,10 @@
         "address": "Boulevard du Mono, Lomé"
       },
       "images": [],
+      "description": {
+        "en": "A long-standing seafront hotel on Boulevard du Mono, known for its very large pool and palm gardens facing the Atlantic.",
+        "fr": "Un hôtel historique en bord de mer, boulevard du Mono, connu pour sa très grande piscine et ses jardins de palmiers face à l'Atlantique."
+      },
       "bookingUrl": "",
       "contactPhone": "+228 22 00 00 01",
       "ratingAvg": 4.3,
@@ -1354,6 +1364,10 @@
         "address": "Kloto, Kpalimé"
       },
       "images": [],
+      "description": {
+        "en": "Wooden bungalows in the forest of Mount Kloto, with guided walks to the butterfly trails and the Kpimé falls.",
+        "fr": "Bungalows en bois dans la forêt du mont Kloto, avec balades guidées vers les sentiers à papillons et les cascades de Kpimé."
+      },
       "bookingUrl": "",
       "contactPhone": "+228 90 77 88 99",
       "ratingAvg": 4.8,
@@ -1374,6 +1388,7 @@
         "pool",
         "ac",
         "breakfast",
+        "restaurant",
         "beach"
       ],
       "location": {
@@ -1382,6 +1397,10 @@
         "address": "Aného"
       },
       "images": [],
+      "description": {
+        "en": "A small villa between the lagoon and the ocean in Aného, the old coastal capital. Breakfast on the terrace, pirogue trips on request.",
+        "fr": "Une petite villa entre lagune et océan à Aného, l'ancienne capitale côtière. Petit-déjeuner en terrasse, sorties en pirogue sur demande."
+      },
       "bookingUrl": "",
       "contactPhone": "+228 91 44 22 11",
       "ratingAvg": 4.6,
@@ -1409,10 +1428,108 @@
         "address": "Kara"
       },
       "images": [],
+      "description": {
+        "en": "Simple, spotless rooms near Kara market: a handy base for the Koutammakou and the Kabyè hills.",
+        "fr": "Chambres simples et impeccables près du marché de Kara : une base pratique pour le Koutammakou et les monts Kabyè."
+      },
       "bookingUrl": "",
       "contactPhone": "+228 93 55 66 77",
       "ratingAvg": 4.4,
       "reviewCount": 58,
+      "isSponsored": false
+    },
+    {
+      "id": "residence-les-cocotiers",
+      "sample": true,
+      "name": "Résidence Les Cocotiers",
+      "city": "Lomé",
+      "region": "maritime",
+      "type": "residence",
+      "stars": 3,
+      "pricePerNightXof": 45000,
+      "amenities": [
+        "wifi",
+        "ac",
+        "kitchen",
+        "parking",
+        "airport-shuttle"
+      ],
+      "location": {
+        "lat": 6.141,
+        "lng": 1.236,
+        "address": "Quartier Tokoin, Lomé"
+      },
+      "images": [],
+      "description": {
+        "en": "Furnished apartments with a kitchenette and a living room, for longer stays, families and business trips.",
+        "fr": "Appartements meublés avec kitchenette et salon, pour les longs séjours, les familles et les voyages d'affaires."
+      },
+      "bookingUrl": "",
+      "contactPhone": "+228 90 12 34 56",
+      "ratingAvg": 4.5,
+      "reviewCount": 77,
+      "isSponsored": false
+    },
+    {
+      "id": "auberge-du-plateau",
+      "sample": true,
+      "name": "Auberge du Plateau",
+      "city": "Atakpamé",
+      "region": "plateaux",
+      "type": "guesthouse",
+      "stars": 2,
+      "pricePerNightXof": 18000,
+      "amenities": [
+        "wifi",
+        "breakfast",
+        "restaurant",
+        "parking"
+      ],
+      "location": {
+        "lat": 7.527,
+        "lng": 1.126,
+        "address": "Atakpamé"
+      },
+      "images": [],
+      "description": {
+        "en": "A friendly family guesthouse on the hills of Atakpamé, halfway between Lomé and the north. Home cooking every evening.",
+        "fr": "Une auberge familiale sur les collines d'Atakpamé, à mi-chemin entre Lomé et le nord. Cuisine maison tous les soirs."
+      },
+      "bookingUrl": "",
+      "contactPhone": "+228 92 33 44 55",
+      "ratingAvg": 4.2,
+      "reviewCount": 41,
+      "isSponsored": false
+    },
+    {
+      "id": "campement-fazao",
+      "sample": true,
+      "name": "Campement de Fazao",
+      "city": "Fazao",
+      "region": "centrale",
+      "type": "eco-lodge",
+      "stars": 2,
+      "pricePerNightXof": 22000,
+      "amenities": [
+        "breakfast",
+        "restaurant",
+        "parking",
+        "guided-hikes"
+      ],
+      "location": {
+        "lat": 8.7,
+        "lng": 0.77,
+        "address": "Fazao, near the national park"
+      },
+      "images": [],
+      "description": {
+        "en": "Rustic huts at the edge of Fazao-Malfakassa National Park. Rangers lead morning walks; electricity in the evening only.",
+        "fr": "Cases rustiques en lisière du parc national de Fazao-Malfakassa. Les écogardes guident les marches du matin ; électricité le soir seulement."
+      },
+      "bookingUrl": "",
+      "contactPhone": "+228 97 66 55 44",
+      "ratingAvg": 4.6,
+      "reviewCount": 23,
       "isSponsored": false
     }
   ],
@@ -1745,6 +1862,116 @@
       "lang": "en",
       "date": "2026-02-08",
       "comment": "A hidden gem in the north. Go early, it gets hot fast.",
+      "status": "approved"
+    },
+    {
+      "id": "r31",
+      "targetType": "hotel",
+      "targetId": "radisson-2-fevrier",
+      "author": "Ama K.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-10-21",
+      "comment": "Vue incroyable depuis les étages hauts, personnel aux petits soins. Le petit-déjeuner est très complet.",
+      "status": "approved"
+    },
+    {
+      "id": "r32",
+      "targetType": "hotel",
+      "targetId": "radisson-2-fevrier",
+      "author": "Daniel R.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-08-03",
+      "comment": "Great pool and the best view in Lomé. Rooms are a bit pricey, but the airport shuttle was on time.",
+      "status": "approved"
+    },
+    {
+      "id": "r33",
+      "targetType": "hotel",
+      "targetId": "sarakawa",
+      "author": "Yawa D.",
+      "rating": 4,
+      "lang": "fr",
+      "date": "2026-11-12",
+      "comment": "La piscine est immense et le jardin magnifique. Chambres un peu datées mais propres.",
+      "status": "approved"
+    },
+    {
+      "id": "r34",
+      "targetType": "hotel",
+      "targetId": "sarakawa",
+      "author": "Lena S.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-07-19",
+      "comment": "Lovely palm garden right by the sea. Good for a weekend swim, the restaurant is average.",
+      "status": "approved"
+    },
+    {
+      "id": "r35",
+      "targetType": "hotel",
+      "targetId": "kloto-eco-lodge",
+      "author": "Marc T.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-10-05",
+      "comment": "Réveil avec les oiseaux, randonnée guidée jusqu'aux papillons. Calme absolu.",
+      "status": "approved"
+    },
+    {
+      "id": "r36",
+      "targetType": "hotel",
+      "targetId": "kloto-eco-lodge",
+      "author": "Priya N.",
+      "rating": 5,
+      "lang": "en",
+      "date": "2026-09-01",
+      "comment": "Our favourite stay in Togo. The guide knew every plant, and the food was home-made.",
+      "status": "approved"
+    },
+    {
+      "id": "r37",
+      "targetType": "hotel",
+      "targetId": "villa-lagune",
+      "author": "Edem A.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-11-28",
+      "comment": "Accueil chaleureux, tour en pirogue au coucher du soleil inoubliable.",
+      "status": "approved"
+    },
+    {
+      "id": "r38",
+      "targetType": "hotel",
+      "targetId": "residence-kozah",
+      "author": "Tom W.",
+      "rating": 4,
+      "lang": "en",
+      "date": "2026-06-14",
+      "comment": "Clean, quiet, strong AC. Perfect base for a day trip to the Tamberma houses.",
+      "status": "approved"
+    },
+    {
+      "id": "r39",
+      "targetType": "hotel",
+      "targetId": "residence-les-cocotiers",
+      "author": "Afi M.",
+      "rating": 5,
+      "lang": "fr",
+      "date": "2026-12-02",
+      "comment": "Parfait pour un mois de mission : cuisine équipée, wifi stable, quartier calme.",
+      "status": "approved"
+    },
+    {
+      "id": "r40",
+      "targetType": "hotel",
+      "targetId": "campement-fazao",
+      "author": "Jonas B.",
+      "rating": 5,
+      "lang": "en",
+      "date": "2026-03-09",
+      "comment": "Basic but magical. We saw monkeys on the morning walk. Bring a torch.",
       "status": "approved"
     }
   ]

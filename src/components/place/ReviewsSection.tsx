@@ -2,7 +2,7 @@ import { Clock3, PenLine, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
-import type { Place, Review } from '../../data/types';
+import type { EntityKind, Review } from '../../data/types';
 import { useI18n } from '../../i18n/I18nProvider';
 import { useReviews } from '../../state/ReviewsProvider';
 import { palette } from '../../theme/palette';
@@ -12,11 +12,20 @@ import { ReviewComposer } from './ReviewComposer';
 
 const COLLAPSED = 3;
 
+/** What is being reviewed: a place, restaurant or hotel. */
+export interface ReviewTarget {
+  kind: EntityKind;
+  id: string;
+  title: string;
+  ratingAvg: number;
+  reviewCount: number;
+}
+
 /** Rating summary, recent reviews and "Write a review" (new reviews await moderation). */
-export function ReviewsSection({ place }: { place: Place }) {
+export function ReviewsSection({ target }: { target: ReviewTarget }) {
   const { t } = useI18n();
   const { reviewsFor } = useReviews();
-  const reviews = reviewsFor('place', place.id);
+  const reviews = reviewsFor(target.kind, target.id);
   const [expanded, setExpanded] = useState(false);
   const [composing, setComposing] = useState(false);
   const [thanked, setThanked] = useState(false);
@@ -26,10 +35,10 @@ export function ReviewsSection({ place }: { place: Place }) {
     <View>
       <View style={shadows.card} className="flex-row items-center gap-4 rounded-3xl bg-white p-4">
         <View className="items-center">
-          <Text className="font-display text-[40px] leading-[44px] text-ink">{place.ratingAvg.toFixed(1)}</Text>
-          <Stars value={place.ratingAvg} size={13} />
+          <Text className="font-display text-[40px] leading-[44px] text-ink">{target.ratingAvg.toFixed(1)}</Text>
+          <Stars value={target.ratingAvg} size={13} />
           <Text className="mt-1 font-sans text-[11px] text-ink-500">
-            {t.place.reviewsCount.replace('{n}', place.reviewCount.toLocaleString())}
+            {t.place.reviewsCount.replace('{n}', target.reviewCount.toLocaleString())}
           </Text>
         </View>
         <View className="flex-1 border-l border-sand-100 pl-4">
@@ -73,7 +82,7 @@ export function ReviewsSection({ place }: { place: Place }) {
 
       <ReviewComposer
         visible={composing}
-        place={place}
+        target={target}
         onClose={() => setComposing(false)}
         onPosted={() => {
           setComposing(false);

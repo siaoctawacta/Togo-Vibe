@@ -18,23 +18,28 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | --- | --- | --- |
 | ![Flavors of Togo with featured listings](docs/screenshots/restaurants-top.png) | ![Seafood at $$](docs/screenshots/restaurants-filtered.png) | ![Cards with WhatsApp, call and directions](docs/screenshots/restaurants-list.png) |
 
+| Hotels | Filters | Booking | Hotel details | Amenities & contact |
+| --- | --- | --- | --- | --- |
+| ![Rest & Retreat with swipeable galleries](docs/screenshots/hotels-top.png) | ![Stars, price per night, amenities, town](docs/screenshots/hotels-filters.png) | ![Dates, guests and estimated total](docs/screenshots/hotels-booking.png) | ![Hotel gallery and quick facts](docs/screenshots/hotel-detail.png) | ![Amenities grid and direct contact](docs/screenshots/hotel-amenities.png) |
+
 > Cards without a verified photo show the branded fallback artwork. See [Images](#images).
 
 ## Status
 
-**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details and Restaurants.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants and Hotels.**
 
 | Area | State |
 | --- | --- |
 | Bottom tabs: Home · Explore · Afiwa (AI guide) · Profile | Done (custom floating tab bar) |
-| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Places open the full Place Details screen; restaurants and hotels use a basic page (restaurants with WhatsApp / call / directions); Hotels and Smart Map are placeholders listing their scope |
+| Root stack: Detail · Restaurants · Hotels · Smart Map | Routes wired. Places and hotels open full details screens; restaurants use a basic page with WhatsApp / call / directions; Smart Map is a placeholder listing its scope |
 | Home: hero slider, universal search, category chips, featured places, Afiwa CTA, trending in Lomé, Flavors of Togo, Rest & Retreat, hidden gems | Done |
-| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details, Restaurants and tabs |
+| EN/FR switch (follows the device language) | Done for Home, Explore, Place Details, Restaurants, Hotels and tabs |
 | Favourites (heart on any card) | In memory, shown as a count on Profile |
 | Places (Explore tab): search, filter drawer (sort, region, type), list/map toggle, distance badges | Done. See [Places screen](#places-screen) |
 | Place Details: carousel + full-screen viewer, audio guide, hours, admission, tips, mini map + directions, reviews, save | Done. See [Place Details](#place-details) |
 | Restaurants ("Flavors of Togo"): cuisine chips, $–$$$$ price selector, city filter, featured listings, WhatsApp / call / directions | Done. See [Restaurants](#restaurants) |
-| Restaurant details page (dish photos, menu, reviews), hotels, full Smart Map, Afiwa chat, profile, admin portal | Next phases |
+| Hotels ("Rest & Retreat"): type chips, filter sheet (stars, price per night, amenities, town), swipeable galleries, partner booking redirect, call / directions, hotel details | Done. See [Hotels](#hotels) |
+| Restaurant details page (dish photos, menu, reviews), full Smart Map, Afiwa chat, profile, admin portal | Next phases |
 
 ## Run it
 
@@ -60,7 +65,7 @@ npx tsc --noEmit
 npx expo lint
 ```
 
-The app uses `expo-location` and `expo-speech`, which Expo Go already includes, so no development build is needed yet.
+The app uses `expo-location`, `expo-speech` and `expo-web-browser`, which Expo Go already includes, so no development build is needed yet.
 
 ## Stack
 
@@ -90,6 +95,7 @@ src/
     currency.ts              FCFA to EUR (fixed peg) and USD (approximate)
     photoCredits.ts          author and licence per bundled photo
     restaurants.ts           restaurant filters (cuisine, price, city), sorting, cities
+    hotels.ts                hotel filters (type, stars, price band, amenities, town), sorting, booking links
     contact.ts               tel: and WhatsApp click-to-chat links
     togoMap.ts               generated region outlines + projection for the map
   navigation/
@@ -98,16 +104,20 @@ src/
     types.ts                 typed route params (global ReactNavigation types)
   screens/
     HomeScreen.tsx           the Home screen
-    DetailScreen.tsx         shared detail page for place / restaurant / hotel
+    DetailScreen.tsx         detail route: Place Details, Hotel Details, or the basic restaurant page
     ExploreScreen.tsx        the Places screen (Explore tab)
     PlaceDetailScreen.tsx    Place Details
     RestaurantsScreen.tsx    Flavors of Togo (restaurants)
-    placeholders.tsx         Afiwa, Profile, Hotels, Smart Map
+    HotelsScreen.tsx         Rest & Retreat (hotels)
+    HotelDetailScreen.tsx    Hotel details
+    placeholders.tsx         Afiwa, Profile, Smart Map
   components/
     home/                    HeroSlider, HomeHeader, UniversalSearch, CategoryChips, FeedCards, AfiwaCta
     explore/                 PlaceListCard, FilterSheet, ViewToggle, TogoMap
     place/                   PhotoCarousel, PhotoViewer, AudioGuide, HoursCard, LocationCard, ReviewsSection, ReviewComposer
     restaurants/             RestaurantCard, FeaturedRestaurantCard, PriceSelector, ContactActions
+    hotels/                  HotelCard, HotelGallery, HotelFilterSheet, BookingSheet, amenity icons
+    BottomSheet.tsx          animated slide-up sheet
     SmartImage.tsx           cached photo with branded gradient fallback
     AfroPattern.tsx          kente-inspired SVG motif
     PressableScale.tsx       springy press feedback
@@ -159,6 +169,25 @@ Tapping a place anywhere in the app opens its details page.
 
 The directory has 12 restaurants. Five more sample entries (marked `"sample": true`) were added to cover fine dining, seafood in Lomé, and Sokodé, Dapaong and Kpalimé. Restaurants without a photo show artwork in their cuisine's colour.
 
+## Hotels
+
+"View all" next to **Rest & Retreat** on Home opens the hotel directory (spec section 3.4).
+
+- **Type chips:** Luxury, Boutique, Eco-lodges, Guesthouses and Residences (furnished apartments).
+- **Search** matches names and towns, plus type and amenity words in English and French ("pool", "piscine", "auberge", "airport").
+- **Filter sheet:** sort (Top picks, Lowest price, Best rated, Nearest), minimum stars, price per night (under 30 000 F, 30 000–80 000 F, 80 000 F and up), amenities (Wi-Fi, pool, air conditioning, parking, airport shuttle, breakfast, beach) and town. The button shows the live result count; applied filters show as removable pills, and the filter button shows how many are on.
+- **Cards** have a swipeable gallery, the type, stars, rating, top amenities, nightly price and distance, then **Check availability**, **Call** and **Directions**.
+- **Check availability** opens a sheet with check-in dates (next 60 days), nights, adults and rooms, and an estimated total in FCFA and euros. **Continue** opens the partner's booking page in the in-app browser (`expo-web-browser`) with the dates and guests filled in.
+- **Hotel details:** gallery, quick facts (stars, price with ≈ €, distance), description, amenities grid, contact with Call, offline mini map with Google Maps and Waze, reviews (with "Write a review"), and a pinned **Check availability** bar.
+
+**Booking and commission:** the app never takes payment. If a hotel has a `bookingUrl` (its partner or affiliate link), Continue opens it with `checkin`, `checkout`, `adults` and `rooms` added. Otherwise it opens a Booking.com search for the hotel. To earn commission on those links, set your Booking.com affiliate id in `.env` as `EXPO_PUBLIC_BOOKING_AID`. Every booking screen tells users the app may earn a commission.
+
+**Photos:** none of the hotels has a photo yet, so each gallery shows artwork slides for what the hotel offers (building, room, pool, beach, dining), labelled as artwork on the details page. Put photo references (`"local:<name>"` or `https://` URLs) in a hotel's `images` and the galleries use them.
+
+**Phone numbers:** all hotel numbers are placeholders, including those of the two real hotels. Call asks for confirmation until `contactVerified` is `true`. The details page also says the number is unconfirmed.
+
+There are 8 hotels. Radisson Blu Hotel 2 Février and Hôtel Sarakawa are real Lomé hotels; their prices are placeholders. The other six are samples (`"sample": true`), including a furnished residence in Lomé, a guesthouse in Atakpamé and a lodge near Fazao-Malfakassa park.
+
 ## Brand palette
 
 From the spec, section 5.1:
@@ -181,12 +210,12 @@ To move to a real API, replace `src/data/index.ts` with calls to the spec's endp
 
 13 openly licensed photos from Wikimedia Commons are bundled in `assets/photos/` (resized to 1080 px, 1.8 MB in total), so they also work offline. The dataset refers to them as `"local:<name>"`, and `src/data/localImages.ts` maps each name to its file. Any `https://` URL works as well.
 
-Places with no verified photo (Womé Falls, Aného Beach, Mount Agou, Grand Marché, Château Viale, Nok Caves), most restaurants and all hotels keep an empty `images` array. `SmartImage` then draws a gradient in the category's colour with the kente motif.
+Places with no verified photo (Womé Falls, Aného Beach, Mount Agou, Grand Marché, Château Viale, Nok Caves), most restaurants and all hotels keep an empty `images` array. `SmartImage` then draws a gradient in the category's colour with the kente motif. Hotels get several artwork slides instead of one.
 
 **Licences:** the photos are CC BY, CC BY-SA or CC0. `assets/photos/CREDITS.md` lists each author and licence. The app needs an in-app credits screen before release, and CC BY-SA images must stay under that licence if edited. Replace them with commissioned photography whenever you can.
 
 ## Monetisation hooks already in the model
 
 - `isSponsored` on restaurants and hotels: sponsored listings sort first and show a gold "Sponsored" badge (Featured Listings revenue).
-- `bookingUrl` on hotels is the partner redirect for booking commissions.
+- `bookingUrl` on hotels is the partner redirect for booking commissions. Without one, the app sends users to Booking.com, with your affiliate id from `EXPO_PUBLIC_BOOKING_AID` when set.
 - The Profile placeholder lists the Pro Pass scope (offline audio and maps, no ads).
