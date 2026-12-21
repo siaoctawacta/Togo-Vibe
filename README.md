@@ -172,13 +172,15 @@ src/
     SmartImage.tsx           cached photo with branded gradient fallback
     AfroPattern.tsx          kente-inspired SVG motif
     PressableScale.tsx       springy press feedback
+    BrandMark.tsx            the TogoPulse logo (same shape as the app icon)
     ui.tsx                   Rating, SaveButton, SectionHeader, PriceTier, FlagStripe
   afiwa/                     Afiwa's brain: tool specs + system prompt, catalogue tools, offline guide, backend client, provider
   i18n/                      EN/FR strings + provider (ready for Éwé / Kabiyè)
   state/                     Favorites, Reviews, Settings and Location providers, storage, rating, contact links
   config/app.ts              app version and the support / privacy settings read from env
-  theme/                     palette, shadows, NativeWind interop for Reanimated
+  theme/                     palette, brand mark geometry, shadows, NativeWind interop for Reanimated
 server/                      Afiwa's backend: holds the API key and relays chat turns to Claude
+scripts/brand/               render the app icons from src/theme/brandMark.js
 scripts/spots/               fetch Togo's places from Overture Maps and build spots.json and hotelsDirectory.json
 ```
 
@@ -418,7 +420,24 @@ Rows whose setting is empty are hidden. Help then points to Afiwa. Without `EXPO
 
 - The privacy and terms texts are plain-language summaries of what the app does. Have them reviewed, and publish a full privacy policy at a public URL (Google Play requires one).
 - Notifications: the app asks for permission and stores the chosen topics. Sending alerts needs a push service (for example Expo push notifications with EAS), which is not built yet.
-- `assets/icon.png` and the splash image are still the Expo defaults. Replace them with the TogoPulse icon before the store listing.
+- The launch (splash) screen is not configured yet: `assets/splash-icon.png` is still the Expo placeholder and nothing uses it. Setting one up needs the `expo-splash-screen` package and its config plugin.
+
+## App icon
+
+![TogoPulse icon: iOS, Android adaptive, Android themed](docs/screenshots/app-icon.png)
+
+A gold map pin standing on a pulse line, with the white star on red from the Togolese flag, on the forest green and faint kente motif of the app. The shape lives in `src/theme/brandMark.js`. `scripts/brand/build-icons.js` renders every icon from it, and `BrandMark` draws the same shape inside the app (About page).
+
+| File | Use |
+| --- | --- |
+| `assets/icon.png` | iOS and store icon, 1024 px (prebuild removes the transparency iOS refuses) |
+| `assets/android-icon-background.png` / `-foreground.png` | Android adaptive icon; the pin and pulse stay inside the 66/108 safe zone |
+| `assets/android-icon-monochrome.png` | Android 13+ themed icon |
+| `assets/favicon.png` | web, 48 px, without the pulse line |
+| `assets/brand/play-store-icon-512.png` | Google Play listing icon, 512 px |
+| `assets/brand/togopulse-icon.svg` | vector version for the store listing and print |
+
+To change the icon, edit `brandMark.js` (or the colours in `palette.js`) and run `node scripts/brand/build-icons.js` (needs Playwright with Chromium).
 
 ## Brand palette
 

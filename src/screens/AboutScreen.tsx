@@ -1,15 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
-import { BookOpen, Compass, Scale, ShieldCheck } from 'lucide-react-native';
+import { BookOpen, Scale, ShieldCheck } from 'lucide-react-native';
 import { Linking, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Group, Row, SubPage } from '../components/profile/SettingsUI';
-import { AfroPattern } from '../components/AfroPattern';
+import { BrandMark } from '../components/BrandMark';
 import { FlagStripe } from '../components/ui';
 import { APP_NAME, APP_VERSION, PRIVACY_URL } from '../config/app';
 import { data } from '../data';
 import { SPOTS } from '../data/spots';
 import { useI18n } from '../i18n/I18nProvider';
-import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
 export function AboutScreen() {
@@ -26,12 +25,7 @@ export function AboutScreen() {
   return (
     <SubPage title={a.title}>
       <Animated.View entering={FadeInDown.duration(420)} style={shadows.card} className="mx-5 mt-5 items-center rounded-3xl bg-white px-6 py-7">
-        <View className="h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-[22px] bg-forest-900" accessible={false}>
-          <View className="absolute inset-0">
-            <AfroPattern color={palette.gold.DEFAULT} opacity={0.18} size={22} />
-          </View>
-          <Compass size={38} color={palette.gold.DEFAULT} strokeWidth={2.2} />
-        </View>
+        <BrandMark size={84} tile />
         <Text className="mt-3 font-display text-[26px] text-ink">{APP_NAME}</Text>
         <Text className="mt-0.5 font-sans text-[14px] text-ink-500">{a.tagline}</Text>
         <FlagStripe className="mt-3" />
