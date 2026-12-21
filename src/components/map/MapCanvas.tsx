@@ -1,16 +1,29 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform, StyleSheet } from 'react-native';
 import MapView, { Marker, type MapStyleElement, type Region } from 'react-native-maps';
 import { clusterItems, expandCluster, type MapCluster, type MapItem, type MapRegion } from '../../data/smartMap';
 import { ClusterView, MapPinView } from './MapPin';
+import { OfflineMapCanvas } from './OfflineMapCanvas';
 import type { MapCanvasProps } from './types';
 
 /**
- * Native map: Apple Maps on iOS (no key needed), Google Maps on Android
- * (key from GOOGLE_MAPS_ANDROID_API_KEY, see app.config.js). Custom SVG pins,
- * zoom-aware clusters. The web build uses MapCanvas.web.tsx instead.
+ * Google Maps on Android needs a key baked into the build (GOOGLE_MAPS_ANDROID_API_KEY, see
+ * app.config.js); without one it crashes the app as soon as a map opens. Expo Go ships its own key.
+ * A build made without the key gets the offline vector map instead.
  */
-export function MapCanvas({
+const HAS_NATIVE_MAP =
+  Platform.OS !== 'android' ||
+  Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+  Constants.expoConfig?.extra?.googleMapsAndroid === true;
+
+/**
+ * Native map: Apple Maps on iOS (no key needed), Google Maps on Android. Custom SVG pins,
+ * zoom-aware clusters. The web build, and Android builds without a Maps key, use OfflineMapCanvas.
+ */
+export const MapCanvas = HAS_NATIVE_MAP ? NativeMapCanvas : OfflineMapCanvas;
+
+function NativeMapCanvas({
   ref,
   items,
   selectedKey,

@@ -99,11 +99,52 @@ npm test
 
 `npm install` also re-applies the patch in `patches/` (see [Phones and tablets](#phones-and-tablets)); keep the `postinstall` script.
 
-The app uses `expo-location`, `expo-speech`, `expo-web-browser` and `react-native-maps`, which Expo Go already includes, so no development build is needed yet.
+The app uses `expo-location`, `expo-speech`, `expo-web-browser`, `expo-splash-screen` and `react-native-maps`, which Expo Go already includes, so Expo Go is enough for development. To try the real app, with its icon and splash screen, see [Install on a phone](#install-on-a-phone-eas-build).
 
 Afiwa answers from the offline guide until you point the app at its backend. See [Afiwa](#afiwa-ai-guide) to switch on AI mode.
 
-For Android builds (not Expo Go), the Smart Map needs a Google Maps SDK for Android key. Put it in `.env.local` or an EAS environment variable as `GOOGLE_MAPS_ANDROID_API_KEY`; `app.config.js` passes it to the `react-native-maps` config plugin. iOS uses Apple Maps and needs no key.
+For Android builds (not Expo Go), the Smart Map needs a Google Maps SDK for Android key. Put it in `.env.local` or an EAS environment variable as `GOOGLE_MAPS_ANDROID_API_KEY`; `app.config.js` passes it to the `react-native-maps` config plugin. A build made without the key still works: the Smart Map falls back to the offline vector map instead of crashing. iOS uses Apple Maps and needs no key.
+
+## Install on a phone (EAS Build)
+
+`eas.json` has two build profiles:
+
+| Profile | Gives you | For |
+| --- | --- | --- |
+| `preview` | Android `.apk` (iOS: ad hoc build) | installing straight on your own phone to test |
+| `production` | Android `.aab`, iOS store build; build numbers go up by themselves | Google Play and the App Store |
+
+A preview build is the real app: it has the TogoPulse icon and splash screen, and runs without your computer or Expo Go.
+
+First time only (needs a free Expo account):
+
+```bash
+npx eas-cli@latest login
+```
+
+```bash
+npx eas-cli@latest init
+```
+
+`init` links the project to your account and saves its project ID under `expo.extra.eas` in `app.json`. If it warns that it can't edit the dynamic config, add the ID it prints there yourself; `app.config.js` keeps `extra` as it is. Commit the change.
+
+Build the Android test app (runs on Expo's servers, about 10 to 20 minutes):
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+When it finishes, open the link or scan the QR code it prints with your Android phone, download the `.apk` and install it. Android will ask you to allow installs from your browser the first time.
+
+**Settings for the build.** `.env.local` stays on your computer and is not sent to EAS. Give the build its values as EAS environment variables for the `preview` (and later `production`) environment, either on expo.dev (project → Environment variables) or from the command line:
+
+```bash
+npx eas-cli@latest env:create --environment preview --name GOOGLE_MAPS_ANDROID_API_KEY --value <your key> --visibility sensitive
+```
+
+The same goes for `EXPO_PUBLIC_AFIWA_URL`, `EXPO_PUBLIC_SUPPORT_EMAIL` and the other `EXPO_PUBLIC_…` settings below, which can be `plaintext`; they end up inside the app anyway. Without them the app still runs: the map is the offline one, Afiwa uses its offline guide, and empty contact rows are hidden.
+
+**iPhone.** Installing a build on an iPhone outside the App Store needs a paid Apple Developer account. Register the phone first with `npx eas-cli@latest device:create`, then run the same build command with `--platform ios`.
 
 ## Stack
 
@@ -271,7 +312,7 @@ The map button on Home (top right), "Smart Map" on the Explore map, and the mini
 - **Bottom sheet:** lists what is currently in view, closest to the centre of the map first, or all search results. Drag it or tap its header to expand it. "Jump to" chips fly to all of Togo or one of the five regions.
 - **Controls:** locate me (asks for location the first time), show all of Togo, zoom in and out.
 
-**Platforms:** on phones the base map is native: Apple Maps on iOS, Google Maps on Android, with a quiet custom style so the pins stand out (see the Android key note under [Run it](#run-it)). `react-native-maps` has no web version, so the web build uses the offline vector map instead (drag to move, scroll or the buttons to zoom), with the same pins, clusters, sheet and previews. Only the web version has been tested so far; the native map has been compiled but not yet run on a device.
+**Platforms:** on phones the base map is native: Apple Maps on iOS, Google Maps on Android, with a quiet custom style so the pins stand out (see the Android key note under [Run it](#run-it)). `react-native-maps` has no web version, so the web build (and an Android build made without a Maps key) uses the offline vector map instead (drag to move, scroll or the buttons to zoom), with the same pins, clusters, sheet and previews. Only the web version has been tested so far; the native map has been compiled but not yet run on a device.
 
 ## Categories and local spots
 
