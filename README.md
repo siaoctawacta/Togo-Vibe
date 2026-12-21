@@ -30,13 +30,19 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | --- | --- | --- | --- | --- |
 | ![Seven category tiles on Home](docs/screenshots/vibes-home.png) | ![Culture & Heritage with subcategory chips](docs/screenshots/vibes-category.png) | ![Evala, with its season](docs/screenshots/vibes-event.png) | ![A bakery from open data](docs/screenshots/vibes-spot.png) | ![Smart Map filtered to one category](docs/screenshots/vibes-map.png) |
 
+| Afiwa | Day-by-day plan | Cards and follow-ups | AI mode at work | Backend down |
+| --- | --- | --- | --- | --- |
+| ![Afiwa welcome with moods and starter questions](docs/screenshots/afiwa-welcome.png) | ![A 3-day Kpalimé plan](docs/screenshots/afiwa-plan.png) | ![Listing cards and suggestion chips](docs/screenshots/afiwa-cards.png) | ![Tool status while the AI searches](docs/screenshots/afiwa-tools.png) | ![Fallback to the offline guide](docs/screenshots/afiwa-fallback.png) |
+
 > The Smart Map screenshots show the web build, which uses the offline vector map. Phones show Apple Maps (iOS) or Google Maps (Android) under the same pins and controls.
 
 > Cards without a verified photo show the branded fallback artwork. See [Images](#images).
+>
+> The "AI mode at work" screenshot was taken against a scripted test backend, not the live model. See [Afiwa](#afiwa-ai-guide).
 
 ## Status
 
-**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, and the seven categories with 538 local spots.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, the seven categories with 538 local spots, and Afiwa, the AI guide.**
 
 | Area | State |
 | --- | --- |
@@ -51,7 +57,8 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | Hotels ("Rest & Retreat"): type chips, filter sheet (stars, price per night, amenities, town), swipeable galleries, partner booking redirect, call / directions, hotel details | Done. See [Hotels](#hotels) |
 | Smart Map: native map, layer chips, custom pins, clusters, search, region shortcuts, locate me, in-view list, pin previews | Done. See [Smart Map](#smart-map) |
 | Categories: 7 categories, 28 subcategories, animated icons, category pages, spot details, 538 spots from open data and editorial entries | Done. See [Categories and local spots](#categories-and-local-spots) |
-| Restaurant details page (dish photos, menu, reviews), Afiwa chat, profile, admin portal | Next phases |
+| Afiwa (AI tab): chat with Claude over the app's own listings, offline guide, listing cards, trip plans, read-aloud, stop, EN/FR | Done. AI mode needs the backend in `server/` deployed. See [Afiwa](#afiwa-ai-guide) |
+| Restaurant details page (dish photos, menu, reviews), profile, admin portal | Next phases |
 
 ## Run it
 
@@ -79,6 +86,8 @@ npx expo lint
 
 The app uses `expo-location`, `expo-speech`, `expo-web-browser` and `react-native-maps`, which Expo Go already includes, so no development build is needed yet.
 
+Afiwa answers from the offline guide until you point the app at its backend. See [Afiwa](#afiwa-ai-guide) to switch on AI mode.
+
 For Android builds (not Expo Go), the Smart Map needs a Google Maps SDK for Android key. Put it in `.env.local` or an EAS environment variable as `GOOGLE_MAPS_ANDROID_API_KEY`; `app.config.js` passes it to the `react-native-maps` config plugin. iOS uses Apple Maps and needs no key.
 
 ## Stack
@@ -90,7 +99,8 @@ For Android builds (not Expo Go), the Smart Map needs a Google Maps SDK for Andr
 - **lucide-react-native** icons (the React Native build of Lucide; `lucide-react` only targets the web DOM)
 - **react-native-svg** for the offline map of Togo and its pins
 - **expo-location** (when-in-use only) for "distance from you"
-- **expo-speech** for the offline audio guide (the device's own text-to-speech voice)
+- **expo-speech** for the offline audio guide and Afiwa's read-aloud (the device's own text-to-speech voice)
+- **Claude API** (`@anthropic-ai/sdk`) behind a small Node relay in `server/`, for Afiwa's AI mode
 - **expo-image** for disk-cached photos, which the offline mode will build on
 - Fraunces (display) + Plus Jakarta Sans (UI) via `@expo-google-fonts`
 
@@ -131,7 +141,8 @@ src/
     SmartMapScreen.tsx       Smart Map
     CategoryScreen.tsx       one category: subcategory chips, search, listings
     SpotDetailScreen.tsx     details for a local spot
-    placeholders.tsx         Afiwa, Profile
+    AfiwaScreen.tsx          Afiwa chat (AI tab)
+    placeholders.tsx         Profile
   components/
     home/                    HeroSlider, HomeHeader, UniversalSearch, CategoryChips, FeedCards, AfiwaCta
     explore/                 PlaceListCard, FilterSheet, ViewToggle, TogoMap
@@ -139,15 +150,18 @@ src/
     restaurants/             RestaurantCard, FeaturedRestaurantCard, PriceSelector, ContactActions
     hotels/                  HotelCard, HotelGallery, HotelFilterSheet, BookingSheet, amenity icons
     map/                     MapCanvas (native) + MapCanvas.web (offline SVG), MapPin, MapSheet, MapPreviewCard
+    afiwa/                   MessageBubble, ListingCards, Markdown, Welcome
     vibes/                   category icons and colours, VibeBadge (animated icon), VibeGrid, VibeStrip, VibeRow, SpotThumb
     BottomSheet.tsx          animated slide-up sheet
     SmartImage.tsx           cached photo with branded gradient fallback
     AfroPattern.tsx          kente-inspired SVG motif
     PressableScale.tsx       springy press feedback
     ui.tsx                   Rating, SaveButton, SectionHeader, PriceTier, FlagStripe
+  afiwa/                     Afiwa's brain: tool specs + system prompt, catalogue tools, offline guide, backend client, provider
   i18n/                      EN/FR strings + provider (ready for Éwé / Kabiyè)
   state/                     FavoritesProvider, LocationProvider, ReviewsProvider
   theme/                     palette, shadows, NativeWind interop for Reanimated
+server/                      Afiwa's backend: holds the API key and relays chat turns to Claude
 scripts/spots/               fetch Togo's places from Overture Maps and build spots.json
 ```
 
@@ -283,6 +297,51 @@ python3 scripts/spots/build_spots.py /tmp/overture-tg.pkl 2026-12-16.0
 ```
 
 Use the latest release name from `https://overturemaps-us-west-2.s3.amazonaws.com/?list-type=2&prefix=release/&delimiter=/`, then review the new names (the exclusion lists in `build_spots.py` were written for this release).
+
+## Afiwa (AI guide)
+
+Afiwa is the AI tab. Travellers can ask anything about Togo in English or French: where to go, eat or stay, what's on, what's open now or nearby. She can also plan a trip day by day. Answers come with tappable listing cards (each opens its full page and can be saved) and follow-up suggestions, and can be read aloud. Home's "What's your vibe?" chips open Afiwa with that mood already asked.
+
+### Two engines
+
+- **AI mode** (when `EXPO_PUBLIC_AFIWA_URL` is set): Claude answers, using five tools that run **on the phone** over the app's own catalogue (places, restaurants, hotels and the 538 spots). Because the tools run locally, Afiwa knows the traveller's location (when they allow it), the local time in Togo and which places are open, and she can only recommend listings that exist in the app. Afiwa is told never to invent places, prices, hours, phone numbers or booking links, and to say when a listing is a sample, approximate or from open data.
+- **Offline guide** (no backend configured, no network, or the backend fails): a rule-based guide answers from the same catalogue. It understands moods, trip plans ("3 days in Kpalimé", "beach weekend"), food, stays, events, shopping, "near me", "open now", price limits, amenities, cuisines, regions, towns and named places, plus short answers on money, language, seasons, transport, safety and time. If the AI can't be reached, the answer says so and comes from this guide, so the traveller always gets an answer.
+
+| Tool | What it does |
+| --- | --- |
+| `search_listings` | Search by words, kind, category, subcategory, town, region, mood, max price, open now; sort by best or nearest |
+| `get_listing` | Full details of one listing (hours, prices, amenities, description) |
+| `nearby` | What's around a listing or the traveller, within a radius |
+| `route_estimate` | Rough road distance and drive time between two points |
+| `show_listings` | The cards to show under the answer (1–8) |
+
+### How it fits together
+
+```
+App (AfiwaProvider)                         server/ (Node relay)            Claude API
+  holds the conversation  ── POST /chat ──▶   checks it, adds the key,  ──▶  claude-opus-5-5
+  runs the tools locally  ◀── NDJSON ─────    model, prompt, tools       ◀── streaming
+  loops up to 6 steps per question            streams text back line by line
+```
+
+The key never ships in the app. The relay fixes the model, system prompt, tools and limits, so a modified app can't turn it into a general-purpose proxy. It also rate-limits per IP and can require an app key. Each question carries a short context block (language, Togo time, the traveller's location or Lomé). Adaptive thinking is on with effort `low` for quick chat answers (`AFIWA_EFFORT` changes it). Prompt caching and server-side fallbacks for declined requests are on.
+
+The chat lives in memory: it survives tab switches and opening listings, but not an app restart. **New chat** clears it. Stop keeps what has arrived and Afiwa remembers it for the next question.
+
+### Switch on AI mode
+
+1. Deploy `server/` (see [server/README.md](server/README.md)) with your `ANTHROPIC_API_KEY`.
+2. Point the app at it in `.env.local` (or an EAS environment variable):
+
+   ```bash
+   EXPO_PUBLIC_AFIWA_URL=https://your-afiwa-backend.example.com
+   ```
+
+3. Optional: set the same random string as `AFIWA_APP_KEY` on the server and `EXPO_PUBLIC_AFIWA_KEY` in the app. It filters casual abuse but is **not a secret** (it ships in the app); the rate limit is the real guard.
+
+Restart `npx expo start` after changing `.env.local`. The header shows "AI guide · online" in AI mode and "Offline guide" otherwise.
+
+**Tested:** the relay has tests against a fake Claude API (`cd server && npm test`). The full app-to-relay loop (tool calls, cards, Stop, refusal, fallback when the backend is down) was checked on web against a scripted fake API. It has not yet run against the live model.
 
 ## Brand palette
 

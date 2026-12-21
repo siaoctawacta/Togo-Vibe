@@ -1,9 +1,8 @@
-import { useIsFocused, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import {
   Check,
   ChevronLeft,
-  Sparkles,
   UserRound,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -14,7 +13,6 @@ import { AfroPattern } from '../components/AfroPattern';
 import { FlagStripe } from '../components/ui';
 import { useI18n } from '../i18n/I18nProvider';
 import { TAB_BAR_CLEARANCE } from '../navigation/TabBar';
-import type { TabParamList } from '../navigation/types';
 import { useFavorites } from '../state/FavoritesProvider';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
@@ -90,29 +88,6 @@ function ComingSoon({
         </View>
       </ScrollView>
     </View>
-  );
-}
-
-export function GuideScreen() {
-  const { params } = useRoute<RouteProp<TabParamList, 'Guide'>>();
-  return (
-    <ComingSoon
-      isTab
-      title="Afiwa"
-      Icon={Sparkles}
-      features={[
-        'Vibe Check: describe a mood, get a trip (Kpalimé falls, Aného beaches…)',
-        'Conversational guide grounded in Togo tourism facts',
-        'Live tools over the places, eats & stays catalogue',
-      ]}
-    >
-      {params?.mood ? (
-        <View style={shadows.card} className="mx-5 mt-4 rounded-3xl bg-white p-5">
-          <Text className="font-sans-bold text-[11px] uppercase tracking-[2px] text-forest">Mood received</Text>
-          <Text className="mt-1 font-display text-[22px] text-ink">“{params.mood}”</Text>
-        </View>
-      ) : null}
-    </ComingSoon>
   );
 }
 

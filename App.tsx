@@ -11,6 +11,7 @@ import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/70
 import { useFonts } from 'expo-font';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AfiwaProvider } from './src/afiwa/AfiwaProvider';
 import { I18nProvider } from './src/i18n/I18nProvider';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { FavoritesProvider } from './src/state/FavoritesProvider';
@@ -36,7 +37,9 @@ export default function App() {
         <FavoritesProvider>
           <ReviewsProvider>
             <LocationProvider>
-              <RootNavigator />
+              <AfiwaProvider>
+                <RootNavigator />
+              </AfiwaProvider>
             </LocationProvider>
           </ReviewsProvider>
         </FavoritesProvider>

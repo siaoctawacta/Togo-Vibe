@@ -1,6 +1,7 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Compass, House, Sparkles, UserRound, type LucideIcon } from 'lucide-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '../i18n/I18nProvider';
@@ -20,15 +21,32 @@ const icons: Record<keyof TabParamList, LucideIcon> = {
 };
 
 /** Floating pill tab bar: the active tab expands into a gold capsule with its label. */
+/** Whether the on-screen keyboard is open (the bar steps aside so chat composers sit right above the keys). */
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setOpen(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
+}
+
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
+  const keyboardOpen = useKeyboardOpen();
   const labels: Record<keyof TabParamList, string> = {
     Home: t.tabs.home,
     Explore: t.tabs.explore,
     Guide: t.tabs.guide,
     Profile: t.tabs.profile,
   };
+
+  if (keyboardOpen) return null;
 
   return (
     <View

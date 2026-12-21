@@ -1,0 +1,21 @@
+{
+  "name": "togopulse-afiwa-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend for Afiwa, the TogoPulse AI guide: holds the Anthropic API key and relays the model's stream to the app.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/index.ts",
+    "dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --watch src/index.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "NODE_ENV=test node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~6.0.3"
+  }
+}

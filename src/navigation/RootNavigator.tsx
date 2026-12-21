@@ -5,7 +5,8 @@ import { DetailScreen } from '../screens/DetailScreen';
 import { ExploreScreen } from '../screens/ExploreScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { HotelsScreen } from '../screens/HotelsScreen';
-import { GuideScreen, ProfileScreen } from '../screens/placeholders';
+import { AfiwaScreen } from '../screens/AfiwaScreen';
+import { ProfileScreen } from '../screens/placeholders';
 import { RestaurantsScreen } from '../screens/RestaurantsScreen';
 import { CategoryScreen } from '../screens/CategoryScreen';
 import { SmartMapScreen } from '../screens/SmartMapScreen';
@@ -37,7 +38,7 @@ function Tabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Explore" component={ExploreScreen} />
-      <Tab.Screen name="Guide" component={GuideScreen} />
+      <Tab.Screen name="Guide" component={AfiwaScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
