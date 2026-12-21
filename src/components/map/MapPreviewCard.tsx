@@ -78,7 +78,7 @@ export function MapPreviewCard({ item, distanceKm, isUserLocation, onClose, onDe
             {item.city} · {formatDistance(distanceKm)} {isUserLocation ? m.fromYou : m.fromLome}
           </Text>
           <View className="mt-1.5 flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
-            {item.kind !== 'spot' && <Rating value={item.entity.ratingAvg} count={item.entity.reviewCount} />}
+            {item.kind !== 'spot' && item.entity.reviewCount > 0 && <Rating value={item.entity.ratingAvg} count={item.entity.reviewCount} />}
             <Facts item={item} />
           </View>
         </View>
@@ -191,7 +191,9 @@ function Facts({ item }: { item: MapItem }) {
     <>
       <HotelStars count={item.entity.stars} size={11} />
       <Text numberOfLines={1} className="font-sans-semibold text-[12px] text-ink-600">
-        {formatXof(item.entity.pricePerNightXof)} {t.smartMap.perNight}
+        {item.entity.pricePerNightXof === null
+          ? t.hotels.priceOnRequest
+          : `${formatXof(item.entity.pricePerNightXof)} ${t.smartMap.perNight}`}
       </Text>
     </>
   );

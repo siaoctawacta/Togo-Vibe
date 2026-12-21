@@ -19,7 +19,7 @@ export const AFIWA_LIMITS = {
 } as const;
 
 export const KINDS = ['place', 'restaurant', 'hotel', 'spot'] as const;
-export const CATEGORY_IDS = ['food', 'nature', 'culture', 'experiences', 'events', 'shopping', 'chill'] as const;
+export const CATEGORY_IDS = ['food', 'nature', 'culture', 'experiences', 'events', 'shopping', 'markets', 'leisure', 'chill'] as const;
 export const SUBCATEGORY_IDS = [
   'street-food', 'cafes-bakeries', 'bars-lounges', 'local-tastings',
   'beaches', 'waterfalls-hikes', 'lakes-eco', 'parks-viewpoints',
@@ -27,6 +27,8 @@ export const SUBCATEGORY_IDS = [
   'workshops', 'guided-tours', 'cooking-classes', 'boat-trips',
   'live-music', 'pop-ups', 'festivals', 'club-nights',
   'textiles', 'fashion-tailors', 'wood-pottery', 'cosmetics-spices',
+  'local-markets', 'malls', 'supermarkets', 'stores',
+  'gyms', 'gaming', 'cinemas-fun', 'pools-sports',
   'work-cafes', 'spas', 'yoga', 'reading',
 ] as const;
 export const REGION_IDS = ['maritime', 'plateaux', 'centrale', 'kara', 'savanes'] as const;

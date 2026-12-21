@@ -1,11 +1,11 @@
 import type { EntityKind, Localized } from './types';
 
 /**
- * The app's seven categories and 28 subcategories. Every spot (and every
+ * The app's nine categories and 36 subcategories. Every spot (and every
  * curated place, restaurant and hotel, via CURATED below) belongs to one subcategory.
  * Icons live in src/components/vibes/icons.ts; colours in palette.vibe.
  */
-export type CategoryId = 'food' | 'nature' | 'culture' | 'experiences' | 'events' | 'shopping' | 'chill';
+export type CategoryId = 'food' | 'nature' | 'culture' | 'experiences' | 'events' | 'shopping' | 'markets' | 'leisure' | 'chill';
 
 export type SubcategoryId =
   | 'street-food' | 'cafes-bakeries' | 'bars-lounges' | 'local-tastings'
@@ -14,6 +14,8 @@ export type SubcategoryId =
   | 'workshops' | 'guided-tours' | 'cooking-classes' | 'boat-trips'
   | 'live-music' | 'pop-ups' | 'festivals' | 'club-nights'
   | 'textiles' | 'fashion-tailors' | 'wood-pottery' | 'cosmetics-spices'
+  | 'local-markets' | 'malls' | 'supermarkets' | 'stores'
+  | 'gyms' | 'gaming' | 'cinemas-fun' | 'pools-sports'
   | 'work-cafes' | 'spas' | 'yoga' | 'reading';
 
 export interface Subcategory {
@@ -103,6 +105,28 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
+    id: 'markets',
+    label: { en: 'Markets & Stores', fr: 'Marchés & commerces' },
+    tagline: { en: 'Local markets, malls and supermarkets', fr: 'Marchés locaux, centres commerciaux et supermarchés' },
+    subs: [
+      sub('markets', 'local-markets', 'Local Markets', 'Marchés locaux'),
+      sub('markets', 'malls', 'Malls & Shopping Centres', 'Centres commerciaux'),
+      sub('markets', 'supermarkets', 'Supermarkets & Groceries', 'Supermarchés & épiceries'),
+      sub('markets', 'stores', 'Shops & Boutiques', 'Boutiques & magasins'),
+    ],
+  },
+  {
+    id: 'leisure',
+    label: { en: 'Sport & Leisure', fr: 'Sport & loisirs' },
+    tagline: { en: 'Gyms, gaming rooms, cinemas and pools', fr: 'Salles de sport, jeux vidéo, cinémas et piscines' },
+    subs: [
+      sub('leisure', 'gyms', 'Gyms & Fitness', 'Salles de sport & fitness'),
+      sub('leisure', 'gaming', 'Gaming & Arcades', 'Jeux vidéo & salles de jeux'),
+      sub('leisure', 'cinemas-fun', 'Cinemas & Fun', 'Cinéma & divertissement'),
+      sub('leisure', 'pools-sports', 'Pools & Sports Grounds', 'Piscines & terrains de sport'),
+    ],
+  },
+  {
     id: 'chill',
     label: { en: 'Chill & Wellness', fr: 'Détente & bien-être' },
     tagline: { en: 'Slow mornings, spas and quiet corners', fr: 'Matins lents, spas et coins calmes' },
@@ -159,10 +183,8 @@ export const CURATED: Partial<Record<SubcategoryId, { kind: Exclude<EntityKind, 
     { kind: 'hotel', id: 'campement-fazao' },
   ],
   'parks-viewpoints': [{ kind: 'place', id: 'independence-monument' }],
-  'markets-crafts': [
-    { kind: 'place', id: 'grand-marche' },
-    { kind: 'place', id: 'akodessewa' },
-  ],
+  'markets-crafts': [{ kind: 'place', id: 'akodessewa' }],
+  'local-markets': [{ kind: 'place', id: 'grand-marche' }],
   'sacred-historic': [
     { kind: 'place', id: 'koutammakou' },
     { kind: 'place', id: 'chateau-viale' },

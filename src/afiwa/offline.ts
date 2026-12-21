@@ -1,4 +1,4 @@
-import type { SubcategoryId } from '../data/categories';
+import { getSubcategory, type SubcategoryId } from '../data/categories';
 import { haversineKm, LOME, type LatLng } from '../data/geo';
 import { data, formatXof, normalize } from '../data/index';
 import { SPOTS } from '../data/spots';
@@ -71,6 +71,21 @@ const MOOD_WORDS: [RegExp, string][] = [
   [/\b(lakes?|lacs?|lagoon|lagune|boats?|bateaux?|pirogues?|canoes?|river|riviere)\b/, 'water'],
   [/\b(art|arts|gallery|galleries|galeries?|museums?|musees?|design|exhibitions?|expositions?)\b/, 'art'],
 ];
+
+// Everyday needs that map straight onto one subcategory ("supermarché", "salle de sport", "jeux vidéo").
+// Order matters: the first match wins, and the bare word "market" comes last.
+const SUB_WORDS: [RegExp, SubcategoryId][] = [
+  [/\b(supermarch\w*|supermarkets?|grocer\w*|groceries|epiceries?|superettes?|(faire|fais|do) (les |des |mes |my |the )?(courses|groceries))\b/, 'supermarkets'],
+  [/\b(malls?|centres? commerciaux|centre commercial|shopping (centres?|centers?))\b/, 'malls'],
+  [/\b(gyms?|fitness|musculation|salles? de (sport|gym)|work ?outs?|boxing|boxe|karate|crossfit|bodybuilding)\b/, 'gyms'],
+  [/\b(video ?games?|jeux? video|gaming|gamers?|playstation|ps[345]|fifa|e-?sports?|arcades?|salles? de jeux?|consoles?)\b/, 'gaming'],
+  [/\b(cinemas?|cine|movies?|films?|bowling|karting|go-?karts?|paintball|amusement parks?|parcs? d.attractions?|theme parks?)\b/, 'cinemas-fun'],
+  [/\b(stades?|stadiums?|tennis|golf|football pitch|terrains? de (foot|basket)|public pools?|swimming pools?|piscines? publiques?|horse riding|equitation)\b/, 'pools-sports'],
+  [/\b(phones?|telephones?|portables?|smartphones?|electroni\w*|computers?|ordinateurs?|laptops?|opticiens?|lunettes|glasses|chaussures|shoes|jouets?|toys?|meubles|furniture|bijoux|jewel\w*)\b/, 'stores'],
+  [/\b(markets?|marches?)\b/, 'local-markets'],
+];
+// Craft words keep "market" questions on the craft markets (Akodessewa, Village artisanal).
+const CRAFT = /\b(souvenirs?|crafts?|artisan\w*|fetiche\w*|fetish\w*|wax|pagnes?|tissus?|fabrics?|tailors?|couturi\w*|pottery|poterie|sculpture|wood)\b/;
 
 const AMENITY_WORDS: [RegExp, string][] = [
   [/\b(pool|piscine|swimming)\b/, 'pool'],
@@ -156,7 +171,7 @@ const T = {
   en: {
     stars: (r: number) => `★ ${r.toFixed(1)}`,
     hello: "Woezɔ! I'm **Afiwa**, your guide to Togo. Tell me a mood, a town or what you feel like doing, and I'll find places, food and stays from the app, or plan your days.",
-    help: "I can:\n- find places, food, stays, events and local spots (\"cheap eats in Lomé\", \"hotel with a pool\")\n- answer \"what's open now?\" and \"what's near me?\"\n- plan a trip (\"3 days in Kpalimé\", \"a beach weekend\")\n- tell you about a place (\"tell me about Koutammakou\")",
+    help: "I can:\n- find places, food, stays, events and local spots (\"cheap eats in Lomé\", \"hotel with a pool\")\n- answer \"what's open now?\" and \"what's near me?\"\n- find everyday places: supermarkets, local markets, malls, gyms, game rooms, cinemas\n- plan a trip (\"3 days in Kpalimé\", \"a beach weekend\")\n- tell you about a place (\"tell me about Koutammakou\")",
     thanks: "With pleasure! Anything else for your trip? 😊",
     nothing: (q: string) => `I couldn't find anything for “${q}” in the app yet. Try a town (Lomé, Kpalimé, Aného, Kara), a mood (beach, nature, culture) or a kind of place (food, stay, festival).`,
     sample: ' _(sample listing)_',
@@ -169,6 +184,8 @@ const T = {
     staysIn: (where: string) => `Stays${where} from the app:`,
     eventsIn: (where: string) => `Events and nights out${where}:`,
     shopIn: (where: string) => `Markets and makers${where}:`,
+    subIn: (label: string, where: string) => `${label}${where}:`,
+    subElsewhere: (label: string, town: string) => `I have no ${label.toLowerCase()} listed in ${town} yet. The closest ones in the app:`,
     moodIn: (mood: string, where: string) => `For a ${mood} mood${where}, I'd go for:`,
     openNow: (where: string) => `Open right now${where} (Togo time):`,
     noneOpen: 'Nothing with listed hours is open right now. Beaches and monuments are always open:',
@@ -211,12 +228,13 @@ const T = {
       place: (name: string) => [`Food near ${name}`, `Stays near ${name}`, 'Plan a day around it'],
       events: ['Festivals', 'Live music in Lomé', 'Traditional ceremonies'],
       general: ['Beach day', 'Culture & history', 'Nature & peace'],
+      daily: ['Supermarkets in Lomé', 'Gyms near me', 'Video game rooms', 'Local markets'],
     },
   },
   fr: {
     stars: (r: number) => `★ ${r.toFixed(1).replace('.', ',')}`,
     hello: "Woezɔ ! Je suis **Afiwa**, votre guide du Togo. Dites-moi une envie, une ville ou ce que vous aimeriez faire : je trouve les lieux, restos et hébergements de l'app, ou je planifie vos journées.",
-    help: "Je peux :\n- trouver lieux, restos, hébergements, événements et bons plans (« manger pas cher à Lomé », « hôtel avec piscine »)\n- répondre à « qu'est-ce qui est ouvert ? » et « qu'y a-t-il près de moi ? »\n- planifier un voyage (« 3 jours à Kpalimé », « un week-end plage »)\n- vous présenter un lieu (« parle-moi de Koutammakou »)",
+    help: "Je peux :\n- trouver lieux, restos, hébergements, événements et bons plans (« manger pas cher à Lomé », « hôtel avec piscine »)\n- répondre à « qu'est-ce qui est ouvert ? » et « qu'y a-t-il près de moi ? »\n- trouver le quotidien : supermarchés, marchés locaux, centres commerciaux, salles de sport, salles de jeux, cinémas\n- planifier un voyage (« 3 jours à Kpalimé », « un week-end plage »)\n- vous présenter un lieu (« parle-moi de Koutammakou »)",
     thanks: 'Avec plaisir ! Autre chose pour votre voyage ? 😊',
     nothing: (q: string) => `Je n'ai rien trouvé pour « ${q} » dans l'app. Essayez une ville (Lomé, Kpalimé, Aného, Kara), une envie (plage, nature, culture) ou un type de lieu (resto, hôtel, festival).`,
     sample: ' _(exemple fictif)_',
@@ -229,6 +247,8 @@ const T = {
     staysIn: (where: string) => `Hébergements${where} :`,
     eventsIn: (where: string) => `Événements et sorties${where} :`,
     shopIn: (where: string) => `Marchés et créateurs${where} :`,
+    subIn: (label: string, where: string) => `${label}${where} :`,
+    subElsewhere: (label: string, town: string) => `Je n'ai pas encore d'adresse « ${label} » à ${town}. Les plus proches dans l'appli :`,
     moodIn: (mood: string, where: string) => `Pour une envie ${mood}${where}, je vous propose :`,
     openNow: (where: string) => `Ouvert en ce moment${where} (heure du Togo) :`,
     noneOpen: "Aucun lieu avec horaires n'est ouvert en ce moment. Plages et monuments sont toujours accessibles :",
@@ -271,6 +291,7 @@ const T = {
       place: (name: string) => [`Manger près de ${name}`, `Dormir près de ${name}`, 'Une journée autour'],
       events: ['Festivals', 'Concerts à Lomé', 'Cérémonies traditionnelles'],
       general: ['Journée plage', 'Culture & histoire', 'Nature & calme'],
+      daily: ['Supermarchés à Lomé', 'Salle de sport près de moi', 'Salles de jeux vidéo', 'Marchés locaux'],
     },
   },
 };
@@ -398,6 +419,8 @@ export function localReply(input: string, s: Session): LocalReply {
   const wantsStay = has(n, RE.stay) || amenities.some((a) => a !== 'wifi' && a !== 'spa');
   const wantsEvents = has(n, RE.events);
   const wantsShopping = has(n, RE.shopping);
+  const crafty = CRAFT.test(n);
+  const daily = SUB_WORDS.find(([re, id]) => re.test(n.replace(/\bbon marche\b/g, '')) && !(id === 'local-markets' && crafty))?.[1];
   const days = daysIn(n);
   const wantsPlan = has(n, RE.plan) && (days !== undefined || /\b(plan|itinerar|program|circuit|trip|voyage|sejour)/.test(n));
   const where = town ? c.inTown(town) : '';
@@ -425,6 +448,16 @@ export function localReply(input: string, s: Session): LocalReply {
 
   const base: SearchOptions = { town, region, openNow, maxPriceXof: maxPrice, limit: 5 };
   const sortNear = near ? { sort: 'nearest' as const, from: s.origin } : {};
+
+  // "Supermarché à Kara", "salle de sport près de moi"… unless it is about a stay or a meal.
+  // ("Game rooms" is not a hotel question.)
+  if (daily && !has(n.replace(/\b(game|gaming|video ?game)s? rooms?\b/g, ''), RE.stay) && !wantsFood) {
+    const label = getSubcategory(daily)!.label[s.lang];
+    const r = search({ ...base, ...sortNear, subcategory: daily, openNow: false }, s).results;
+    if (r.length || !town) return listReply(c.subIn(label, where), r.map((x) => ({ e: x.e, km: near ? x.km : undefined })), s, c, c.sug.daily);
+    const nearTown = search({ ...base, town: undefined, region: undefined, sort: 'nearest', from: allEntries().find((e) => e.city === town)?.location ?? s.origin, subcategory: daily, openNow: false }, s).results;
+    return listReply(c.subElsewhere(label, town), nearTown.map((x) => ({ e: x.e, km: x.km })), s, c, c.sug.daily);
+  }
 
   if (wantsStay) {
     const hotelTypes = /\b(eco|lodge|ecolodge|nature)\b/.test(n) ? ['eco-lodge'] : luxury ? ['luxury', 'boutique'] : undefined;

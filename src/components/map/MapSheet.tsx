@@ -195,7 +195,7 @@ function Row({ item, distanceKm, onPress }: { item: MapItem; distanceKm: number;
       </View>
       <View className="items-end">
         <Text className="font-sans-bold text-[12px] text-forest">{formatDistance(distanceKm)}</Text>
-        {item.kind !== 'spot' && <Text className="font-sans text-[11px] text-ink-500">★ {item.entity.ratingAvg.toFixed(1)}</Text>}
+        {item.kind !== 'spot' && item.entity.reviewCount > 0 && <Text className="font-sans text-[11px] text-ink-500">★ {item.entity.ratingAvg.toFixed(1)}</Text>}
       </View>
     </Pressable>
   );

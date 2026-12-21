@@ -32,7 +32,7 @@ export function VibeRow({ listing: x, distanceKm, onPress, hideSub }: Props) {
     ? { Icon: CalendarDays, text: x.when[lang] }
     : x.source === 'curated'
       ? null
-      : x.source === 'editorial'
+      : x.source === 'editorial' && !x.approx
         ? { Icon: Sparkles, text: v.landmark }
         : x.source === 'sample'
           ? { Icon: Sparkles, text: v.sample }

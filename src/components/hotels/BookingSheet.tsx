@@ -40,7 +40,7 @@ export function BookingSheet({ hotel: h, visible, onClose }: Props) {
   const days = useMemo(() => Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i)), [today]);
   const checkOut = addDays(stay.checkIn, stay.nights);
   const total = estimateStay(h, stay);
-  const { eur } = convertXof(total, locale);
+  const { eur } = convertXof(total ?? 0, locale);
   const link = bookingLink(h, stay);
   const b = t.hotels.booking;
 
@@ -96,7 +96,11 @@ export function BookingSheet({ hotel: h, visible, onClose }: Props) {
                 onPress={() => set({ checkIn: iso })}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                accessibilityLabel={fmt(iso, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
+                accessibilityLabel={fmt(iso, locale, {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                })}
                 className={`h-[78px] w-[66px] items-center justify-center rounded-2xl ${on ? 'bg-forest-900' : 'border border-sand-200 bg-white'}`}
               >
                 <Text numberOfLines={1} className={`font-sans-semibold text-[11px] ${on ? 'text-gold' : 'text-ink-500'}`}>
@@ -113,17 +117,19 @@ export function BookingSheet({ hotel: h, visible, onClose }: Props) {
           })}
         </ScrollView>
         <Text className="mt-2.5 px-6 font-sans-medium text-[13px] text-ink-600">
-          {b.checkOut.replace('{date}', fmt(checkOut, locale, { weekday: 'long', day: 'numeric', month: 'long' }))}
+          {b.checkOut.replace(
+            '{date}',
+            fmt(checkOut, locale, {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            }),
+          )}
         </Text>
 
         {/* Nights, adults, rooms */}
         <View className="mx-6 mt-5 rounded-3xl bg-white px-4">
-          <Stepper
-            label={b.nights}
-            value={stay.nights}
-            limits={LIMITS.nights}
-            onChange={(nights) => set({ nights })}
-          />
+          <Stepper label={b.nights} value={stay.nights} limits={LIMITS.nights} onChange={(nights) => set({ nights })} />
           <Stepper
             label={b.adults}
             value={stay.adults}
@@ -140,20 +146,27 @@ export function BookingSheet({ hotel: h, visible, onClose }: Props) {
           />
         </View>
 
-        {/* Estimate */}
-        <View className="mx-6 mt-4 rounded-3xl bg-forest-900 p-5">
-          <Text className="font-sans-bold text-[11px] uppercase tracking-[1.5px] text-gold">{b.estimate}</Text>
-          <View className="mt-1 flex-row items-baseline gap-2">
-            <Text className="font-display text-[30px] leading-9 text-white">{formatXof(total)}</Text>
-            <Text className="font-sans-semibold text-[14px] text-white/70">≈ {eur}</Text>
+        {/* Estimate (only when the hotel has shared its rates) */}
+        {total === null || h.pricePerNightXof === null ? (
+          <View className="mx-6 mt-4 rounded-3xl bg-sand-100 p-5">
+            <Text className="font-sans-bold text-[11px] uppercase tracking-[1.5px] text-forest">{t.hotels.priceOnRequest}</Text>
+            <Text className="mt-1.5 font-sans text-[13px] leading-[19px] text-ink-600">{b.noEstimate}</Text>
           </View>
-          <Text className="mt-1.5 font-sans text-[12px] leading-[18px] text-white/70">
-            {b.estimateNote
-              .replace('{price}', formatXof(h.pricePerNightXof))
-              .replace('{nights}', nightsLabel)
-              .replace('{rooms}', roomsLabel)}
-          </Text>
-        </View>
+        ) : (
+          <View className="mx-6 mt-4 rounded-3xl bg-forest-900 p-5">
+            <Text className="font-sans-bold text-[11px] uppercase tracking-[1.5px] text-gold">{b.estimate}</Text>
+            <View className="mt-1 flex-row items-baseline gap-2">
+              <Text className="font-display text-[30px] leading-9 text-white">{formatXof(total)}</Text>
+              <Text className="font-sans-semibold text-[14px] text-white/70">≈ {eur}</Text>
+            </View>
+            <Text className="mt-1.5 font-sans text-[12px] leading-[18px] text-white/70">
+              {b.estimateNote
+                .replace('{price}', formatXof(h.pricePerNightXof))
+                .replace('{nights}', nightsLabel)
+                .replace('{rooms}', roomsLabel)}
+            </Text>
+          </View>
+        )}
 
         <View className="mx-6 mt-4 flex-row items-start gap-2">
           <ShieldCheck size={15} color={palette.forest.DEFAULT} style={{ marginTop: 1 }} />

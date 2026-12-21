@@ -18,7 +18,7 @@ export type RootStackParamList = {
   Detail: { kind: EntityKind; id: string };
   Restaurants: undefined;
   Hotels: undefined;
-  /** One of the seven categories, optionally opened on a subcategory. */
+  /** One of the categories, optionally opened on a subcategory. */
   Vibe: { category: CategoryId; sub?: SubcategoryId };
   /**
    * `focus`: a listing to show selected; `layer`: open on one layer;

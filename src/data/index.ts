@@ -1,12 +1,20 @@
 import { getSubcategory, type SubcategoryId } from './categories';
 import { haversineKm } from './geo';
+import directory from './hotelsDirectory.json';
 import spotsRaw from './spots.json';
 import raw from './togo.json';
 import type { EntityKind, Hotel, Lang, Place, PlaceCategory, Restaurant, Spot, TogoDataset } from './types';
 
 // The JSON is the mock backend. Swap this module for API calls
 // (GET /api/v1/places, /restaurants, /hotels) without touching screens.
-export const data = raw as unknown as TogoDataset;
+// Hotels: the hand-written ones first, then every other hotel from open map data
+// (src/data/hotelsDirectory.json, built by scripts/spots/build_hotels.py).
+const curated = raw as unknown as TogoDataset;
+export const data: TogoDataset = { ...curated, hotels: [...curated.hotels, ...(directory.hotels as Hotel[])] };
+
+/** Hotels that come from open map data (no photos, prices or amenities confirmed). */
+export const HOTEL_DIRECTORY_META = directory._meta;
+export const isDirectoryHotel = (h: Hotel) => h.source === 'overture';
 
 export const getPlace = (id: string) => data.places.find((p) => p.id === id);
 export const getRestaurant = (id: string) => data.restaurants.find((r) => r.id === id);
@@ -40,7 +48,8 @@ const sponsoredFirst = <T extends { isSponsored: boolean; ratingAvg: number; rev
   Number(b.isSponsored) - Number(a.isSponsored) || byRating(a, b);
 
 export const topRestaurants = () => [...data.restaurants].sort(sponsoredFirst);
-export const topHotels = () => [...data.hotels].sort(sponsoredFirst);
+/** Home's "Rest & Retreat" row: the curated hotels (with photos and prices), not the whole directory. */
+export const topHotels = () => data.hotels.filter((h) => !isDirectoryHotel(h)).sort(sponsoredFirst);
 
 // ---------------------------------------------------------------------------
 // Universal search: accent- and case-insensitive, so "aneho" finds "Aného"

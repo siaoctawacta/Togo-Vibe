@@ -19,7 +19,7 @@ interface Props {
 }
 
 /**
- * "Explore by vibe": the seven categories as tiles (two per row) plus an
+ * "Explore by vibe": the categories as tiles (two per row) plus an
  * "all on the map" tile. Tiles slide in one after another and each icon pops,
  * wiggles, then drifts gently.
  */

@@ -112,11 +112,12 @@ const ENTRIES: Entry[] = [
     sub: subOfCurated('hotel', h.id),
     location: h.location,
     image: h.images[0],
-    rating: h.ratingAvg,
+    rating: h.reviewCount > 0 ? h.ratingAvg : undefined,
     reviews: h.reviewCount,
-    nightly: h.pricePerNightXof,
+    nightly: h.pricePerNightXof ?? undefined,
     moods: [],
-    source: 'curated',
+    source: h.source === 'overture' ? 'overture' : 'curated',
+    approx: h.approx,
     sample: h.sample,
     hotelType: h.type,
     amenities: h.amenities,
@@ -172,7 +173,7 @@ const MOOD_SUBS: Record<string, SubcategoryId[]> = {
   beach: ['beaches'],
   nightlife: ['bars-lounges', 'live-music', 'club-nights'],
   food: ['street-food', 'cafes-bakeries', 'local-tastings', 'cooking-classes'],
-  shopping: ['markets-crafts', 'textiles', 'fashion-tailors', 'wood-pottery', 'cosmetics-spices', 'pop-ups'],
+  shopping: ['markets-crafts', 'local-markets', 'malls', 'textiles', 'fashion-tailors', 'wood-pottery', 'cosmetics-spices', 'pop-ups'],
   art: ['galleries-museums', 'workshops', 'wood-pottery'],
   wildlife: ['lakes-eco', 'parks-viewpoints'],
 };
@@ -312,7 +313,8 @@ export function search(o: SearchOptions, s: Session) {
     if (o.region && e.region !== o.region) return [];
     if (o.mood && !matchesMood(e, o.mood)) return [];
     if (o.maxPriceXof !== undefined) {
-      if (e.nightly !== undefined && e.nightly > o.maxPriceXof) return [];
+      // A price limit only keeps hotels whose price is known.
+      if (e.kind === 'hotel' && (e.nightly === undefined || e.nightly > o.maxPriceXof)) return [];
       if (e.entryFee && e.entryFee > o.maxPriceXof) return [];
     }
     if (o.maxPriceTier !== undefined && e.priceTier !== undefined && e.priceTier > o.maxPriceTier) return [];
@@ -460,9 +462,13 @@ function details(e: Entry, s: Session) {
     const h = data.hotels.find((x) => x.id === e.id)!;
     return {
       ...base,
-      stars: h.stars,
+      stars: h.stars || undefined,
       stay_type: h.type,
-      amenities: h.amenities,
+      amenities: h.amenities.length ? h.amenities : undefined,
+      price: h.pricePerNightXof === null ? 'not known: price on request, the traveller should ask the hotel' : base.price,
+      address: h.location.address,
+      has_phone: !!h.contactPhone || undefined,
+      has_website: !!h.website || undefined,
       description: l(h.description),
       booking: h.bookingUrl
         ? 'Book button on the card opens the partner booking page.'

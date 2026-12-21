@@ -151,7 +151,7 @@ export function StayCard({ hotel: h, onPress }: { hotel: Hotel; onPress: () => v
             <Text numberOfLines={1} className="flex-1 font-sans-bold text-[16px] text-ink">
               {h.name}
             </Text>
-            <Rating value={h.ratingAvg} />
+            {h.reviewCount > 0 && <Rating value={h.ratingAvg} />}
           </View>
           <View className="mt-1 flex-row items-center gap-3">
             <View className="flex-row items-center gap-1">
@@ -163,8 +163,8 @@ export function StayCard({ hotel: h, onPress }: { hotel: Hotel; onPress: () => v
             <BedDouble size={13} color={palette.ink[400]} />
           </View>
           <Text className="mt-2.5 font-sans-bold text-[16px] text-forest">
-            {formatXof(h.pricePerNightXof)}
-            <Text className="font-sans text-[12px] text-ink-500"> {t.home.perNight}</Text>
+            {h.pricePerNightXof === null ? t.hotels.priceOnRequest : formatXof(h.pricePerNightXof)}
+            {h.pricePerNightXof !== null && <Text className="font-sans text-[12px] text-ink-500"> {t.home.perNight}</Text>}
           </Text>
         </View>
       </View>

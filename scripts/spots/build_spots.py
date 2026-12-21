@@ -3,7 +3,7 @@
     python3 scripts/spots/fetch_overture.py 2026-12-16.0 /tmp/overture-tg.pkl
     python3 scripts/spots/build_spots.py /tmp/overture-tg.pkl 2026-12-16.0
 
-Steps: map Overture's taxonomy (or the name) to one of the app's 28
+Steps: map Overture's taxonomy (or the name) to one of the app's 36
 subcategories, drop low-confidence and closed places, drop names that the
 manual review below found to be miscategorised, merge duplicates, then add
 the editorial entries (festivals, ceremonies and landmarks that are not
@@ -22,7 +22,8 @@ MIN_CONFIDENCE = 0.5
 
 
 def norm(s):
-    return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower().strip()
+    # NFKD (not NFD) also folds styled page names like "𝗖𝗢𝗣𝗔" to plain letters.
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().strip()
 
 
 # --- Region lookup: point in polygon against the app's own region outlines ---
@@ -70,6 +71,22 @@ def nearest_town(lat, lng, max_km=25):
 
 
 RULES = {
+ # Markets & Stores and Sport & Leisure come first, so their name patterns win
+ # over looser ones below ("Chez X Supermarché" is a supermarket, not a maquis).
+ 'supermarkets': {'cats':{'supermarket','grocery_store','convenience_store','hypermarket','warehouse_club_store','discount_store','international_grocery_store'},
+                  'name':r'supermarch|super ?market|superette|hypermarch|\bepicerie\b|alimentation generale|mini ?market|shoprite|\bramco\b|leader price'},
+ 'local-markets': {'cats':{'farmers_market','flea_market','public_market','market','marketplace'}, 'name':r'^marche\b|^grand marche\b|\bmarche (de|d|du|des|central|aux)\b|\bmarket ?place\b'},
+ 'malls': {'cats':{'shopping_mall','shopping_center','department_store','outlet_store'}, 'name':r'centre commercial|shopping cent|\bmall\b|galerie marchande'},
+ 'stores': {'cats':{'electronics_store','mobile_phone_store','computer_store','shoe_store','home_goods_store','furniture_store','sporting_goods_store',
+                    'sporting_goods','eyewear_store','fashion_accessories_store','jewelry_store','toy_store','appliance_store','childrens_clothing_store'}, 'name':None},
+ 'gyms': {'cats':{'gym','fitness_center','boxing_gym','martial_arts_club','fitness_trainer','pilates_studio','sport_or_fitness_facility'},
+          'name':r'\bgym\b|fitness|musculation|crossfit|body ?build|salle de sport|\bdojo\b|karate|taekwondo|\bboxe\b|boxing'},
+ 'gaming': {'cats':{'arcade','video_game_store','gaming_cafe','esports_league','esports_team'},
+            'name':r'\bgam(e|es|ing)\b|playstation|\bps ?[345]\b|jeux? video|salle de jeux|e-?sport|\barcade\b|\bconsole'},
+ 'cinemas-fun': {'cats':{'movie_theater','cinema','bowling_alley','amusement_park','water_park','go_kart_club','go_kart_track','escape_room','laser_tag','paintball','trampoline_park'},
+                 'name':r'\bcinema\b|\bcine\b|bowling|karting|escape game|paintball|laser ?game|parc d.attraction|amusement|aqua ?park|water ?park|trampoline'},
+ 'pools-sports': {'cats':{'swimming_pool','stadium_arena','tennis_court','soccer_field','golf_course','sports_complex','basketball_court','sports_club_and_league'},
+                  'name':r'piscine|swimming pool|\bstade\b|stadium|tennis|\bgolf\b|terrain de (foot|basket)|complexe sportif'},
  'street-food': {'cats':{'african_restaurant','fast_food_restaurant','bar_and_grill_restaurant','barbecue_restaurant','food_truck_stand','chicken_restaurant','sandwich_shop','food_court','buffet_restaurant','cafeteria'},
                  'name':r'\bmaquis\b|\bchez\b|braise|grill|poulet|\bfood\b|attieke|akoume|fufu|foufou'},
  'cafes-bakeries': {'cats':{'cafe','coffee_shop','bakery','dessert_shop','ice_cream_shop','pancake_house','tea_room'}, 'name':r'boulangerie|patisserie|bakery|\bcafe\b|coffee|glacier'},
@@ -78,8 +95,8 @@ RULES = {
  'beaches': {'cats':{'beach'}, 'name':r'\bbeach\b|\bplage\b'},
  'waterfalls-hikes': {'cats':{'waterfall','hiking_trail'}, 'name':r'\bcascade|\bchute|waterfall|\bmont\b|mount|randonn|hiking'},
  'lakes-eco': {'cats':{'lake','wildlife_sanctuary','national_park','campground'}, 'name':r'\blac\b|\blake\b|eco.?tour|ecotour|reserve|réserve|lagune'},
- 'parks-viewpoints': {'cats':{'park','public_plaza','amusement_park','water_park','aquarium','playground'}, 'name':r'\bparc\b|\bpark\b|jardin|garden|belvedere|panorama'},
- 'markets-crafts': {'cats':{'flea_market','farmers_market','arts_crafts_and_hobby_store'}, 'name':r'\bmarche\b|\bmarket\b|artisanal|artisan'},
+ 'parks-viewpoints': {'cats':{'park','public_plaza','aquarium','playground'}, 'name':r'\bparc\b|\bpark\b|jardin|garden|belvedere|panorama'},
+ 'markets-crafts': {'cats':{'arts_crafts_and_hobby_store'}, 'name':r'artisanal|artisan|\bfetiche'},
  'sacred-historic': {'cats':{'monument','historic_mission'}, 'name':r'cathedrale|basilique|sanctuaire|grande mosquee|monument|fort\b|maison des esclaves|wood home|historique|palais'},
  'galleries-museums': {'cats':{'museum','art_gallery','art_museum','cultural_center'}, 'name':r'\bmusee\b|museum|galerie|gallery|centre culturel|espace culturel|institut francais|goethe'},
  'ceremonies': {'cats':set(), 'name':None},
@@ -112,7 +129,7 @@ NEVER = {"religious_organization", "christian_place_of_worship", "professional_s
          "gas_station", "party_and_event_planning", "car_rental_service", "travel_service", "pharmacy",
          "beauty_salon", "hair_salon"}
 # Subcategories where a name match alone is enough.
-NAME_ANY = {"beaches", "waterfalls-hikes", "lakes-eco", "markets-crafts", "sacred-historic", "galleries-museums",
+NAME_ANY = {"supermarkets", "local-markets", "malls", "gyms", "gaming", "cinemas-fun", "pools-sports", "beaches", "waterfalls-hikes", "lakes-eco", "markets-crafts", "sacred-historic", "galleries-museums",
             "workshops", "guided-tours", "cooking-classes", "boat-trips", "festivals", "textiles", "wood-pottery",
             "cosmetics-spices", "work-cafes", "spas", "yoga", "reading", "pop-ups", "street-food"}
 
@@ -125,26 +142,31 @@ ADPS|Ice after|La petite epicerie|Natuthe VIP
 Hilla_condji Bénin|Hôtel Palm Beach
 Mont carmel gbomame|Carrefour bleu agoé|Mount Agou|Cascade De Womé|Chute Kpime Kopegan
 Lac Togo|Lac Du Togo|Centrale Hydroélectrique De Nangbeto|Nationalpark Kéran|Réserve nationale de la Kéran|Fazao Malfakassa National Park
-Stade Asfosa d'Ablogamé|Afrik_aquarium|Univers Aquatic|Place de L'indépendance|Place de L'indepence
-Pyaland Market|Nouveau Vick Top Market|Grand Marché Virtuel|Obeden Market|Togocel Agence Grand Marche|Rojana SUPER Market LOME
-Market Store|Marché Des Sacs|Le grand marché|Lova market|Succoth Market|Mon Grand Marché|Marche aux Fetiches|Lomé Grand Marché
-CCoM 5 Chambre de Métiers Agoè-Vakpossito|Grand Marche de Hedzranawoe|Marché de bétail de Gbossime/ Sheep and Goat Market place in central Lome
+Afrik_aquarium|Univers Aquatic|Place de L'indépendance|Place de L'indepence
+Pyaland Market|Grand Marché Virtuel|Togocel Agence Grand Marche
+Market Store|Le grand marché|Lova market|Mon Grand Marché|Marche aux Fetiches|Lomé Grand Marché|ASSIGAMÉ
+CCoM 5 Chambre de Métiers Agoè-Vakpossito
 Monument Baguida|Galerie Mousse Confort|Duchesse De Château Fort|Building a Bible Institute in Atakpamé|BAISÉ fort
 Galerie Flight Eagle|KIDS DRESS gallery|Brin de Chocolat|Galerie Oceane by IOKA|Palais de Lomé|Chateau Viale
 Centre Culturel Français de Lomé|AYIZA - Préfecture de Zio|Ajac Togo|Agbodrafo City|Musée International d'Art d'Afrique
 Ateliers du Bois Vivant
-Plutus game|Legend Africa Corporation|7-Etoile MEDIA|Peace House|Nyumba Espace Loisirs
+Legend Africa Corporation|7-Etoile MEDIA|Peace House|Nyumba Espace Loisirs
 Ackurracy
 Northwood Crèches|Etablissement - atar International
-Harmonie Signature gym|AGS Déménagements Internationaux - Togo, Lomé|Supermarché L'épicerie du Levant|L'Epicerie du Levant
-Adidogome Game Center|World C. Net|Repro 2000, Tokoin Ramco|Multi-Services Hub|Hollywood Cyber & Photo
+AGS Déménagements Internationaux - Togo, Lomé|Supermarché L'épicerie du Levant
+World C. Net|Repro 2000, Tokoin Ramco|Multi-Services Hub|Hollywood Cyber & Photo
 OORA Cosmétique|Fresh Bright Cosmetics|Béthel salon de coiffure|TIENS Djidjole|Longrich Super Pacesetters|Salon De Coiffure CONQUISTADORS|Sainte D'tente
 Getak autosur|Glidji-Kpodji|Nafiou and Co
 Hotel Kanak|Société Nouvelle de Boissons|Palais Des Congre's De Kara|Place de la victoire Kara|Place des Fetes Le Cosmos|Hôtel Renaissance
 Hôtel GMR|Sarakawa|FanIce Togo|Delaly Foods|Lecercle|Les confitures de Suerté|Raph Délices|StandardFoods Togo|Kingland|Lomé 2|Alt Munchen|bar resto
-Marché Gbossimé|Apsonic|Ntour Group|RoDeo Distribution - Home Box - Vino House|CYCA SHOP|Pamkyler Int
+Apsonic|Ntour Group|RoDeo Distribution - Home Box - Vino House|CYCA SHOP|Pamkyler Int
 Bd Jean Paul II|Avénou, Carrefour Kouvahey, Non Loin De La Phcie De La Cité|K|BROAD Systems TOGO|Commerce General PAR Tontine
 TREDO Services|MSI -Messiah Services Internationnal|Kadou Institut|High Shoes  Shop|Magasin enfants Dévio|STAR KIDS
+Maison des Jeunes de Kpalimé|AfricaMade Show 2|Alliance Biblique du Togo|Assiamé|Blue&co|Achat rapide|Gbeblewou Store Togo|Kossi
+Lauria DB Concept Store|Martinus Trade|Rision Togo|Transit du Togo|ASAT|Hans Sas Togo|Hollando|Prime Select|Scandi WEST AFRICA Togo
+Toudjar-235|Marché aux fleurs|Kingsize Auction|Tek-Global Services Togo|MIB Services|JMC & Partenaires|Abdoulaye|La Source
+Ang.caleb Sons Holdings Company Limited|Le Cogitorium|Le Domaine Togo|HbGpt Inveliko|Carrefour des info sports|Hôtel Lamirel Sokodé
+Golden Image|MESS pictures|Cinemuzz|Tata park
 """.replace("\n", "|").split("|") if n.strip()}
 
 # Most tour operators in the data sell bus and plane tickets; keep the ones that run tours.
@@ -163,15 +185,40 @@ MOVE = {norm(k): v for k, v in {
     "Vlisco": "textiles", "Woodin": "textiles", "ST-One Textile": "textiles", "EFC Mercerie": "textiles",
     "Avokpo, les pagnes de Saky'A": "textiles", "228 Lomé Wax Store": "textiles",
     "Tenacos Le Naturel": "cosmetics-spices", "Bibliocafé NUNYA": "work-cafes", "Village Artisanal": "wood-pottery",
+    "Bio'Way": "cosmetics-spices", "Divine Épice": "cosmetics-spices", "Foire Festiv Deti de Tabligbo": "pop-ups",
+    "Maison du Bien-être Djidjolé": "spas", "ZGames Club": "gaming", "Thegameandcafe": "gaming",
+    "Club Hippique du Togo": "pools-sports", "Stade Omnisport de Lome": "pools-sports", "Agaza Omnisport Lomé": "pools-sports",
+    "Stade Asfosa d'Ablogamé": "pools-sports", "𝗠𝗮𝗽𝗼𝘂𝘀𝘀𝗶": "pools-sports", "Infinite karate club": "gyms", "Sergio Sport": "stores",
+    "Marché de Bé": "local-markets", "Grand Marche de Hedzranawoe": "local-markets", "Togomall": "malls", "Tokoin Ramco": "supermarkets",
+    "Marché de bétail de Gbossime/ Sheep and Goat Market place in central Lome": "local-markets",
 }.items()}
 # Listings to include even though a generic rule would skip them.
 FORCE = {norm(k): v for k, v in {
     "Cathédrale Du Sacré-Cœur De Lomé": "sacred-historic", "Ets ABCD Luxury Wax Store": "textiles",
     "Djanta Tech Hub": "work-cafes", "Nunya Lab": "work-cafes", "Grande Mosquee Taohid de Kara": "sacred-historic",
+    # Game rooms filed as internet cafés, music venues or nothing at all.
+    "Adidogome Game Center": "gaming", "Plutus game": "gaming", "Gameland": "gaming", "LOME JEUX vidéo": "gaming",
+    # Market pins that Overture files as fuel stations (the station next to the market lends its category).
+    "Marche Moderne d'Agoe Assiyeye": "local-markets", "Marche Agbalepedo": "local-markets", "Marché de Totsi": "local-markets",
+    "Marche d'Agbadahonou": "local-markets", "Grand Marche de Kpalime": "local-markets", "Grand Marche de Sokode": "local-markets",
+    "Dapaong market": "local-markets", "Marché du Port de Pêche": "local-markets", "Marché Gbossimé": "local-markets",
 }.items()}
 # Records whose pin is a town placeholder; the address says where they really are.
-PATCH = {norm("Le Champ du Lac"): dict(city="Togoville", lat=6.236, lng=1.486, approx=True)}
-RENAME = {norm("Écomusée Guindoua d’Aného-new"): "Écomusée Guindoua d'Aného", norm("𝗖𝗢𝗣𝗔 𝗖𝗔𝗕𝗔𝗡𝗔"): "Copa Cabana"}
+PATCH = {norm("Le Champ du Lac"): dict(city="Togoville", lat=6.236, lng=1.486, approx=True),
+         # Both Hédzranawoé market records sit on far-off placeholders; put them on the neighbourhood (Boulevard du Haho).
+         norm("Marché Hedzranawoé"): dict(lat=6.168, lng=1.246, approx=True),
+         norm("Grand Marche de Hedzranawoe"): dict(lat=6.168, lng=1.246, approx=True)}
+RENAME = {norm(k): v for k, v in {
+    "Écomusée Guindoua d’Aného-new": "Écomusée Guindoua d'Aného", "𝗖𝗢𝗣𝗔 𝗖𝗔𝗕𝗔𝗡𝗔": "Copa Cabana", "𝐋𝐄 𝐑𝐀𝐅𝐈𝐓𝐈": "Le Rafiti",
+    "𝗠𝗮𝗽𝗼𝘂𝘀𝘀𝗶": "Mapoussi", "Keah_fit&gym": "Keah Fit & Gym", "Pyramides Gym Center -pygycenter": "Pyramides Gym Center",
+    "Sirdan Investment, Lome Togo.    ±22898637080": "Sirdan Investment", "Tchi Tchi Africa / Lomé": "Tchi Tchi Africa",
+    "Stade De Kégué ( Lomé- Togo)": "Stade de Kégué", "Jadys Fitness Studio  Lome": "Jadys Fitness Studio", "Finesse gym": "Finesse Gym",
+    "Grand Marche de Hedzranawoe": "Marché Hedzranawoé", "Marché de bétail de Gbossime/ Sheep and Goat Market place in central Lome": "Marché de bétail de Gbossimé",
+    "Marche Moderne d'Agoe Assiyeye": "Marché d'Agoè-Assiyéyé", "Marche Agbalepedo": "Marché d'Agbalépédo", "Marché de Totsi": "Marché de Totsi",
+    "Marche d'Agbadahonou": "Marché d'Agbadahonou", "Marche d'Attikpodji": "Marché d'Attikpodji", "Grand Marche de Kpalime": "Grand marché de Kpalimé",
+    "Grand Marche de Sokode": "Grand marché de Sokodé", "Dapaong market": "Marché de Dapaong", "Marché du Port de Pêche": "Marché du port de pêche",
+    "LOME JEUX vidéo": "Lomé Jeux Vidéo", "Thegameandcafe": "The Game & Café",
+}.items()}
 
 
 def L(en, fr):
@@ -209,7 +256,7 @@ EDITORIAL = [
          when=L("Usually December; check the year's dates", "En général en décembre ; vérifiez les dates de l'année"),
          about=L("A festival of vodun culture in Aného: ceremonies, dance, music and craft stalls around the town's shrines.",
                  "Un festival de la culture vodoun à Aného : cérémonies, danses, musique et stands d'artisans autour des couvents de la ville.")),
-    dict(id="vogan-market", name="Marché de Vogan", sub="pop-ups", city="Vogan", lat=6.334, lng=1.531, approx=True,
+    dict(id="vogan-market", name="Marché de Vogan", sub="local-markets", city="Vogan", lat=6.334, lng=1.531, approx=True,
          when=L("Fridays", "Le vendredi"),
          about=L("One of the biggest market days in the south: every Friday, farmers, traders and herbalists fill Vogan from early morning.",
                  "L'un des plus grands jours de marché du Sud : chaque vendredi, paysans, commerçants et herboristes remplissent Vogan dès le matin.")),
@@ -225,6 +272,70 @@ EDITORIAL = [
          about=L("A 19th-century trader's house where enslaved people were hidden in the cellar after the trade was banned. Guides show the cellar and tell its history.",
                  "Une maison de négociant du XIXe siècle où des esclaves étaient cachés dans la cave après l'interdiction de la traite. Des guides font visiter la cave et racontent son histoire.")),
 ]
+
+
+
+def town_market(town):
+    return L(f"The main market of {town}: farm produce from the surrounding villages, grains, yams, cloth and household goods. "
+             "It is busiest on the weekly market day, so ask locally which day that is.",
+             f"Le marché principal de {town} : produits des villages alentour, céréales, ignames, pagnes et articles ménagers. "
+             "Il est le plus animé le jour du grand marché hebdomadaire : demandez sur place quel jour c'est.")
+
+
+def quarter_market(area):
+    return L(f"A neighbourhood market in {area}, Lomé, where locals do their daily shopping: fresh produce, fish, grains, spices "
+             "and household basics. Prices are agreed by bargaining.",
+             f"Un marché de quartier à {area}, Lomé, où les habitants font leurs courses du quotidien : produits frais, poisson, "
+             "céréales, épices et produits de base. Les prix se discutent.")
+
+
+# Town markets the open data has no pin for. The pin is the town centre.
+EDITORIAL += [
+    dict(id="marche-kara", name="Grand marché de Kara", sub="local-markets", city="Kara", lat=9.548, lng=1.190, approx=True, about=town_market("Kara")),
+    dict(id="marche-atakpame", name="Grand marché d'Atakpamé", sub="local-markets", city="Atakpamé", lat=7.530, lng=1.124, approx=True,
+         about=town_market("Atakpamé")),
+    dict(id="marche-aneho", name="Marché d'Aného", sub="local-markets", city="Aného", lat=6.231, lng=1.596, approx=True, about=town_market("Aného")),
+    dict(id="marche-tsevie", name="Marché de Tsévié", sub="local-markets", city="Tsévié", lat=6.423, lng=1.216, approx=True, about=town_market("Tsévié")),
+]
+
+# Descriptions for market pins that come from the open data.
+ABOUT = {norm(k): v for k, v in {
+    "Marché Hedzranawoé": L(
+        "One of Lomé's biggest markets, on the north side of the city: fresh produce, smoked fish, grains, cloth and household goods, "
+        "with street food between the rows. Mornings are the coolest and liveliest time to go.",
+        "L'un des plus grands marchés de Lomé, au nord de la ville : produits frais, poisson fumé, céréales, pagnes et articles ménagers, "
+        "avec de quoi manger entre les allées. Le matin est le moment le plus frais et le plus animé."),
+    "Marché de Bé": L(
+        "The market of Bè, Lomé's oldest quarter: vegetables, spices, smoked fish and everyday goods, in a neighbourhood known for its vodun heritage.",
+        "Le marché de Bè, le plus vieux quartier de Lomé : légumes, épices, poisson fumé et produits du quotidien, dans un quartier connu pour son héritage vodoun."),
+    "Marché d'Agoè-Assiyéyé": L(
+        "The big market of Agoè, in Lomé's northern suburbs: produce from the countryside, grains, cloth and household goods for the whole north of the city.",
+        "Le grand marché d'Agoè, dans la banlieue nord de Lomé : produits de la campagne, céréales, pagnes et articles ménagers pour tout le nord de la ville."),
+    "Marché de Totsi": quarter_market("Totsi"),
+    "Marché d'Agbalépédo": quarter_market("Agbalépédo"),
+    "Marché d'Agbadahonou": quarter_market("Agbadahonou"),
+    "Marché d'Attikpodji": quarter_market("Attikpodji"),
+    "Marché Gbossimé": quarter_market("Gbossimé"),
+    "Marché de Sotouboua": town_market("Sotouboua"),
+    "Grand marché de Kpalimé": L(
+        "Kpalimé's central market, supplied by the farms of the Plateaux hills: fruit, vegetables, palm oil, cloth and crafts from the town's workshops.",
+        "Le marché central de Kpalimé, approvisionné par les fermes des collines des Plateaux : fruits, légumes, huile de palme, pagnes et objets des ateliers de la ville."),
+    "Grand marché de Sokodé": L(
+        "The central market of Sokodé, the main town of the Centrale region: grains, yams, shea butter, cloth and everyday goods.",
+        "Le marché central de Sokodé, principale ville de la région Centrale : céréales, ignames, beurre de karité, pagnes et produits du quotidien."),
+    "Marché de Dapaong": L(
+        "The main market of Dapaong in the far north, close to the Burkina Faso border: grains, onions, shea butter, livestock and cloth.",
+        "Le marché principal de Dapaong, dans l'extrême nord, près de la frontière du Burkina Faso : céréales, oignons, beurre de karité, bétail et pagnes."),
+    "Marché du port de pêche": L(
+        "At Lomé's fishing port the catch is sold straight off the pirogues: fresh and smoked fish, prawns and crabs. Go early in the morning.",
+        "Au port de pêche de Lomé, la pêche se vend à la descente des pirogues : poisson frais et fumé, crevettes et crabes. Venez tôt le matin."),
+    "Marché de bétail de Gbossimé": L(
+        "Lomé's livestock market: sheep and goats change hands here all year, with the biggest crowds in the days before Tabaski.",
+        "Le marché à bétail de Lomé : moutons et chèvres s'y vendent toute l'année, avec la plus grande affluence dans les jours qui précèdent la Tabaski."),
+    "Marché Des Sacs": L(
+        "A row of bag sellers in the Grand Marché area: travel bags, handbags and sacks, at prices you bargain for.",
+        "Une rangée de vendeurs de sacs près du Grand Marché : sacs de voyage, sacs à main et sacs de jute, à des prix qui se négocient."),
+}.items()}
 
 SAMPLE_NOTE = L("Sample listing: it shows how this kind of spot appears. Partners can claim this slot.",
                 "Exemple de fiche : elle montre comment ce type d'adresse s'affiche. Les partenaires peuvent réserver cet emplacement.")
@@ -282,8 +393,12 @@ def main(pkl, release):
         if shared[pin(r)] >= 5:
             spot["approx"] = True
         spot.update(PATCH.get(norm(name), {}))
-        if addr.get("freeform"):
-            spot["address"] = addr["freeform"].strip()
+        if norm(spot["name"]) in ABOUT:
+            spot["about"] = ABOUT[norm(spot["name"])]
+        # Page addresses often start with a form label ("[Quartier] ", "Quartier :").
+        address = re.sub(r"\s+", " ", re.sub(r"^\[?quartier\]?\s*:?\s*", "", (addr.get("freeform") or "").strip(), flags=re.I)).strip()
+        if address:
+            spot["address"] = address
         if r["phones"]:
             spot["phone"] = r["phones"][0]
         sites = [w for w in r["websites"] or [] if not re.search(r"wikipedia\.org|google\.com|wa\.me/", w)]

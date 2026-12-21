@@ -9,15 +9,17 @@ import {
   House,
   LocateFixed,
   Navigation2,
+  Map as MapIcon,
   Search,
   SlidersHorizontal,
+  Sofa,
   Tent,
   Hotel as HotelIcon,
   X,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, SectionList, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookingSheet } from '../components/hotels/BookingSheet';
@@ -28,12 +30,17 @@ import { FlagStripe } from '../components/ui';
 import {
   emptyHotelFilters,
   filterHotels,
+  groupByRegion,
   hasActiveFilters,
   HOTEL_TYPES,
+  hotelsPerRegion,
+  REGION_ORDER,
   sheetFilterCount,
   type HotelFilters,
+  type HotelResult,
 } from '../data/hotels';
-import type { Hotel, HotelType } from '../data/types';
+import { regionName } from '../data/explore';
+import type { Hotel, HotelType, RegionId } from '../data/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useLocation } from '../state/LocationProvider';
 import { palette } from '../theme/palette';
@@ -42,22 +49,27 @@ import { shadows } from '../theme/shadows';
 const typeIcons: Record<HotelType | 'all', LucideIcon> = {
   all: BedDouble,
   luxury: Gem,
-  boutique: HotelIcon,
+  boutique: Sofa,
+  hotel: HotelIcon,
   'eco-lodge': Tent,
   guesthouse: House,
   residence: Building2,
 };
 
+const REGION_COUNTS = hotelsPerRegion();
+
 /**
- * "Rest & Retreat": hotels, eco-lodges, guesthouses and furnished residences.
- * Type chips and search up top; stars, price per night, amenities and town in
- * the filter sheet. Each card books through the partner (commission revenue)
- * or calls the hotel directly.
+ * "Rest & Retreat": every hotel, eco-lodge, guesthouse and residence in Togo,
+ * grouped by region (south to north). Our curated hotels come first in each
+ * region with photos, prices and amenities; the rest come from open map data.
+ * Region and type chips and search up top; stars, price per night, amenities
+ * and town in the filter sheet. Each card books through the partner
+ * (commission revenue) or calls the hotel directly.
  */
 export function HotelsScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { t } = useI18n();
+  const { t, l } = useI18n();
   const { origin, isUserLocation, status, request } = useLocation();
   const [filters, setFilters] = useState<HotelFilters>(emptyHotelFilters);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -66,6 +78,16 @@ export function HotelsScreen() {
   const set = (patch: Partial<HotelFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   const results = useMemo(() => filterHotels(filters, origin), [filters, origin]);
+  const sections = useMemo(
+    () =>
+      groupByRegion(results).map((g) => ({
+        region: g.region,
+        title: t.hotels.regionHeader.replace('{region}', l(regionName(g.region)!)).replace('{n}', String(g.results.length)),
+        data: g.results,
+      })),
+    [results, t, l],
+  );
+  const regionLabel = (r: RegionId) => l(regionName(r)!);
   const sheetCount = sheetFilterCount(filters);
   const countLabel = results.length === 1 ? t.hotels.countOne : t.hotels.count.replace('{n}', String(results.length));
   const open = (id: string) => navigation.navigate('Detail', { kind: 'hotel', id });
@@ -95,7 +117,15 @@ export function HotelsScreen() {
       label: t.hotels.amenities[a],
       remove: () => set({ amenities: filters.amenities.filter((x) => x !== a) }),
     })),
-    ...(filters.city ? [{ key: 'city', label: filters.city, remove: () => set({ city: null }) }] : []),
+    ...(filters.city
+      ? [
+          {
+            key: 'city',
+            label: filters.city,
+            remove: () => set({ city: null }),
+          },
+        ]
+      : []),
   ];
 
   const header = (
@@ -182,8 +212,37 @@ export function HotelsScreen() {
         })}
       </ScrollView>
 
+      {/* Regions */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2.5" contentContainerClassName="gap-2 px-5">
+        {([null, ...REGION_ORDER] as (RegionId | null)[]).map((id) => {
+          const on = filters.region === id;
+          const count = id ? REGION_COUNTS[id] : Object.values(REGION_COUNTS).reduce((a, b) => a + b, 0);
+          return (
+            <PressableScale
+              key={id ?? 'all'}
+              onPress={() => set({ region: id })}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${id ? regionLabel(id) : t.hotels.allRegions}, ${count}`}
+              className={`h-9 flex-row items-center gap-1.5 rounded-full px-3.5 ${on ? 'bg-lagoon' : 'bg-lagoon-50'}`}
+            >
+              {id === null && <MapIcon size={13} color={on ? '#FFFFFF' : palette.lagoon.DEFAULT} />}
+              <Text className={`font-sans-semibold text-[12px] ${on ? 'text-white' : 'text-lagoon'}`}>
+                {id ? regionLabel(id) : t.hotels.allRegions}
+              </Text>
+              <Text className={`font-sans-bold text-[11px] ${on ? 'text-white/80' : 'text-lagoon/70'}`}>{count}</Text>
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
+
       {/* Distance origin + applied filters */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3" contentContainerClassName="items-center gap-2 px-5">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="mt-3"
+        contentContainerClassName="items-center gap-2 px-5"
+      >
         <Pressable
           onPress={isUserLocation || status === 'locating' ? undefined : request}
           accessibilityRole="button"
@@ -245,10 +304,21 @@ export function HotelsScreen() {
   return (
     <View className="flex-1 bg-sand">
       <StatusBar style="dark" />
-      <FlatList
-        data={results}
+      <SectionList<HotelResult, { region: RegionId; title: string; data: HotelResult[] }>
+        sections={sections}
         keyExtractor={(r) => r.hotel.id}
         ListHeaderComponent={header}
+        stickySectionHeadersEnabled
+        initialNumToRender={8}
+        windowSize={9}
+        renderSectionHeader={({ section }) => (
+          <View className="flex-row items-center gap-2 bg-sand px-5 pb-3 pt-4">
+            <View className="h-2 w-2 rounded-full bg-lagoon" />
+            <Text accessibilityRole="header" className="font-display text-[20px] text-ink">
+              {section.title}
+            </Text>
+          </View>
+        )}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}

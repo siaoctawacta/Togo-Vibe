@@ -126,7 +126,7 @@ function SpotDetail({ spot: s }: { spot: Spot }) {
           <View className="mt-4 flex-row flex-wrap gap-1.5">
             <Tag
               Icon={s.source === 'overture' ? Database : Sparkles}
-              text={s.source === 'overture' ? v.openData : s.source === 'sample' ? v.sample : s.when ? v.editorial : v.landmark}
+              text={s.source === 'overture' ? v.openData : s.source === 'sample' ? v.sample : s.when ? v.editorial : s.sub === 'sacred-historic' ? v.landmark : v.guideNote}
             />
             {s.approx && <Tag Icon={MapPinned} text={v.approx} />}
           </View>

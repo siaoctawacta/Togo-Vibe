@@ -20,7 +20,11 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 
 | Hotels | Filters | Booking | Hotel details | Amenities & contact |
 | --- | --- | --- | --- | --- |
-| ![Rest & Retreat with swipeable galleries](docs/screenshots/hotels-top.png) | ![Stars, price per night, amenities, town](docs/screenshots/hotels-filters.png) | ![Dates, guests and estimated total](docs/screenshots/hotels-booking.png) | ![Hotel gallery and quick facts](docs/screenshots/hotel-detail.png) | ![Amenities grid and direct contact](docs/screenshots/hotel-amenities.png) |
+| ![Rest & Retreat with region chips and sections](docs/screenshots/hotels-top.png) | ![Stars, price per night, amenities, town](docs/screenshots/hotels-filters.png) | ![Dates, guests and estimated total](docs/screenshots/hotels-booking.png) | ![Hotel gallery and quick facts](docs/screenshots/hotel-detail.png) | ![Amenities grid and direct contact](docs/screenshots/hotel-amenities.png) |
+
+| Hotels by region | Markets & Stores | A local market | Sport & Leisure |
+| --- | --- | --- | --- |
+| ![Kara region with curated and open-data hotels](docs/screenshots/hotels-region.png) | ![Local markets, malls, supermarkets and shops](docs/screenshots/markets-category.png) | ![Marché Hédzranawoé with its description](docs/screenshots/markets-detail.png) | ![Gaming rooms in Lomé](docs/screenshots/leisure-gaming.png) |
 
 | Smart Map | In view | Zoomed in | Pin preview |
 | --- | --- | --- | --- |
@@ -28,7 +32,7 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 
 | Explore by vibe | Category | Event | Open-data spot | On the map |
 | --- | --- | --- | --- | --- |
-| ![Seven category tiles on Home](docs/screenshots/vibes-home.png) | ![Culture & Heritage with subcategory chips](docs/screenshots/vibes-category.png) | ![Evala, with its season](docs/screenshots/vibes-event.png) | ![A bakery from open data](docs/screenshots/vibes-spot.png) | ![Smart Map filtered to one category](docs/screenshots/vibes-map.png) |
+| ![Category tiles on Home](docs/screenshots/vibes-home.png) | ![Culture & Heritage with subcategory chips](docs/screenshots/vibes-category.png) | ![Evala, with its season](docs/screenshots/vibes-event.png) | ![A bakery from open data](docs/screenshots/vibes-spot.png) | ![Smart Map filtered to one category](docs/screenshots/vibes-map.png) |
 
 | Afiwa | Day-by-day plan | Cards and follow-ups | AI mode at work | Backend down |
 | --- | --- | --- | --- | --- |
@@ -42,7 +46,7 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 
 ## Status
 
-**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, the seven categories with 538 local spots, and Afiwa, the AI guide.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, nine categories with 700 local spots, a directory of 218 hotels by region, and Afiwa, the AI guide.**
 
 | Area | State |
 | --- | --- |
@@ -54,9 +58,9 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | Places (Explore tab): search, filter drawer (sort, region, type), list/map toggle, distance badges | Done. See [Places screen](#places-screen) |
 | Place Details: carousel + full-screen viewer, audio guide, hours, admission, tips, mini map + directions, reviews, save | Done. See [Place Details](#place-details) |
 | Restaurants ("Flavors of Togo"): cuisine chips, $–$$$$ price selector, city filter, featured listings, WhatsApp / call / directions | Done. See [Restaurants](#restaurants) |
-| Hotels ("Rest & Retreat"): type chips, filter sheet (stars, price per night, amenities, town), swipeable galleries, partner booking redirect, call / directions, hotel details | Done. See [Hotels](#hotels) |
+| Hotels ("Rest & Retreat"): every named hotel in Togo grouped by region, region and type chips, filter sheet (stars, price per night, amenities, town), swipeable galleries, partner booking redirect, call / directions, hotel details | Done. See [Hotels](#hotels) |
 | Smart Map: native map, layer chips, custom pins, clusters, search, region shortcuts, locate me, in-view list, pin previews | Done. See [Smart Map](#smart-map) |
-| Categories: 7 categories, 28 subcategories, animated icons, category pages, spot details, 538 spots from open data and editorial entries | Done. See [Categories and local spots](#categories-and-local-spots) |
+| Categories: 9 categories, 36 subcategories (now with markets, malls, supermarkets, shops, gyms, game rooms, cinemas and sports grounds), animated icons, category pages, spot details, 700 spots from open data and editorial entries | Done. See [Categories and local spots](#categories-and-local-spots) |
 | Afiwa (AI tab): chat with Claude over the app's own listings, offline guide, listing cards, trip plans, read-aloud, stop, EN/FR | Done. AI mode needs the backend in `server/` deployed. See [Afiwa](#afiwa-ai-guide) |
 | Restaurant details page (dish photos, menu, reviews), profile, admin portal | Next phases |
 
@@ -121,8 +125,9 @@ src/
     restaurants.ts           restaurant filters (cuisine, price, city), sorting, cities
     hotels.ts                hotel filters (type, stars, price band, amenities, town), sorting, booking links
     smartMap.ts              map items from all listings, layers, category filter, search, clustering, region views
-    categories.ts            the 7 categories and 28 subcategories (EN/FR), and where curated listings belong
-    spots.json               538 local spots (generated by scripts/spots/, do not edit by hand)
+    categories.ts            the 9 categories and 36 subcategories (EN/FR), and where curated listings belong
+    spots.json               700 local spots (generated by scripts/spots/, do not edit by hand)
+    hotelsDirectory.json     210 open-data hotels (generated by scripts/spots/build_hotels.py, do not edit by hand)
     spots.ts                 spot selectors: listings per category, search, nearby
     contact.ts               tel: and WhatsApp click-to-chat links
     togoMap.ts               generated region outlines + projection for the map
@@ -162,7 +167,7 @@ src/
   state/                     FavoritesProvider, LocationProvider, ReviewsProvider
   theme/                     palette, shadows, NativeWind interop for Reanimated
 server/                      Afiwa's backend: holds the API key and relays chat turns to Claude
-scripts/spots/               fetch Togo's places from Overture Maps and build spots.json
+scripts/spots/               fetch Togo's places from Overture Maps and build spots.json and hotelsDirectory.json
 ```
 
 ## Places screen
@@ -211,7 +216,8 @@ The directory has 12 restaurants. Five more sample entries (marked `"sample": tr
 
 "View all" next to **Rest & Retreat** on Home opens the hotel directory (spec section 3.4).
 
-- **Type chips:** Luxury, Boutique, Eco-lodges, Guesthouses and Residences (furnished apartments).
+- **Every named hotel, region by region:** 218 stays, the 8 curated ones plus 210 from open data, listed under sticky region headers (Maritime 161, Plateaux 30, Centrale 7, Kara 17, Savanes 3). Region chips with counts narrow the list to one region.
+- **Type chips:** Hotels, Luxury, Boutique, Eco-lodges, Guesthouses and Residences (furnished apartments).
 - **Search** matches names and towns, plus type and amenity words in English and French ("pool", "piscine", "auberge", "airport").
 - **Filter sheet:** sort (Top picks, Lowest price, Best rated, Nearest), minimum stars, price per night (under 30 000 F, 30 000–80 000 F, 80 000 F and up), amenities (Wi-Fi, pool, air conditioning, parking, airport shuttle, breakfast, beach) and town. The button shows the live result count; applied filters show as removable pills, and the filter button shows how many are on.
 - **Cards** have a swipeable gallery, the type, stars, rating, top amenities, nightly price and distance, then **Check availability**, **Call** and **Directions**.
@@ -224,13 +230,21 @@ The directory has 12 restaurants. Five more sample entries (marked `"sample": tr
 
 **Phone numbers:** all hotel numbers are placeholders, including those of the two real hotels. Call asks for confirmation until `contactVerified` is `true`. The details page also says the number is unconfirmed.
 
-There are 8 hotels. Radisson Blu Hotel 2 Février and Hôtel Sarakawa are real Lomé hotels; their prices are placeholders. The other six are samples (`"sample": true`), including a furnished residence in Lomé, a guesthouse in Atakpamé and a lodge near Fazao-Malfakassa park.
+**Curated hotels:** 8. Radisson Blu Hotel 2 Février and Hôtel Sarakawa are real Lomé hotels; their prices are placeholders. The other six are samples (`"sample": true`), including a furnished residence in Lomé, a guesthouse in Atakpamé and a lodge near Fazao-Malfakassa park. They come first in each region and keep the full cards.
+
+**Open-data hotels:** 210 more come from Overture Maps (the same source as the local spots). `scripts/spots/build_hotels.py` keeps named lodging with enough confidence, drops closed places, businesses that aren't hotels and duplicates of the curated ones, works out the town and region from the coordinates, and guesses the type from the name (auberge, résidence, lodge…). Nothing is invented: price, stars, rating, amenities and photos are unknown, so these hotels show **Price on request**, **Not rated** and an **Open data** badge on a compact card. They keep everything the source has: 186 phone numbers (confirmed before calling), 97 websites and the social page. Booking still works through the Booking.com search; the estimate in the sheet is replaced by "price on request". 25 hotels have only an approximate position and say so.
+
+```bash
+python3 scripts/spots/build_hotels.py /tmp/overture-tg.pkl 2026-12-16.0
+```
+
+Run it from the repository root after `fetch_overture.py` (see [Categories and local spots](#categories-and-local-spots)).
 
 ## Smart Map
 
 The map button on Home (top right), "Smart Map" on the Explore map, and the mini map on Place and Hotel details all open it. From a details page, that listing is already selected.
 
-- **One map for everything:** 14 places, 12 restaurants, 8 stays and 538 local spots, with the spec's pin colours: emerald places, amber food, blue stays. Spots take their category's colour. Each pin carries its icon (the place's category, cutlery or a bed); sponsored listings get a gold dot.
+- **One map for everything:** 14 places, 12 restaurants, 218 stays and 700 local spots, with the spec's pin colours: emerald places, amber food, blue stays. Spots take their category's colour. Each pin carries its icon (the place's category, cutlery or a bed); sponsored listings get a gold dot.
 - **Layer chips** (All, Places, Food, Stays, Local spots) with counts, a category filter when opened from a category page, and **search** across names, towns, dishes, place types and amenities.
 - **Clusters:** pins that would overlap merge into a numbered bubble, with coloured dots for the layers inside. Tapping a bubble zooms in until its pins separate.
 - **Pin preview:** tapping a pin turns it gold and shows a card with the photo, rating, distance and the key facts (open now and admission for places, price tier for restaurants, stars and nightly price for stays). The buttons are Directions, then WhatsApp for restaurants or Book for stays (the same booking sheet as the Hotels screen), then Details.
@@ -241,7 +255,7 @@ The map button on Home (top right), "Smart Map" on the Explore map, and the mini
 
 ## Categories and local spots
 
-Seven categories, each with four subcategories:
+Nine categories, each with four subcategories:
 
 | Category | Subcategories |
 | --- | --- |
@@ -251,13 +265,17 @@ Seven categories, each with four subcategories:
 | Experiences | Art & Craft Workshops · Guided Walks & Tours · Cooking Classes · Boat & Canoe Trips |
 | Events & Nightlife | Live Music & Concerts · Weekend Markets & Pop-Ups · Festivals · Open-Air & Club Nights |
 | Shopping & Crafts | Textiles & Wax Print · Local Fashion & Tailors · Wood & Pottery · Natural Cosmetics & Spices |
+| Markets & Stores | Local Markets · Malls & Shopping Centres · Supermarkets & Groceries · Shops & Boutiques |
+| Sport & Leisure | Gyms & Fitness · Gaming & Arcades · Cinemas & Fun · Pools & Sports Grounds |
 | Chill & Wellness | Work-Friendly Cafés · Spas & Massage · Yoga & Retreats · Quiet Reading Spots |
+
+Hotels have their own screen (Rest & Retreat). Bars and lounges are under Food & Drink, and night clubs under Events & Nightlife.
 
 Each category has a colour (`palette.vibe`) and an icon, and each subcategory has its own Lucide icon (`src/components/vibes/icons.ts`).
 
 **Where they show up**
 
-- **Home:** "Explore by vibe", a grid of the seven categories plus "All on the map". The tiles slide in one after another; each icon pops in with a spring and a small wiggle, then drifts gently.
+- **Home:** "Explore by vibe", a grid of the nine categories plus "All on the map". The tiles slide in one after another; each icon pops in with a spring and a small wiggle, then drifts gently.
 - **Explore:** a "Browse by vibe" strip above the places list.
 - **Category page:** a coloured header with the category's icon (it floats and pulses a halo), chips for the four subcategories (the chosen chip's icon pops again), a search box, and the listings. "Show on map" opens the Smart Map filtered to that category or subcategory.
 - **Spot details:** the subcategory icon in the header (spots have no photos), the season for events, an "About" text, Directions, Call, Website and the social page when known, the mini map, and more of the same kind nearby.
@@ -266,19 +284,20 @@ Each category has a colour (`palette.vibe`) and an icon, and each subcategory ha
 
 All motion respects the system's reduce-motion setting.
 
-**Where the 538 spots come from**
+**Where the 700 spots come from**
 
 Google Maps and TripAdvisor don't allow scraping, so the data comes from open sources instead:
 
-- **522 from Overture Maps** (places theme, release 2026-12-16, licence CDLA-Permissive-2.0). Overture merges place data from Meta and Microsoft. `scripts/spots/fetch_overture.py` downloads only the parts of the dataset that cover Togo. `scripts/spots/build_spots.py` then sorts each place into a subcategory, drops low-confidence and closed places and anything miscategorised (a manual review of every subcategory: travel-ticket agencies filed as tours, cosmetics shops filed as spas…), and merges duplicates. Phone numbers, websites and social pages are kept when Overture has them.
-- **11 editorial entries** for things that aren't businesses: Evala, Epe Ekpe, Dzawuwu-Za, Ayiza, Agbogbo-Za, Gadao-Adossa, the Festival des Divinités Noires, the Vogan Friday market, the Foire Internationale de Lomé, the pirogue crossing to Togoville and the Maison des Esclaves in Agbodrafo. Each has its usual season and a short text in English and French. Communities set the exact dates each year, and the app says so.
+- **680 from Overture Maps** (places theme, release 2026-12-16, licence CDLA-Permissive-2.0). Overture merges place data from Meta and Microsoft. `scripts/spots/fetch_overture.py` downloads only the parts of the dataset that cover Togo. `scripts/spots/build_spots.py` then sorts each place into a subcategory, drops low-confidence and closed places and anything miscategorised (a manual review of every subcategory: travel-ticket agencies filed as tours, cosmetics shops filed as spas…), and merges duplicates. Phone numbers, websites and social pages are kept when Overture has them.
+- **15 editorial entries** for things that aren't businesses: Evala, Epe Ekpe, Dzawuwu-Za, Ayiza, Agbogbo-Za, Gadao-Adossa, the Festival des Divinités Noires, the Vogan Friday market, the Foire Internationale de Lomé, the pirogue crossing to Togoville, the Maison des Esclaves in Agbodrafo, and the town markets of Kara, Atakpamé, Aného and Tsévié. Each has a short text in English and French, and events have their usual season. Communities set the exact dates each year, and the app says so.
+- **Market descriptions:** the main markets from the open data (Hédzranawoé, Bè, Agoè-Assiyéyé, the fishing port, the Gbossimé livestock market, the central markets of Kpalimé, Sokodé and Dapaong…) also get a short description in English and French. The texts stick to what each market sells; market days are only given where they are well known (Vogan, Fridays). The town-market pins mark the town centre and say "Approx. location".
 - **5 samples** (`"sample": true`, badged "Sample") where open data has nothing: cooking classes, yoga and retreats, and a pottery workshop. They show partners what a listing looks like.
 - The app's own places, restaurants and hotels are also filed under subcategories (`CURATED` in `categories.ts`) and are listed first, as "TogoPulse picks".
 
 **Limits to know**
 
-- About 88% of the open-data spots are in Lomé, because that is where Meta and Microsoft have data. Kara, Sokodé, Kpalimé and the north need local research.
-- 125 open-data spots have only a neighbourhood-level position (several businesses share one point in the source). They are marked "Approx. location", and their pins are fanned out slightly so each can be tapped.
+- About 89% of the open-data spots are in Lomé, because that is where Meta and Microsoft have data. Kara, Sokodé, Kpalimé and the north need local research.
+- 161 open-data spots have only a neighbourhood-level position (several businesses share one point in the source). They are marked "Approx. location", and their pins are fanned out slightly so each can be tapped.
 - Nobody has visited or called these businesses. Phone numbers ask for confirmation before calling, the source is shown on every spot page, and details may be out of date. Verify the listings you feature before launch.
 - **Attribution:** keep "© Overture Maps Foundation" (shown in the category footer and on each spot page).
 
@@ -304,8 +323,8 @@ Afiwa is the AI tab. Travellers can ask anything about Togo in English or French
 
 ### Two engines
 
-- **AI mode** (when `EXPO_PUBLIC_AFIWA_URL` is set): Claude answers, using five tools that run **on the phone** over the app's own catalogue (places, restaurants, hotels and the 538 spots). Because the tools run locally, Afiwa knows the traveller's location (when they allow it), the local time in Togo and which places are open, and she can only recommend listings that exist in the app. Afiwa is told never to invent places, prices, hours, phone numbers or booking links, and to say when a listing is a sample, approximate or from open data.
-- **Offline guide** (no backend configured, no network, or the backend fails): a rule-based guide answers from the same catalogue. It understands moods, trip plans ("3 days in Kpalimé", "beach weekend"), food, stays, events, shopping, "near me", "open now", price limits, amenities, cuisines, regions, towns and named places, plus short answers on money, language, seasons, transport, safety and time. If the AI can't be reached, the answer says so and comes from this guide, so the traveller always gets an answer.
+- **AI mode** (when `EXPO_PUBLIC_AFIWA_URL` is set): Claude answers, using five tools that run **on the phone** over the app's own catalogue (places, restaurants, 218 hotels and the 700 spots). Because the tools run locally, Afiwa knows the traveller's location (when they allow it), the local time in Togo and which places are open, and she can only recommend listings that exist in the app. Afiwa is told never to invent places, prices, hours, phone numbers or booking links, and to say when a listing is a sample, approximate or from open data.
+- **Offline guide** (no backend configured, no network, or the backend fails): a rule-based guide answers from the same catalogue. It understands moods, trip plans ("3 days in Kpalimé", "beach weekend"), food, stays, events, shopping, everyday needs ("supermarché à Lomé", "gym near me", "video game rooms", "cinéma"), "near me", "open now", price limits, amenities, cuisines, regions, towns and named places, plus short answers on money, language, seasons, transport, safety and time. If the AI can't be reached, the answer says so and comes from this guide, so the traveller always gets an answer.
 
 | Tool | What it does |
 | --- | --- |

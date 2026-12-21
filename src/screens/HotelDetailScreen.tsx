@@ -1,8 +1,20 @@
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import { BedDouble, CalendarDays, ChevronLeft, Info, MapPin, Phone, Share2 } from 'lucide-react-native';
+import {
+  BedDouble,
+  CalendarDays,
+  ChevronLeft,
+  Database,
+  Globe,
+  Info,
+  Link2,
+  MapPin,
+  Phone,
+  Share2,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Linking, Pressable, Share, Text, View } from 'react-native';
 import Animated, {
   FadeInDown,
   interpolate,
@@ -15,16 +27,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { amenityIcons, hotelSlides } from '../components/hotels/amenities';
 import { BookingSheet } from '../components/hotels/BookingSheet';
-import { HotelStars, SponsoredBadge } from '../components/hotels/HotelCard';
+import { HotelStars, OpenDataBadge, SponsoredBadge, useCallHotel, useHotelPrice } from '../components/hotels/HotelCard';
 import { LocationCard } from '../components/place/LocationCard';
 import { PhotoCarousel } from '../components/place/PhotoCarousel';
 import { PhotoViewer } from '../components/place/PhotoViewer';
 import { ReviewsSection, Stars } from '../components/place/ReviewsSection';
 import { PressableScale } from '../components/PressableScale';
-import { useOpenContact } from '../components/restaurants/ContactActions';
 import { SaveButton } from '../components/ui';
-import { formatXof, getHotel } from '../data';
-import { telUrl } from '../data/contact';
+import { getHotel } from '../data';
 import { convertXof } from '../data/currency';
 import { regionName } from '../data/explore';
 import { formatDistance, haversineKm, mapLinkUrl } from '../data/geo';
@@ -51,7 +61,8 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
   const insets = useSafeAreaInsets();
   const { t, l, lang } = useI18n();
   const { origin, isUserLocation } = useLocation();
-  const openContact = useOpenContact();
+  const callHotel = useCallHotel();
+  const price = useHotelPrice();
   const [viewerAt, setViewerAt] = useState<number | null>(null);
   const [compact, setCompact] = useState(false);
   const [booking, setBooking] = useState(false);
@@ -67,16 +78,22 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
       if (now !== prev) scheduleOnRN(setCompact, now);
     },
   );
-  const barBg = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [threshold - 50, threshold], [0, 1], 'clamp') }));
+  const barBg = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [threshold - 50, threshold], [0, 1], 'clamp'),
+  }));
 
   const d = t.hotels.detail;
   const region = regionName(h.region);
   const distanceKm = haversineKm(origin, h.location);
   const slides = hotelSlides(h);
-  const { eur } = convertXof(h.pricePerNightXof, lang === 'fr' ? 'fr-FR' : 'en-GB');
-  const call = () => openContact(telUrl(h.contactPhone), h.contactVerified);
+  const eur = h.pricePerNightXof === null ? null : convertXof(h.pricePerNightXof, lang === 'fr' ? 'fr-FR' : 'en-GB').eur;
+  const openData = h.source === 'overture';
+  const call = () => callHotel(h);
   const share = () =>
-    Share.share({ title: h.name, message: `${h.name} · ${h.city}\n${mapLinkUrl(h.location)}` }).catch(() => undefined);
+    Share.share({
+      title: h.name,
+      message: `${h.name} · ${h.city}\n${mapLinkUrl(h.location)}`,
+    }).catch(() => undefined);
 
   return (
     <View className="flex-1 bg-sand">
@@ -113,6 +130,7 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
                 <Text className="font-sans-bold text-[11px] text-lagoon">{t.hotels.typeShort[h.type]}</Text>
               </View>
               {h.isSponsored && <SponsoredBadge />}
+              {openData && <OpenDataBadge />}
             </View>
             <Text accessibilityRole="header" className="mt-3 font-display text-[32px] leading-[38px] text-ink">
               {h.name}
@@ -124,13 +142,15 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
                 {region ? ` · ${l(region)}` : ''}
               </Text>
             </View>
-            <View className="mt-3 flex-row items-center gap-2">
-              <Stars value={h.ratingAvg} size={14} />
-              <Text className="font-sans-bold text-[13px] text-ink">{h.ratingAvg.toFixed(1)}</Text>
-              <Text className="font-sans text-[13px] text-ink-500">
-                ({t.place.reviewsCount.replace('{n}', h.reviewCount.toLocaleString())})
-              </Text>
-            </View>
+            {h.reviewCount > 0 && (
+              <View className="mt-3 flex-row items-center gap-2">
+                <Stars value={h.ratingAvg} size={14} />
+                <Text className="font-sans-bold text-[13px] text-ink">{h.ratingAvg.toFixed(1)}</Text>
+                <Text className="font-sans text-[13px] text-ink-500">
+                  ({t.place.reviewsCount.replace('{n}', h.reviewCount.toLocaleString())})
+                </Text>
+              </View>
+            )}
           </Animated.View>
 
           {/* Quick facts */}
@@ -140,13 +160,17 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
             className="mt-5 flex-row rounded-3xl bg-white py-3.5"
           >
             <Fact label={d.stars}>
-              <HotelStars count={h.stars} size={13} />
+              {h.stars > 0 ? (
+                <HotelStars count={h.stars} size={13} />
+              ) : (
+                <Text className="font-sans-semibold text-[12px] text-ink-500">{d.notRated}</Text>
+              )}
             </Fact>
-            <Fact label={`${d.from} ${t.hotels.perNight}`} divider>
+            <Fact label={eur ? `${d.from} ${t.hotels.perNight}` : d.price} divider>
               <Text numberOfLines={1} className="font-sans-bold text-[13px] text-ink">
-                {formatXof(h.pricePerNightXof)}
+                {price(h)}
               </Text>
-              <Text className="font-sans text-[11px] text-ink-500">≈ {eur}</Text>
+              {eur && <Text className="font-sans text-[11px] text-ink-500">≈ {eur}</Text>}
             </Fact>
             <Fact label={isUserLocation ? t.place.fromYouShort : t.place.fromLomeShort} divider>
               <Text className="font-sans-bold text-[13px] text-ink">{formatDistance(distanceKm)}</Text>
@@ -155,51 +179,69 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
 
           <Section title={d.about}>
             <Text className="font-sans text-[15px] leading-6 text-ink-800">{l(h.description)}</Text>
+            {openData && (
+              <View className="mt-3 flex-row items-start gap-2 rounded-2xl bg-sand-100 px-3 py-2.5">
+                <Database size={14} color={palette.ink[500]} style={{ marginTop: 1 }} />
+                <Text className="flex-1 font-sans text-[12px] leading-[17px] text-ink-600">
+                  {d.openData}
+                  {h.approx ? `\n${d.approx}` : ''}
+                </Text>
+              </View>
+            )}
           </Section>
 
-          <Section title={d.amenities}>
-            <View style={shadows.card} className="flex-row flex-wrap rounded-3xl bg-white p-2">
-              {h.amenities.map((a) => {
-                const Icon = amenityIcons[a];
-                return (
-                  <View key={a} className="w-1/2 flex-row items-center gap-3 p-2.5">
-                    <View className="h-10 w-10 items-center justify-center rounded-2xl bg-lagoon-50">
-                      <Icon size={18} color={palette.lagoon.DEFAULT} />
+          {h.amenities.length > 0 && (
+            <Section title={d.amenities}>
+              <View style={shadows.card} className="flex-row flex-wrap rounded-3xl bg-white p-2">
+                {h.amenities.map((a) => {
+                  const Icon = amenityIcons[a];
+                  return (
+                    <View key={a} className="w-1/2 flex-row items-center gap-3 p-2.5">
+                      <View className="h-10 w-10 items-center justify-center rounded-2xl bg-lagoon-50">
+                        <Icon size={18} color={palette.lagoon.DEFAULT} />
+                      </View>
+                      <Text className="flex-1 font-sans-semibold text-[13px] text-ink-800">{t.hotels.amenities[a]}</Text>
                     </View>
-                    <Text className="flex-1 font-sans-semibold text-[13px] text-ink-800">{t.hotels.amenities[a]}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          </Section>
+                  );
+                })}
+              </View>
+            </Section>
+          )}
 
           <Section title={d.contact}>
-            <View style={shadows.card} className="rounded-3xl bg-white p-4">
-              <View className="flex-row items-center gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-forest-50">
-                  <Phone size={17} color={palette.forest.DEFAULT} />
+            <View style={shadows.card} className="gap-3 rounded-3xl bg-white p-4">
+              {h.contactPhone !== '' && (
+                <View className="flex-row items-center gap-3">
+                  <View className="h-10 w-10 items-center justify-center rounded-full bg-forest-50">
+                    <Phone size={17} color={palette.forest.DEFAULT} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-sans text-[12px] text-ink-500">{d.phone}</Text>
+                    <Text selectable className="font-sans-bold text-[15px] text-ink">
+                      {h.contactPhone}
+                    </Text>
+                  </View>
+                  <PressableScale
+                    onPress={call}
+                    accessibilityRole="link"
+                    accessibilityLabel={`${t.hotels.call} ${h.name} ${h.contactPhone}`}
+                    className="h-10 flex-row items-center gap-1.5 rounded-full bg-forest px-4"
+                  >
+                    <Phone size={14} color="#FFFFFF" />
+                    <Text className="font-sans-bold text-[13px] text-white">{t.hotels.call}</Text>
+                  </PressableScale>
                 </View>
-                <View className="flex-1">
-                  <Text className="font-sans text-[12px] text-ink-500">{d.phone}</Text>
-                  <Text selectable className="font-sans-bold text-[15px] text-ink">
-                    {h.contactPhone}
-                  </Text>
-                </View>
-                <PressableScale
-                  onPress={call}
-                  accessibilityRole="link"
-                  accessibilityLabel={`${t.hotels.call} ${h.name} ${h.contactPhone}`}
-                  className="h-10 flex-row items-center gap-1.5 rounded-full bg-forest px-4"
-                >
-                  <Phone size={14} color="#FFFFFF" />
-                  <Text className="font-sans-bold text-[13px] text-white">{t.hotels.call}</Text>
-                </PressableScale>
-              </View>
-              {!h.contactVerified && (
-                <View className="mt-3 flex-row items-start gap-2 rounded-2xl bg-sand-100 px-3 py-2.5">
+              )}
+              {h.website && <LinkRow Icon={Globe} label={d.website} url={h.website} />}
+              {h.social && <LinkRow Icon={Link2} label={d.social} url={h.social} />}
+              {h.contactPhone === '' && !h.website && !h.social && (
+                <Text className="font-sans text-[13px] text-ink-500">{t.hotels.noContact}</Text>
+              )}
+              {!h.contactVerified && h.contactPhone !== '' && (
+                <View className="flex-row items-start gap-2 rounded-2xl bg-sand-100 px-3 py-2.5">
                   <Info size={14} color={palette.ink[500]} style={{ marginTop: 1 }} />
                   <Text className="flex-1 font-sans text-[12px] leading-[17px] text-ink-600">
-                    {h.sample ? d.sample : d.unverifiedPhone}
+                    {h.sample ? d.sample : openData ? d.openDataPhone : d.unverifiedPhone}
                   </Text>
                 </View>
               )}
@@ -215,13 +257,23 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
               origin={origin}
               isUserLocation={isUserLocation}
               distanceKm={distanceKm}
-              onOpenMap={() => navigation.navigate('SmartMap', { focus: { kind: 'hotel', id: h.id } })}
+              onOpenMap={() =>
+                navigation.navigate('SmartMap', {
+                  focus: { kind: 'hotel', id: h.id },
+                })
+              }
             />
           </Section>
 
           <Section title={d.reviews}>
             <ReviewsSection
-              target={{ kind: 'hotel', id: h.id, title: h.name, ratingAvg: h.ratingAvg, reviewCount: h.reviewCount }}
+              target={{
+                kind: 'hotel',
+                id: h.id,
+                title: h.name,
+                ratingAvg: h.ratingAvg,
+                reviewCount: h.reviewCount,
+              }}
             />
           </Section>
 
@@ -257,10 +309,10 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
       >
         <View className="flex-1">
           <Text numberOfLines={1} className="font-sans-bold text-[16px] text-ink">
-            {formatXof(h.pricePerNightXof)}
+            {price(h)}
           </Text>
           <Text numberOfLines={1} className="font-sans text-[11px] text-ink-500">
-            {d.nightly}
+            {eur ? d.nightly : t.hotels.typeShort[h.type]}
           </Text>
         </View>
         <PressableScale
@@ -276,6 +328,32 @@ function HotelDetail({ hotel: h }: { hotel: Hotel }) {
       <PhotoViewer images={h.images} openAt={viewerAt} title={h.name} onClose={() => setViewerAt(null)} />
       <BookingSheet hotel={h} visible={booking} onClose={() => setBooking(false)} />
     </View>
+  );
+}
+
+/** A website or social page, opened in the browser. */
+function LinkRow({ Icon, label, url }: { Icon: LucideIcon; label: string; url: string }) {
+  const host = url
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/$/, '');
+  return (
+    <Pressable
+      onPress={() => Linking.openURL(url)}
+      accessibilityRole="link"
+      accessibilityLabel={`${label}: ${host}`}
+      className="flex-row items-center gap-3"
+    >
+      <View className="h-10 w-10 items-center justify-center rounded-full bg-forest-50">
+        <Icon size={17} color={palette.forest.DEFAULT} />
+      </View>
+      <View className="flex-1">
+        <Text className="font-sans text-[12px] text-ink-500">{label}</Text>
+        <Text numberOfLines={1} className="font-sans-bold text-[14px] text-forest">
+          {host}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 

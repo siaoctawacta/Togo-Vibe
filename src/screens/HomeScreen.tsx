@@ -95,7 +95,7 @@ export function HomeScreen() {
           </ScrollView>
         </Animated.View>
 
-        {/* 4. The seven categories */}
+        {/* 4. The categories */}
         <Animated.View entering={enter(2)} className="mt-9">
           <SectionHeader title={t.vibes.title} subtitle={t.vibes.subtitle} />
           <VibeGrid

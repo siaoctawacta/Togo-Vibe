@@ -7,7 +7,7 @@ import { PressableScale } from '../PressableScale';
 import { categoryIcons, vibeColors } from './icons';
 import { VibeBadge } from './VibeBadge';
 
-/** A row of the seven categories as round icons with labels; tapping one opens that category. */
+/** A row of the categories as round icons with labels; tapping one opens that category. */
 export function VibeStrip({ onOpen }: { onOpen: (category: CategoryId) => void }) {
   const { t, lang } = useI18n();
   return (

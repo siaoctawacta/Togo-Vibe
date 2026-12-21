@@ -29,9 +29,10 @@ export const amenityIcons: Record<Amenity, LucideIcon> = {
   'guided-hikes': Footprints,
 };
 
-const typeTone: Record<HotelType, ImageTone> = {
+export const typeTone: Record<HotelType, ImageTone> = {
   luxury: 'stay-city',
   boutique: 'stay-home',
+  hotel: 'stay-city',
   'eco-lodge': 'stay-lodge',
   guesthouse: 'stay-home',
   residence: 'stay-city',
@@ -50,6 +51,8 @@ export interface GallerySlide {
 export function hotelSlides(h: Hotel): GallerySlide[] {
   const cover = typeTone[h.type];
   if (h.images.length > 0) return h.images.map((src) => ({ src, tone: cover }));
+  // Open-data hotels: nothing is known about rooms or services, so one cover only.
+  if (h.source === 'overture') return [{ tone: cover }];
   const tones: ImageTone[] = [cover, 'hotel'];
   if (h.amenities.includes('pool')) tones.push('stay-pool');
   if (h.amenities.includes('beach')) tones.push('stay-beach');

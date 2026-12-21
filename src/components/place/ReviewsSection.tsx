@@ -35,7 +35,7 @@ export function ReviewsSection({ target }: { target: ReviewTarget }) {
     <View>
       <View style={shadows.card} className="flex-row items-center gap-4 rounded-3xl bg-white p-4">
         <View className="items-center">
-          <Text className="font-display text-[40px] leading-[44px] text-ink">{target.ratingAvg.toFixed(1)}</Text>
+          <Text className="font-display text-[40px] leading-[44px] text-ink">{target.reviewCount > 0 ? target.ratingAvg.toFixed(1) : '–'}</Text>
           <Stars value={target.ratingAvg} size={13} />
           <Text className="mt-1 font-sans text-[11px] text-ink-500">
             {t.place.reviewsCount.replace('{n}', target.reviewCount.toLocaleString())}
