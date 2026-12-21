@@ -14,6 +14,7 @@ import { FlagStripe, SectionHeader } from '../components/ui';
 import { featuredPlaces, hiddenGems, placesByCategory, topHotels, topRestaurants, trendingInLome } from '../data';
 import type { EntityKind } from '../data/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { readable } from '../theme/layout';
 import { TAB_BAR_CLEARANCE } from '../navigation/TabBar';
 
 /** Staggered entrance for each feed section. */
@@ -24,7 +25,7 @@ export function HomeScreen() {
   const isFocused = useIsFocused();
   const { t } = useI18n();
   const { height } = useWindowDimensions();
-  const heroHeight = Math.round(Math.min(Math.max(height * 0.6, 470), 590));
+  const heroHeight = Math.round(Math.min(Math.max(height * 0.6, 420), 600));
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
@@ -56,7 +57,7 @@ export function HomeScreen() {
         </View>
 
         {/* 2. Universal search, overlapping the hero edge */}
-        <View className="-mt-7">
+        <View style={readable} className="-mt-7">
           <UniversalSearch
             query={query}
             onChangeQuery={setQuery}

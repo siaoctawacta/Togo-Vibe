@@ -93,6 +93,12 @@ npx tsc --noEmit
 npx expo lint
 ```
 
+```bash
+npm test
+```
+
+`npm install` also re-applies the patch in `patches/` (see [Phones and tablets](#phones-and-tablets)); keep the `postinstall` script.
+
 The app uses `expo-location`, `expo-speech`, `expo-web-browser` and `react-native-maps`, which Expo Go already includes, so no development build is needed yet.
 
 Afiwa answers from the offline guide until you point the app at its backend. See [Afiwa](#afiwa-ai-guide) to switch on AI mode.
@@ -420,7 +426,6 @@ Rows whose setting is empty are hidden. Help then points to Afiwa. Without `EXPO
 
 - The privacy and terms texts are plain-language summaries of what the app does. Have them reviewed, and publish a full privacy policy at a public URL (Google Play requires one).
 - Notifications: the app asks for permission and stores the chosen topics. Sending alerts needs a push service (for example Expo push notifications with EAS), which is not built yet.
-- The launch (splash) screen is not configured yet: `assets/splash-icon.png` is still the Expo placeholder and nothing uses it. Setting one up needs the `expo-splash-screen` package and its config plugin.
 
 ## App icon
 
@@ -438,6 +443,25 @@ A gold map pin standing on a pulse line, with the white star on red from the Tog
 | `assets/brand/togopulse-icon.svg` | vector version for the store listing and print |
 
 To change the icon, edit `brandMark.js` (or the colours in `palette.js`) and run `node scripts/brand/build-icons.js` (needs Playwright with Chromium).
+
+## Launch screen
+
+![Launch intro: splash frame, pin lands on the pulse, name rises, Home](docs/screenshots/launch-intro.png)
+
+Two parts that hand over without a seam:
+
+1. **Native splash** (`expo-splash-screen` in `app.json`): the mark on forest green (`palette.forest[900]`), 200 pt wide. `assets/splash-icon.png` comes from `scripts/brand/build-icons.js`; the mark is drawn at 78 % of the image so Android 12+'s round splash mask never clips it.
+2. **`LaunchIntro`** (`src/components/LaunchIntro.tsx`): draws that same frame, hides the native splash under it, then animates. The pin hops onto the line, a heartbeat runs along the pulse with two ripples, and "TogoPulse" rises in. The app mounts underneath while it plays. The intro fades out once fonts are loaded and about 2.3 s have passed. With the system's reduce-motion setting on, it shows a still logo for 0.7 s.
+
+The native splash only appears in a development or store build (`eas build`). Expo Go shows its own loading screen first, then the animated intro.
+
+## Phones and tablets
+
+![iPad: Explore, Profile and a place page](docs/screenshots/tablet.png)
+
+- **Layouts on phones.** NativeWind 0.2.7 (react-native-css-interop) merged an element's classes into the same object as a Reanimated animated style. Reanimated 4 then threw that whole object away, along with the classes. Every pressable card, the hero, the bottom sheets and the Afiwa composer lost their layout on phones, while web looked fine. `patches/react-native-css-interop+0.2.7.patch` keeps animated styles separate. `src/__tests__/nativeClassName.test.tsx` renders through NativeWind's native runtime and fails without the patch. When upgrading NativeWind, run `npm test`; drop the patch once the upstream fix ships.
+- **Tablets.** Lists, Profile, Settings, Afiwa and the place, hotel and spot pages keep a readable column (`readable` and `gutterFor` in `src/theme/layout.ts`, 720 pt max). Bottom sheets stop at 640 pt. Photos and the Home hero stay full width.
+- **Small phones.** Checked down to 320 × 568 (iPhone SE 1st gen).
 
 ## Brand palette
 

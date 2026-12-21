@@ -33,6 +33,7 @@ import {
 import type { Cuisine } from '../data/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useLocation } from '../state/LocationProvider';
+import { readable } from '../theme/layout';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -239,7 +240,7 @@ export function RestaurantsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
         ItemSeparatorComponent={() => <View className="h-3.5" />}
         renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(Math.min(index, 5) * 50).duration(350)} className="px-5">
+          <Animated.View entering={FadeInDown.delay(Math.min(index, 5) * 50).duration(350)} style={readable} className="px-5">
             <RestaurantCard result={item} onPress={() => open(item.restaurant.id)} />
           </Animated.View>
         )}

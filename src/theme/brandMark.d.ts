@@ -7,5 +7,7 @@ declare const mark: {
   star: string;
   pulse: string;
   pulseWidth: number;
+  pulseLength: number;
+  splashScale: number;
 };
 export = mark;

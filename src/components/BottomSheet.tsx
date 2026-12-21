@@ -4,6 +4,7 @@ import { Modal, Pressable, Text, View, useWindowDimensions } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import { SHEET_MAX } from '../theme/layout';
 import { palette } from '../theme/palette';
 
 interface Props {
@@ -19,7 +20,9 @@ interface Props {
 /** Slide-up sheet with a dimmed backdrop; stays mounted until its close animation ends. */
 export function BottomSheet({ visible, title, closeLabel, onClose, children, footer }: Props) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // Full width on phones; a centred sheet on tablets.
+  const sheetWidth = Math.min(width, SHEET_MAX);
   const [mounted, setMounted] = useState(visible);
   const progress = useSharedValue(0);
 
@@ -52,8 +55,8 @@ export function BottomSheet({ visible, title, closeLabel, onClose, children, foo
       </Animated.View>
 
       <Animated.View
-        style={[sheetStyle, { maxHeight: height * 0.9, paddingBottom: Math.max(insets.bottom, 16) }]}
-        className="absolute bottom-0 left-0 right-0 rounded-t-[32px] bg-sand"
+        style={[sheetStyle, { maxHeight: height * 0.9, paddingBottom: Math.max(insets.bottom, 16), width: sheetWidth, left: (width - sheetWidth) / 2 }]}
+        className="absolute bottom-0 rounded-t-[32px] bg-sand"
         accessibilityViewIsModal
       >
         <View className="items-center pt-3">

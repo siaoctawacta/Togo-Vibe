@@ -17,6 +17,7 @@ import { filterListings, listingsInSub, type VibeListing } from '../data/spots';
 import { useI18n } from '../i18n/I18nProvider';
 import type { RootStackParamList } from '../navigation/types';
 import { useLocation } from '../state/LocationProvider';
+import { readable } from '../theme/layout';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -173,6 +174,7 @@ export function CategoryScreen() {
             // Re-keyed per subcategory so switching chips replays the cascade.
             key={`${sub}-${item.key}`}
             entering={index < 8 ? FadeInDown.delay(index * 55).duration(380) : undefined}
+            style={readable}
             className="px-5"
           >
             <VibeRow listing={item} hideSub={sub !== 'all'} distanceKm={haversineKm(origin, item.location)} onPress={() => open(item)} />

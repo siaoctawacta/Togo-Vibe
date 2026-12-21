@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { CalendarDays, ChevronLeft, Heart, Info, MapPin, Navigation, Share2, Shirt } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   FadeInDown,
   interpolate,
@@ -31,6 +31,7 @@ import type { Place } from '../data/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useFavorites } from '../state/FavoritesProvider';
 import { useLocation } from '../state/LocationProvider';
+import { gutterFor } from '../theme/layout';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -52,6 +53,7 @@ export function PlaceDetailScreen({ id }: { id: string }) {
 function PlaceDetail({ place }: { place: Place }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const { t, l } = useI18n();
   const { origin, isUserLocation } = useLocation();
   const { isSaved, toggle } = useFavorites();
@@ -98,7 +100,7 @@ function PlaceDetail({ place }: { place: Place }) {
       >
         <PhotoCarousel images={place.images} tone={place.category} height={HERO_H} scrollY={scrollY} onOpen={setViewerAt} />
 
-        <View className="-mt-8 rounded-t-[32px] bg-sand px-5 pt-6">
+        <View style={{ paddingHorizontal: gutterFor(width) }} className="-mt-8 rounded-t-[32px] bg-sand pt-6">
           {/* Title */}
           <Animated.View entering={FadeInDown.duration(420)}>
             <View className="flex-row items-center gap-2">
@@ -255,8 +257,8 @@ function PlaceDetail({ place }: { place: Place }) {
 
       {/* Sticky actions */}
       <View
-        style={[{ bottom: insets.bottom + 12 }, shadows.float]}
-        className="absolute left-4 right-4 flex-row gap-2.5 rounded-full bg-white p-2"
+        style={[{ bottom: insets.bottom + 12, left: gutterFor(width, 16), right: gutterFor(width, 16) }, shadows.float]}
+        className="absolute flex-row gap-2.5 rounded-full bg-white p-2"
       >
         <PressableScale
           onPress={() => toggle('place', place.id)}

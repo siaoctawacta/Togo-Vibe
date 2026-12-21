@@ -16,6 +16,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { TAB_BAR_CLEARANCE } from '../navigation/TabBar';
 import type { TabParamList } from '../navigation/types';
 import { useLocation } from '../state/LocationProvider';
+import { readable } from '../theme/layout';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -82,7 +83,7 @@ export function ExploreScreen() {
       {isFocused && <StatusBar style="dark" />}
 
       {/* Header */}
-      <View style={{ paddingTop: insets.top + 10 }} className="px-5">
+      <View style={[{ paddingTop: insets.top + 10 }, readable]} className="px-5">
         <View className="flex-row items-end justify-between">
           <View>
             <Text accessibilityRole="header" className="font-display text-[32px] leading-9 text-ink">
@@ -213,12 +214,7 @@ export function ExploreScreen() {
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: 20,
-              paddingTop: 12,
-              paddingBottom: TAB_BAR_CLEARANCE + 16,
-              gap: 16,
-            }}
+            contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: TAB_BAR_CLEARANCE + 16, gap: 16 }, readable]}
             renderItem={({ item, index }) => (
               <Animated.View entering={FadeInDown.delay(Math.min(index, 5) * 60).duration(380)}>
                 <PlaceListCard result={item} onPress={() => openPlace(item.place.id)} />

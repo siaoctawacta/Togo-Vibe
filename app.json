@@ -37,7 +37,20 @@
         }
       ],
       "expo-web-browser",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#082B22",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#082B22"
+          }
+        }
+      ]
     ],
     "scheme": "togopulse"
   }

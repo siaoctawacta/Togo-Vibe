@@ -7,6 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '../../i18n/I18nProvider';
 import { palette } from '../../theme/palette';
+import { readable } from '../../theme/layout';
 import { shadows } from '../../theme/shadows';
 import { PressableScale } from '../PressableScale';
 
@@ -40,7 +41,7 @@ export function SubPage({ title, subtitle, right, children }: { title: string; s
   return (
     <View className="flex-1 bg-sand">
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40 }, readable]} keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center gap-3 px-5">
           <Pressable
             onPress={() => navigation.goBack()}

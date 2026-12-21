@@ -24,6 +24,7 @@ import { Welcome } from '../components/afiwa/Welcome';
 import { useI18n } from '../i18n/I18nProvider';
 import type { TabParamList } from '../navigation/types';
 import { useLocation } from '../state/LocationProvider';
+import { readable } from '../theme/layout';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -164,7 +165,7 @@ export function AfiwaScreen() {
         ref={scroll}
         className="flex-1"
         contentContainerClassName="gap-4 px-5 pt-4"
-        contentContainerStyle={{ paddingBottom: 16 }}
+        contentContainerStyle={[{ paddingBottom: 16 }, readable]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         onScroll={onScroll}
@@ -197,7 +198,7 @@ export function AfiwaScreen() {
 
       {/* Composer */}
       <Animated.View style={composerStyle} className="border-t border-ink-100 bg-sand px-4 pt-2.5">
-        <View style={shadows.card} className="flex-row items-end gap-2 rounded-[26px] bg-white py-1.5 pl-1.5 pr-1.5">
+        <View style={[shadows.card, readable]} className="flex-row items-end gap-2 rounded-[26px] bg-white py-1.5 pl-1.5 pr-1.5">
           <Pressable
             onPress={request}
             disabled={isUserLocation || locStatus === 'locating'}

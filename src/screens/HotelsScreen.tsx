@@ -43,6 +43,7 @@ import { regionName } from '../data/explore';
 import type { Hotel, HotelType, RegionId } from '../data/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useLocation } from '../state/LocationProvider';
+import { readable } from '../theme/layout';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -312,11 +313,13 @@ export function HotelsScreen() {
         initialNumToRender={8}
         windowSize={9}
         renderSectionHeader={({ section }) => (
-          <View className="flex-row items-center gap-2 bg-sand px-5 pb-3 pt-4">
+          <View className="bg-sand">
+          <View style={readable} className="flex-row items-center gap-2 px-5 pb-3 pt-4">
             <View className="h-2 w-2 rounded-full bg-lagoon" />
             <Text accessibilityRole="header" className="font-display text-[20px] text-ink">
               {section.title}
             </Text>
+          </View>
           </View>
         )}
         keyboardShouldPersistTaps="handled"
@@ -325,7 +328,7 @@ export function HotelsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
         ItemSeparatorComponent={() => <View className="h-4" />}
         renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.delay(Math.min(index, 4) * 60).duration(350)} className="px-5">
+          <Animated.View entering={FadeInDown.delay(Math.min(index, 4) * 60).duration(350)} style={readable} className="px-5">
             <HotelCard result={item} onPress={() => open(item.hotel.id)} onBook={book} />
           </Animated.View>
         )}

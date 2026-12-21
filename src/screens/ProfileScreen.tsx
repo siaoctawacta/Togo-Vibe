@@ -32,6 +32,7 @@ import { storeUrl } from '../state/rating';
 import { useReviews } from '../state/ReviewsProvider';
 import { useSettings } from '../state/SettingsProvider';
 import { palette } from '../theme/palette';
+import { readable } from '../theme/layout';
 import { shadows } from '../theme/shadows';
 
 const initials = (name: string) =>
@@ -90,6 +91,7 @@ export function ProfileScreen() {
         <View style={{ paddingTop: insets.top + 18 }} className="overflow-hidden rounded-b-4xl px-5 pb-6">
           <LinearGradient colors={[palette.forest[800], palette.forest[900]]} style={StyleSheet.absoluteFill} />
           <AfroPattern color={palette.gold.DEFAULT} opacity={0.08} size={32} />
+          <View style={readable}>
           <View className="flex-row items-center justify-between">
             <Text className="font-sans-bold text-[11px] uppercase tracking-[2px] text-gold">{t.tabs.profile}</Text>
             <Pressable
@@ -151,8 +153,10 @@ export function ProfileScreen() {
             <Stat value={regions} label={p.stats.regions} />
           </Animated.View>
           <Text className="mt-3 text-center font-sans text-[11px] text-white/60">{p.onDevice}</Text>
+          </View>
         </View>
 
+        <View style={readable}>
         <RateCard />
 
         <Group delay={60}>
@@ -197,6 +201,7 @@ export function ProfileScreen() {
         <View className="mt-8 items-center gap-2">
           <FlagStripe />
           <Text className="font-sans text-[12px] text-ink-400">TogoPulse · {t.account.about.version.replace('{v}', APP_VERSION)}</Text>
+        </View>
         </View>
       </ScrollView>
     </View>

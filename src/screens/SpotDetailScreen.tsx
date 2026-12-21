@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AfroPattern } from '../components/AfroPattern';
@@ -35,6 +35,7 @@ import { getSpot, nearbyInSub } from '../data/spots';
 import type { Spot } from '../data/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useLocation } from '../state/LocationProvider';
+import { gutterFor } from '../theme/layout';
 import { palette } from '../theme/palette';
 import { shadows } from '../theme/shadows';
 
@@ -62,6 +63,7 @@ export function SpotDetailScreen({ id }: { id: string }) {
 function SpotDetail({ spot: s }: { spot: Spot }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const { t, lang, l } = useI18n();
   const v = t.vibes;
   const { origin, isUserLocation } = useLocation();
@@ -88,7 +90,7 @@ function SpotDetail({ spot: s }: { spot: Spot }) {
       <StatusBar style="light" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         {/* Header */}
-        <View style={{ paddingTop: insets.top + 64 }} className="overflow-hidden rounded-b-4xl px-5 pb-8">
+        <View style={{ paddingTop: insets.top + 64, paddingHorizontal: gutterFor(width) }} className="overflow-hidden rounded-b-4xl pb-8">
           <LinearGradient colors={[c.solid, c.text]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
           <AfroPattern opacity={0.1} size={30} />
           <VibeBadge Icon={SubIcon} bg="#FFFFFF" color={c.solid} haloColor="#FFFFFF" size={84} radius={28} enterDelay={60} float halo />
@@ -132,7 +134,7 @@ function SpotDetail({ spot: s }: { spot: Spot }) {
           </View>
         </View>
 
-        <View className="gap-4 px-5 pt-5">
+        <View style={{ paddingHorizontal: gutterFor(width) }} className="gap-4 pt-5">
           {/* Season for events */}
           {s.when && (
             <Animated.View entering={FadeInDown.delay(120).duration(420)}>

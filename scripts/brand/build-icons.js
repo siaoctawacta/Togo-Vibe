@@ -95,6 +95,8 @@ const ICONS = [
   { file: 'android-icon-background.png', px: 1024, svg: svg(background()) },
   { file: 'android-icon-foreground.png', px: 1024, svg: svg(scaled(colourMark(), SAFE)), transparent: true },
   { file: 'android-icon-monochrome.png', px: 1024, svg: svg(scaled(monoMark(), SAFE)), transparent: true },
+  // Native splash (app.json → expo-splash-screen): the bare mark, no shadow, on the plugin's forest background.
+  { file: 'splash-icon.png', px: 1024, svg: svg(scaled(colourMark({ shadow: false }), mark.splashScale)), transparent: true },
   { file: 'favicon.png', px: 48, svg: svg(background({ pattern: false }) + scaled(colourMark({ pulse: false, shadow: false }), 1.2), { rounded: 220 }), transparent: true },
 ];
 

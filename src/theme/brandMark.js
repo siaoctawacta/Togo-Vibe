@@ -43,6 +43,22 @@ function pulsePath() {
   ].join(' ');
 }
 
+/** Length of the pulse path, for stroke-dash animations (it is all straight segments). */
+function pulseLength() {
+  // Rebuild absolute points: M x y, H x, L x y … (H keeps the previous y).
+  const tokens = pulsePath().match(/[MLH][^MLH]*/g);
+  let len = 0;
+  let prev = null;
+  for (const t of tokens) {
+    const cmd = t[0];
+    const v = t.slice(1).trim().split(/\s+/).map(Number);
+    const pt = cmd === 'H' ? [v[0], prev[1]] : [v[0], v[1]];
+    if (prev) len += Math.hypot(pt[0] - prev[0], pt[1] - prev[1]);
+    prev = pt;
+  }
+  return Math.round(len);
+}
+
 module.exports = {
   size: SIZE,
   pin: pinPath(),
@@ -52,4 +68,10 @@ module.exports = {
   star: starPath(CX, CY, 78),
   pulse: pulsePath(),
   pulseWidth: 34,
+  pulseLength: pulseLength(),
+  /**
+   * The splash image draws the mark at this scale inside its square, so Android 12+'s round
+   * splash mask (2/3 of the square) never clips the pulse ends. The launch intro matches it.
+   */
+  splashScale: 0.78,
 };
