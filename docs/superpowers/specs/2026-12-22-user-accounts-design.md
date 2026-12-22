@@ -1,6 +1,6 @@
 # TogoPulse user accounts: design
 
-Status: draft for review · 2026-12-22
+Status: for owner approval · 2026-12-22
 
 ## Intent
 
@@ -144,10 +144,20 @@ database later.
   the user's session, then signs out and wipes local data.
 - **Config:** `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (EAS
   environment variables / `.env.local`).
-- **Development before the owner's accounts exist:** a development-only auth
-  backend that accepts code `000000` and fake Google/Apple, used only when
-  `__DEV__` is true and no Supabase URL is set; it is compiled out of store
-  builds. Jest tests run the flows against a fake Supabase client.
+- **Testing on the phone (owner's decision):** the owner creates the Supabase
+  project now. The first `preview` build uses the real project: **e-mail
+  sign-in** works from day one through Supabase's built-in test mailer; Google,
+  Apple, SMS and WhatsApp are switched on as the owner's Twilio, Google and
+  Apple accounts come in. Until a method is configured, its button is hidden
+  (driven by `EXPO_PUBLIC_AUTH_METHODS`, e.g. `email,google`), so testers never
+  hit a dead button.
+- **Database setup:** the SQL migrations live in the repo; the owner applies
+  them from their computer (`npx supabase link` then `npx supabase db push`) or
+  pastes them into the Supabase SQL editor. The README walks through it.
+- **Development without a network:** a development-only fake backend (code
+  `000000`) runs only when `__DEV__` is true and no Supabase URL is set, for
+  local web checks; Jest tests use a fake Supabase client. Neither can run in
+  an EAS build.
 
 ## Left to the builder
 
