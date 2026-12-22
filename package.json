@@ -75,5 +75,16 @@
       "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
       "^@react-native-async-storage/async-storage$": "<rootDir>/node_modules/@react-native-async-storage/async-storage/jest/async-storage-mock.js"
     }
+  },
+  "overrides": {
+    "plist": "^5.2.2",
+    "parse5": "^8.1.1",
+    "css-what": "^8.1.0",
+    "glob": "^14.0.9",
+    "test-exclude": "^7.0.2",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.21"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=24.3.0"
   }
 }

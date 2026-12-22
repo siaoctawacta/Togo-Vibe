@@ -71,7 +71,7 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 
 ## Run it
 
-Requires Node 20+.
+Requires Node 22.13 or later (Expo SDK 58 needs it).
 
 ```bash
 npm install
@@ -98,6 +98,8 @@ npm test
 ```
 
 `npm install` also re-applies the patch in `patches/` (see [Phones and tablets](#phones-and-tablets)); keep the `postinstall` script.
+
+`overrides` in `package.json` force patched versions of a few packages that Expo's build tools and Jest pull in (`plist`, `parse5`, `css-what`, `glob`, `minimatch`, `test-exclude`), so `npm audit` reports 0 vulnerabilities. Never run `npm audit fix --force`: it "fixes" them by downgrading Expo to SDK 52. Once Expo and Jest ship the fixed versions themselves, the overrides can go.
 
 The app uses `expo-location`, `expo-speech`, `expo-web-browser`, `expo-splash-screen` and `react-native-maps`, which Expo Go already includes, so Expo Go is enough for development. To try the real app, with its icon and splash screen, see [Install on a phone](#install-on-a-phone-eas-build).
 
