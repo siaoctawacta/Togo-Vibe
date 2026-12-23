@@ -8,7 +8,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.togopulse.app"
+      "bundleIdentifier": "com.togopulse.app",
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -38,6 +39,7 @@
       ],
       "expo-web-browser",
       "expo-notifications",
+      "expo-apple-authentication",
       [
         "expo-splash-screen",
         {
