@@ -14,3 +14,6 @@ export const SHEET_MAX = 640;
 
 /** Side padding that keeps content within READABLE_MAX: 20 on phones, wider on tablets. */
 export const gutterFor = (screenWidth: number, base = 20) => Math.max(base, (screenWidth - READABLE_MAX) / 2 + base);
+
+/** Sign-in forms: a narrower column than READABLE_MAX, so fields and buttons stay a sensible width. */
+export const FORM_MAX = 480;

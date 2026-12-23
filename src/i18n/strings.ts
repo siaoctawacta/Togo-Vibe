@@ -1,4 +1,5 @@
 import { accountEn, accountFr } from './accountStrings';
+import { authEn, authFr } from './authStrings';
 
 const en = {
   tabs: { home: 'Home', explore: 'Explore', guide: 'Afiwa', profile: 'Profile' },
@@ -425,6 +426,7 @@ const en = {
     cardHint: 'Tap a card for photos, directions and booking.',
   },
   account: accountEn,
+  auth: authEn,
 };
 
 export type Strings = typeof en;
@@ -854,6 +856,7 @@ const fr: Strings = {
     cardHint: 'Touchez une fiche pour les photos, l’itinéraire et la réservation.',
   },
   account: accountFr,
+  auth: authFr,
 };
 
 export const strings = { en, fr };

@@ -1,9 +1,12 @@
 import { useId } from 'react';
+import { Platform } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
 import mark from '../theme/brandMark';
 import { palette } from '../theme/palette';
 
 const S = mark.size;
+// Decorative: hidden from screen readers. On web `accessible` would reach the DOM as an invalid attribute.
+const hidden = (Platform.OS === 'web' ? { 'aria-hidden': true } : { accessible: false }) as { accessible?: boolean };
 const T = 64; // kente tile, as in scripts/brand/build-icons.js
 
 /**
@@ -24,7 +27,7 @@ export function BrandMark({ size = 48, pulse = true, tile = false }: { size?: nu
     </>
   );
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${S} ${S}`} accessible={false}>
+    <Svg width={size} height={size} viewBox={`0 0 ${S} ${S}`} {...hidden}>
       <Defs>
         <LinearGradient id={`${id}gold`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={palette.gold.DEFAULT} />

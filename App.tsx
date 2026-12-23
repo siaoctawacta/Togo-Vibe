@@ -14,6 +14,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AfiwaProvider } from './src/afiwa/AfiwaProvider';
+import { AuthProvider, useAuth } from './src/auth/AuthProvider';
 import { LaunchIntro } from './src/components/LaunchIntro';
 import { I18nProvider } from './src/i18n/I18nProvider';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -35,13 +36,31 @@ export default function App() {
     PlusJakartaSans_700Bold,
   });
 
-  const ready = fontsLoaded || !!fontError;
+  const fontsReady = fontsLoaded || !!fontError;
+
+  // Auth sits under the language (sign-in screens are translated) and above everything that
+  // holds a person's data. It starts reading the session while the fonts load.
+  return (
+    <SafeAreaProvider>
+      <I18nProvider>
+        <AuthProvider>
+          <Shell fontsReady={fontsReady} />
+        </AuthProvider>
+      </I18nProvider>
+    </SafeAreaProvider>
+  );
+}
+
+/** The launch intro stays up until the fonts are in and we know whether someone is signed in. */
+function Shell({ fontsReady }: { fontsReady: boolean }) {
+  const { status } = useAuth();
+  const ready = fontsReady && status !== 'loading';
   const [introDone, setIntroDone] = useState(false);
   const finishIntro = useCallback(() => setIntroDone(true), []);
 
   return (
     <View className="flex-1">
-      {/* The app mounts under the intro as soon as fonts are in, so Home is ready when it fades. */}
+      {/* The app mounts under the intro once ready, so its first screen is drawn when it fades. */}
       {ready ? <AppTree /> : null}
       {introDone ? null : <LaunchIntro ready={ready} onDone={finishIntro} />}
     </View>
@@ -50,20 +69,16 @@ export default function App() {
 
 function AppTree() {
   return (
-    <SafeAreaProvider>
-      <I18nProvider>
-        <SettingsProvider>
-          <FavoritesProvider>
-            <ReviewsProvider>
-              <LocationProvider>
-                <AfiwaProvider>
-                  <RootNavigator />
-                </AfiwaProvider>
-              </LocationProvider>
-            </ReviewsProvider>
-          </FavoritesProvider>
-        </SettingsProvider>
-      </I18nProvider>
-    </SafeAreaProvider>
+    <SettingsProvider>
+      <FavoritesProvider>
+        <ReviewsProvider>
+          <LocationProvider>
+            <AfiwaProvider>
+              <RootNavigator />
+            </AfiwaProvider>
+          </LocationProvider>
+        </ReviewsProvider>
+      </FavoritesProvider>
+    </SettingsProvider>
   );
 }
