@@ -31,7 +31,7 @@ function RateStar({ n, filled, onPress, label }: { n: number; filled: boolean; o
 }
 
 /**
- * "Enjoying TogoPulse?" Stars give the app a rating, saved on the phone. Everyone
+ * "Enjoying TogoPulse?" Stars give the app a rating, saved with the account. Everyone
  * who rates gets the same button to the store page (stores forbid sending only
  * happy users there); a low score also offers a feedback email.
  */

@@ -1,6 +1,6 @@
 # TogoPulse · Discover Togo
 
-A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated. It covers places to visit, restaurants, hotels and an AI local guide (Afiwa). The visual direction is "Modern Afro-Chic": warm white space, the flag's forest green and gold, and a kente-inspired motif.
+A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated. It covers places to visit, restaurants, hotels and an AI local guide (Afiwa). Everyone [signs in](#sign-in) before using it. The visual direction is "Modern Afro-Chic": warm white space, the flag's forest green and gold, and a kente-inspired motif.
 
 | Home | Feeds | Eats & stays | Français |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 
 | Profile | Saved places | Settings | About |
 | --- | --- | --- | --- |
-| ![Profile with stats and the Rate TogoPulse card](docs/screenshots/profile.png) | ![Saved places with kind filters](docs/screenshots/profile-saved.png) | ![Language, currency and voice settings](docs/screenshots/settings.png) | ![About, counts and data sources](docs/screenshots/about.png) |
+| ![Profile with stats and the Rate TogoPulse card](docs/screenshots/profile.png) | ![Saved places with kind filters](docs/screenshots/profile-saved.png) | ![Settings with the account group](docs/screenshots/settings-account.png) | ![About, counts and data sources](docs/screenshots/about.png) |
 
 | Afiwa | Day-by-day plan | Cards and follow-ups | AI mode at work | Backend down |
 | --- | --- | --- | --- | --- |
@@ -50,15 +50,16 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 
 ## Status
 
-**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, nine categories with 700 local spots, a directory of 218 hotels by region, Afiwa, the AI guide, and Profile with full settings.**
+**Built so far: navigation structure, the Home screen, the Places (Explore) screen, Place Details, Restaurants, Hotels, the Smart Map, nine categories with 700 local spots, a directory of 218 hotels by region, Afiwa, the AI guide, Profile with full settings, and required user accounts with sync.**
 
 | Area | State |
 | --- | --- |
+| Sign-in (required): Google, Apple (iOS), phone code by WhatsApp or SMS, e-mail code; sync with the account | Done in the app. Needs a Supabase project; phone, Google and Apple also need their providers set up. See [Sign-in](#sign-in) |
 | Bottom tabs: Home · Explore · Afiwa (AI guide) · Profile | Done (custom floating tab bar) |
 | Root stack: Detail · Restaurants · Hotels · Vibe (category) · Smart Map | Routes wired. Places, hotels and spots open full details screens; restaurants use a basic page with WhatsApp / call / directions |
 | Home: hero slider, universal search, category chips, featured places, Afiwa CTA, trending in Lomé, Flavors of Togo, Rest & Retreat, hidden gems | Done |
 | EN/FR switch (phone language, or English / French chosen in Settings) | Done for every screen |
-| Favourites (heart on any card) | Saved on the phone; listed in Profile › Saved places |
+| Favourites (heart on any card) | Saved on the phone and synced to the account; listed in Profile › Saved places |
 | Places (Explore tab): search, filter drawer (sort, region, type), list/map toggle, distance badges | Done. See [Places screen](#places-screen) |
 | Place Details: carousel + full-screen viewer, audio guide, hours, admission, tips, mini map + directions, reviews, save | Done. See [Place Details](#place-details) |
 | Restaurants ("Flavors of Togo"): cuisine chips, $–$$$$ price selector, city filter, featured listings, WhatsApp / call / directions | Done. See [Restaurants](#restaurants) |
@@ -67,7 +68,7 @@ A tourism app for Togo built with React Native (Expo), NativeWind and Reanimated
 | Categories: 9 categories, 36 subcategories (now with markets, malls, supermarkets, shops, gyms, game rooms, cinemas and sports grounds), animated icons, category pages, spot details, 700 spots from open data and editorial entries | Done. See [Categories and local spots](#categories-and-local-spots) |
 | Afiwa (AI tab): chat with Claude over the app's own listings, offline guide, listing cards, trip plans, read-aloud, stop, EN/FR | Done. AI mode needs the backend in `server/` deployed. See [Afiwa](#afiwa-ai-guide) |
 | Profile: name, stats, saved places, my reviews, Rate TogoPulse (Play Store / App Store), share, list your business, settings, help, about, legal | Done. See [Profile & Settings](#profile--settings) |
-| Restaurant details page (dish photos, menu, reviews), accounts and sync, push notifications service, admin portal | Next phases |
+| Restaurant details page (dish photos, menu, reviews), push notifications service, admin portal | Next phases |
 
 ## Run it
 
@@ -82,6 +83,8 @@ npx expo start
 ```
 
 Then press `i` (iOS simulator), `a` (Android emulator) or `w` (web), or scan the QR code with Expo Go.
+
+The app opens on the sign-in screen. Without a Supabase project, development uses a fake sign-in: enter any e-mail or phone number, then the code `000000`. See [Sign-in](#sign-in).
 
 Checks:
 
@@ -99,7 +102,9 @@ npm test
 
 `npm install` also re-applies the patch in `patches/` (see [Phones and tablets](#phones-and-tablets)); keep the `postinstall` script.
 
-`overrides` in `package.json` force patched versions of a few packages that Expo's build tools and Jest pull in (`plist`, `parse5`, `css-what`, `glob`, `minimatch`, `test-exclude`), so `npm audit` reports 0 vulnerabilities. Never run `npm audit fix --force`: it "fixes" them by downgrading Expo to SDK 52. Once Expo and Jest ship the fixed versions themselves, the overrides can go.
+`overrides` in `package.json` force patched versions of a few packages that Expo's build tools and Jest pull in (`plist`, `parse5`, `css-what`, `glob`, `minimatch`, `test-exclude`). Never run `npm audit fix --force`: it "fixes" them by downgrading Expo to SDK 52. Once Expo and Jest ship the fixed versions themselves, the overrides can go.
+
+As of December 2026, `npm audit` still reports 4 high findings, all from one package: `domutils`, pulled in by `react-native-svg` (and so by `lucide-react-native`) through `css-select`. The fixed `domutils` 4.1 drops a function that `css-select` 5 relies on, so it is not overridden. The findings are about slow or crashing processing of very large or deeply nested documents, and the app does not use the CSS features of `react-native-svg`. Update `react-native-svg` when a release fixes it. `server/` has its own `npm audit`, with no findings.
 
 The app uses `expo-location`, `expo-speech`, `expo-web-browser`, `expo-splash-screen` and `react-native-maps`, which Expo Go already includes, so Expo Go is enough for development. To try the real app, with its icon and splash screen, see [Install on a phone](#install-on-a-phone-eas-build).
 
@@ -144,9 +149,60 @@ When it finishes, open the link or scan the QR code it prints with your Android 
 npx eas-cli@latest env:create --environment preview --name GOOGLE_MAPS_ANDROID_API_KEY --value <your key> --visibility sensitive
 ```
 
-The same goes for `EXPO_PUBLIC_AFIWA_URL`, `EXPO_PUBLIC_SUPPORT_EMAIL` and the other `EXPO_PUBLIC_…` settings below, which can be `plaintext`; they end up inside the app anyway. Without them the app still runs: the map is the offline one, Afiwa uses its offline guide, and empty contact rows are hidden.
+The same goes for `EXPO_PUBLIC_AFIWA_URL`, `EXPO_PUBLIC_SUPPORT_EMAIL` and the other `EXPO_PUBLIC_…` settings below, which can be `plaintext`; they end up inside the app anyway. Sign-in is the exception: a build without `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` cannot sign anyone in, so set those first (see [Sign-in](#test-sign-in-on-a-phone)). Without the others the app still runs: the map is the offline one, Afiwa uses its offline guide, and empty contact rows are hidden.
 
 **iPhone.** Installing a build on an iPhone outside the App Store needs a paid Apple Developer account. Register the phone first with `npx eas-cli@latest device:create`, then run the same build command with `--platform ios`.
+
+## Sign-in
+
+Everyone signs in before using the app. There are no passwords.
+
+| Welcome | Phone | Code | Account settings |
+| --- | --- | --- | --- |
+| ![Welcome screen with the sign-in buttons](docs/screenshots/signin-welcome.png) | ![Phone number with WhatsApp or SMS choice](docs/screenshots/signin-phone.png) | ![Six-box code entry](docs/screenshots/signin-code.png) | ![Settings with sign out and delete account](docs/screenshots/settings-account.png) |
+
+> Taken on the web build with the development fake sign-in and all methods listed. The Apple button only appears on iPhone and iPad.
+
+What the person sees:
+
+1. **Welcome:** one button per sign-in method, with links to the terms and the privacy policy. Without a connection it says so and offers to try again.
+2. **Phone** (Togo, +228, by default) with the choice of WhatsApp or SMS, or **e-mail**. A 6-digit code is sent. Google and Apple skip these two steps.
+3. **Code:** it is checked as soon as the sixth digit is in, and can be sent again after 30 seconds.
+4. **First name**, if the account has none yet. Then the app opens.
+
+Saved places, reviews, settings, language, profile and app rating are kept on the phone, so the app works offline after sign-in, and synced to the account when there is a connection. The Afiwa conversation is not synced. **Settings → Account** shows who is signed in, with **Sign out** (erases the data from the phone, and warns first if some changes were not sent) and **Delete my account**.
+
+### Which buttons show
+
+`EXPO_PUBLIC_AUTH_METHODS` is a comma-separated list of `google`, `apple`, `phone` and `email`. The default is `email`, and `apple` only shows on iOS. Each method must be configured in Supabase first: see [Accounts (Supabase)](#accounts-supabase).
+
+### Fake sign-in for development
+
+In development (`__DEV__`) with no `EXPO_PUBLIC_SUPABASE_URL` set, a fake backend stands in: nothing is sent, the code is always `000000`, the Google and Apple buttons sign in a test person at once, and nothing is synced. Release builds never use it. To see every button:
+
+```bash
+EXPO_PUBLIC_AUTH_METHODS=google,apple,phone,email npx expo start
+```
+
+### Test sign-in on a phone
+
+1. [Set up the Supabase project](#set-up-the-project).
+2. Give EAS the three settings. For the `preview` environment:
+
+   ```bash
+   npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value https://<ref>.supabase.co --visibility plaintext
+   npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_KEY --value <publishable key> --visibility plaintext
+   npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_AUTH_METHODS --value email --visibility plaintext
+   ```
+
+   Do the same with `--environment production` before a store build.
+3. Build and install the app (see [Install on a phone](#install-on-a-phone-eas-build)):
+
+   ```bash
+   npx eas-cli@latest build --platform android --profile preview
+   ```
+
+The settings are built into the app, so make a new build after changing one.
 
 ## Accounts (Supabase)
 
@@ -205,6 +261,7 @@ E-mail sign-in now works with Supabase's test mailer, which only allows a few me
 - **expo-speech** for the offline audio guide and Afiwa's read-aloud (the device's own text-to-speech voice)
 - **Claude API** (`@anthropic-ai/sdk`) behind a small Node relay in `server/`, for Afiwa's AI mode
 - **expo-image** for disk-cached photos, which the offline mode will build on
+- **Supabase** for accounts and sync (auth, Postgres with row-level security, one Edge Function)
 - Fraunces (display) + Plus Jakarta Sans (UI) via `@expo-google-fonts`
 
 ## Project layout
@@ -246,9 +303,10 @@ src/
     CategoryScreen.tsx       one category: subcategory chips, search, listings
     SpotDetailScreen.tsx     details for a local spot
     AfiwaScreen.tsx          Afiwa chat (AI tab)
+    auth/                    sign-in screens: Welcome, Phone, Email, Code, Name
     ProfileScreen.tsx        Profile tab: name, stats, Rate TogoPulse, menus
     SavedScreen.tsx          saved places and my reviews
-    SettingsScreen.tsx       language, currency, voice, notifications, location, data, privacy, reset
+    SettingsScreen.tsx       account, language, currency, voice, notifications, location, data, privacy, reset
     HelpScreen.tsx           FAQ, contact, report a problem
     AboutScreen.tsx          version, counts, data sources
     LegalScreen.tsx          privacy summary, terms summary, licences and photo credits
@@ -260,7 +318,8 @@ src/
     hotels/                  HotelCard, HotelGallery, HotelFilterSheet, BookingSheet, amenity icons
     map/                     MapCanvas (native) + MapCanvas.web (offline SVG), MapPin, MapSheet, MapPreviewCard
     afiwa/                   MessageBubble, ListingCards, Markdown, Welcome
-    profile/                 RateCard, SettingsUI (page shell, groups, rows, toggles, segmented choices)
+    profile/                 RateCard, AccountGroup, SettingsUI (page shell, groups, rows, toggles, segmented choices)
+    auth/                    sign-in page shell, buttons, fields, code boxes
     vibes/                   category icons and colours, VibeBadge (animated icon), VibeGrid, VibeStrip, VibeRow, SpotThumb
     BottomSheet.tsx          animated slide-up sheet
     SmartImage.tsx           cached photo with branded gradient fallback
@@ -268,6 +327,8 @@ src/
     PressableScale.tsx       springy press feedback
     BrandMark.tsx            the TogoPulse logo (same shape as the app icon)
     ui.tsx                   Rating, SaveButton, SectionHeader, PriceTier, FlagStripe
+  auth/                      sign-in state and backends (Supabase, development fake), phone numbers
+  sync/                      keeps the data on the phone and in the account in step
   afiwa/                     Afiwa's brain: tool specs + system prompt, catalogue tools, offline guide, backend client, provider
   i18n/                      EN/FR strings + provider (ready for Éwé / Kabiyè)
   state/                     Favorites, Reviews, Settings and Location providers, storage, rating, contact links
@@ -474,13 +535,13 @@ Restart `npx expo start` after changing `.env.local`. The header shows "AI guide
 
 ## Profile & Settings
 
-The Profile tab works without an account. Everything is kept on the phone with AsyncStorage: the first name, saved places, the reviews written, settings and the language.
+The Profile tab shows the signed-in person's data: the first name, saved places, the reviews written, settings and the language. It is kept on the phone with AsyncStorage and synced to their account (see [Sign-in](#sign-in)).
 
 - **Header:** editable first name, "exploring since" date, and counts of saved items, reviews and regions covered.
-- **Rate TogoPulse:** five animated stars. The rating is kept on the phone. Every rating, low or high, gets the same "Rate us on Google Play / App Store" button. A rating of 3 or less also offers "Tell us what to improve" (email to support, or Help when no email is set).
+- **Rate TogoPulse:** five animated stars. The rating is saved with the account. Every rating, low or high, gets the same "Rate us on Google Play / App Store" button. A rating of 3 or less also offers "Tell us what to improve" (email to support, or Help when no email is set).
 - **Saved places:** everything saved, newest first, with kind filters, remove, clear all and a "My reviews" tab.
 - **Share TogoPulse** (system share sheet, with the store link once it exists) and **List your business** (email to partners).
-- **Settings:** language (phone / English / Français), the second currency shown next to FCFA (euro, dollar or none; applied to admission fees, hotel prices and booking totals), Afiwa's voice speed with a test button, auto-read of Afiwa's answers, notifications with topics, location, offline data, clear image cache, clear the Afiwa chat, clear saved places or reviews, privacy, reset settings, erase all data.
+- **Settings:** the account (sign out, delete my account), language (phone / English / Français), the second currency shown next to FCFA (euro, dollar or none; applied to admission fees, hotel prices and booking totals), Afiwa's voice speed with a test button, auto-read of Afiwa's answers, notifications with topics, location, offline data, clear image cache, clear the Afiwa chat, clear saved places or reviews, privacy and reset settings.
 - **Help & support:** FAQ, Ask Afiwa, email, WhatsApp, report a problem (pre-filled with the app version and platform), suggest a place.
 - **About / Legal:** version, counts, data sources, privacy and terms summaries, open-source licences and the photo credits that CC BY / CC BY-SA require.
 
