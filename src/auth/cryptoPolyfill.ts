@@ -1,6 +1,7 @@
 import { CryptoDigestAlgorithm, digest, getRandomValues } from 'expo-crypto';
 import { Platform } from 'react-native';
 
+// sha256 lives here to be shared with the Apple nonce; importing it also installs the polyfill below.
 export const sha256 = (data: BufferSource) => digest(CryptoDigestAlgorithm.SHA256, data);
 
 // React Native has no `crypto.subtle`, and auth-js then silently downgrades PKCE to `plain`.

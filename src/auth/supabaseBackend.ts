@@ -22,8 +22,8 @@ export function mapAuthError(error: unknown, verifying = false): AuthError {
     name?: string;
     message?: string;
   };
-  if (code === 'otp_expired') return new AuthError('expired_code');
-  if (code === 'invalid_otp' || code === 'otp_invalid') return new AuthError('invalid_code');
+  // GoTrue gives this code for a wrong token as well as for an expired one.
+  if (code === 'otp_expired') return new AuthError('invalid_code');
   if (status === 429 || /^over_(request|sms_send|email_send)_rate_limit$/.test(code ?? '')) {
     return new AuthError('too_many_requests');
   }
@@ -74,6 +74,8 @@ export function supabaseBackend(client: SupabaseClient): AuthBackend {
   let profile: { id: string; name: Promise<string | null> } | undefined;
   /** Set while Apple sign-in is still saving the name, to hold back session changes. */
   let settling: Promise<void> | undefined;
+  /** Bumped at sign-out, so work started before it cannot write the person back to the device. */
+  let generation = 0;
 
   const readName = async (id: string): Promise<string | null> => {
     try {
@@ -84,12 +86,12 @@ export function supabaseBackend(client: SupabaseClient): AuthBackend {
     }
   };
 
-  const toUser = async (user: User): Promise<AuthUser> => {
+  const toUser = async (user: User, born = generation): Promise<AuthUser> => {
     if (profile?.id !== user.id) profile = { id: user.id, name: within(readName(user.id), null) };
     const entry = profile;
     let name = await entry.name;
     // setName ran in the meantime.
-    if (profile !== entry && profile?.id === user.id) return toUser(user);
+    if (profile !== entry && profile?.id === user.id) return toUser(user, born);
     if (name === null) {
       if (profile === entry) profile = undefined; // try again at the next session change
       const last = await readUser();
@@ -105,24 +107,29 @@ export function supabaseBackend(client: SupabaseClient): AuthBackend {
       ...(user.email ? { email: user.email } : null),
       name: name || metadata.full_name || metadata.name || '',
     };
-    await storeUser(result);
+    if (born === generation) await storeUser(result);
     return result;
   };
 
   const forget = async () => {
+    generation += 1;
     profile = undefined;
     await AsyncStorage.removeItem(USER_KEY).catch(() => {});
   };
 
   const saveName = async (id: string, name: string) => {
-    check(await client.from('profiles').update({ display_name: name }).eq('id', id));
+    const born = generation;
+    // An update that reaches no row (missing, or refused by RLS) is not an error to PostgREST.
+    const { data } = check(await client.from('profiles').update({ display_name: name }).eq('id', id).select('id'));
+    if (data?.length !== 1) throw new AuthError('unknown');
     profile = { id, name: Promise.resolve(name) };
     const last = await readUser();
-    if (last?.id === id) await storeUser({ ...last, name });
+    if (last?.id === id && born === generation) await storeUser({ ...last, name });
   };
 
   // 'local' signs this device out even when the server cannot be reached.
   const signOut = async () => {
+    generation += 1;
     await client.auth.signOut({ scope: 'local' });
     await forget();
   };
@@ -132,9 +139,10 @@ export function supabaseBackend(client: SupabaseClient): AuthBackend {
 
     async current() {
       const last = await readUser();
+      const born = generation;
       const load = async () => {
         const { data, error } = await client.auth.getSession();
-        if (data.session) return toUser(data.session.user);
+        if (data.session) return toUser(data.session.user, born);
         // Offline with an expired token: the session is still stored and refreshes later.
         if (error && mapAuthError(error).code === 'network') return last;
         await forget();
@@ -150,10 +158,12 @@ export function supabaseBackend(client: SupabaseClient): AuthBackend {
       const { data } = client.auth.onAuthStateChange((event, session) => {
         if (event === 'INITIAL_SESSION') return; // current() answers this
         const turn = ++latest;
+        // Taken now: a sign-out may happen before the timer below runs.
+        const born = generation;
         // auth-js may hold its lock during this callback: calling back into it here can deadlock.
         setTimeout(async () => {
           await settling;
-          const user = session ? await toUser(session.user) : null;
+          const user = session ? await toUser(session.user, born) : null;
           if (!user) await forget();
           if (active && turn === latest) cb(user);
         }, 0);
@@ -211,6 +221,8 @@ export function supabaseBackend(client: SupabaseClient): AuthBackend {
         const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
         if (result.type !== 'success') return null;
         const params = new URL(result.url).searchParams;
+        // The person said no on Google's consent page.
+        if (params.get('error') === 'access_denied') return null;
         const code = params.get('code');
         if (!code || params.get('error_description')) throw new AuthError('unknown');
         const exchanged = check(await client.auth.exchangeCodeForSession(code));

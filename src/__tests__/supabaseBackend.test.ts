@@ -50,7 +50,14 @@ const sbUser = (provider = 'phone', metadata: object = {}) => ({
 function fakeClient(user = sbUser()) {
   let session: { user: typeof user } | null = null;
   let listener: (event: string, s: typeof session) => void = () => {};
-  const profile = { row: { display_name: '' } as Row, error: null as unknown };
+  const profile = {
+    row: { display_name: '' } as Row,
+    error: null as unknown,
+    /** Rows the update reaches: 0 when the row is missing or RLS refuses it. */
+    updated: 1,
+    /** While set, profile reads wait for it. */
+    gate: undefined as Promise<void> | undefined,
+  };
   const calls: unknown[][] = [];
   const ok = async (..._: unknown[]) => ({ data: {}, error: null as unknown });
   const signIn = async (..._: unknown[]) => {
@@ -80,16 +87,20 @@ function fakeClient(user = sbUser()) {
       eq: (column: string, value: string) => ({
         maybeSingle: jest.fn(async (): Promise<Result> => {
           calls.push(['select', table, columns, column, value]);
+          await profile.gate;
           return { data: profile.error ? null : profile.row, error: profile.error };
         }),
       }),
     }),
     update: (values: { display_name: string }) => ({
-      eq: async (column: string, value: string) => {
-        calls.push(['update', table, values, column, value]);
-        if (!profile.error) profile.row = values;
-        return { error: profile.error };
-      },
+      eq: (column: string, value: string) => ({
+        select: async (columns: string) => {
+          calls.push(['update', table, values, column, value, columns]);
+          if (profile.error) return { data: null, error: profile.error };
+          if (profile.updated) profile.row = values;
+          return { data: Array.from({ length: profile.updated }, () => ({ id: value })), error: null };
+        },
+      }),
     }),
   }));
   const functions = { invoke: jest.fn(ok) };
@@ -131,9 +142,8 @@ test('e-mail codes may create the account and verify as email', async () => {
 });
 
 test.each([
-  [{ code: 'otp_expired', status: 403 }, 'expired_code'],
-  [{ code: 'invalid_otp' }, 'invalid_code'],
-  [{ code: 'otp_invalid' }, 'invalid_code'],
+  // GoTrue gives this one answer for a wrong code and for an expired one.
+  [{ code: 'otp_expired', status: 403 }, 'invalid_code'],
   [{ status: 429 }, 'too_many_requests'],
   [{ code: 'over_request_rate_limit' }, 'too_many_requests'],
   [{ code: 'over_sms_send_rate_limit' }, 'too_many_requests'],
@@ -173,7 +183,7 @@ test('setName updates the own profile row', async () => {
   fake.setSession();
   const backend = supabaseBackend(fake.client);
   await backend.setName('Ama');
-  expect(fake.calls).toContainEqual(['update', 'profiles', { display_name: 'Ama' }, 'id', 'u1']);
+  expect(fake.calls).toContainEqual(['update', 'profiles', { display_name: 'Ama' }, 'id', 'u1', 'id']);
   await expect(backend.current()).resolves.toMatchObject({ name: 'Ama' });
 });
 
@@ -184,6 +194,13 @@ test('setName without a session, or refused by the server, throws', async () => 
   fake.setSession();
   fake.profile.error = { message: 'TypeError: Network request failed', code: '' };
   await expect(backend.setName('Ama')).rejects.toMatchObject({ code: 'network' });
+});
+
+test('setName that reaches no profile row throws', async () => {
+  const fake = fakeClient();
+  fake.setSession();
+  fake.profile.updated = 0;
+  await expect(supabaseBackend(fake.client).setName('Ama')).rejects.toMatchObject({ code: 'unknown' });
 });
 
 test.each([
@@ -234,6 +251,26 @@ test('a sign-out is not overtaken by an earlier, slower session change', async (
   await tick();
   expect(seen).toEqual([null]);
 });
+
+test.each(['already reading the profile', 'not yet started'])(
+  'a session change %s at sign-out leaves nothing on the device',
+  async (moment) => {
+    const fake = fakeClient();
+    fake.profile.row = { display_name: 'Ama' };
+    let release = () => {};
+    fake.profile.gate = new Promise<void>((resolve) => (release = resolve));
+    const backend = supabaseBackend(fake.client);
+    backend.onChange(() => {});
+    fake.setSession();
+    fake.fire('TOKEN_REFRESHED');
+    if (moment === 'already reading the profile') await tick();
+    await backend.signOut();
+    await tick();
+    release();
+    await tick();
+    await expect(AsyncStorage.getItem('togopulse:auth-user:v1')).resolves.toBeNull();
+  },
+);
 
 test('a failing profile read does not block sign-in and keeps the last known name', async () => {
   const fake = fakeClient();
@@ -319,18 +356,32 @@ test('a Google error in the returned URL is thrown', async () => {
   expect(fake.auth.exchangeCodeForSession).not.toHaveBeenCalled();
 });
 
+test('declining Google consent is a cancel', async () => {
+  Platform.OS = 'android';
+  const fake = fakeClient();
+  browser.mockResolvedValueOnce({
+    type: 'success',
+    url: 'togopulse://auth/callback?error=access_denied&error_description=The+user+denied+access',
+  });
+  await expect(supabaseBackend(fake.client).signInWithGoogle()).resolves.toBeNull();
+  expect(fake.auth.exchangeCodeForSession).not.toHaveBeenCalled();
+});
+
 test('Google on web is a plain redirect', async () => {
   Platform.OS = 'web';
   const original = window.location;
   Object.defineProperty(window, 'location', { value: { origin: 'https://togo.example' }, configurable: true });
-  const fake = fakeClient();
-  await expect(supabaseBackend(fake.client).signInWithGoogle()).resolves.toBeNull();
-  expect(fake.auth.signInWithOAuth).toHaveBeenCalledWith({
-    provider: 'google',
-    options: { redirectTo: 'https://togo.example' },
-  });
-  expect(browser).not.toHaveBeenCalled();
-  Object.defineProperty(window, 'location', { value: original, configurable: true });
+  try {
+    const fake = fakeClient();
+    await expect(supabaseBackend(fake.client).signInWithGoogle()).resolves.toBeNull();
+    expect(fake.auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: { redirectTo: 'https://togo.example' },
+    });
+    expect(browser).not.toHaveBeenCalled();
+  } finally {
+    Object.defineProperty(window, 'location', { value: original, configurable: true });
+  }
 });
 
 const credential = {
@@ -356,7 +407,7 @@ test('Apple sends the hashed nonce to Apple, the raw one to Supabase, and saves 
   expect(sent.nonce).toBe('raw-nonce');
   const flipped = Array.from('raw-nonce', (c) => (c.charCodeAt(0) ^ 0xff).toString(16).padStart(2, '0'));
   expect(hashed).toBe(flipped.join(''));
-  expect(fake.calls).toContainEqual(['update', 'profiles', { display_name: 'Ama Koffi' }, 'id', 'u1']);
+  expect(fake.calls).toContainEqual(['update', 'profiles', { display_name: 'Ama Koffi' }, 'id', 'u1', 'id']);
 });
 
 test('Apple does not overwrite a name the profile already has', async () => {
