@@ -21,6 +21,9 @@ export const COUNTRIES: Country[] = [
   { iso: 'CA', dial: '1', flag: '🇨🇦', name: { en: 'Canada', fr: 'Canada' } },
 ];
 
+// Côte d'Ivoire and Bénin have 10-digit numbers whose leading 0 is also dialled from abroad.
+const ZERO_IS_PART_OF_NUMBER = ['225', '229'];
+
 /**
  * Turns what a user typed into an E.164 number for the chosen dial code,
  * or null when it cannot be a phone number there.
@@ -31,8 +34,9 @@ export function toE164(dial: string, input: string): string | null {
   else if (national.startsWith(`00${dial}`)) national = national.slice(dial.length + 2);
   // Another country's international prefix is not a national number.
   else if (national.startsWith('00')) return null;
-  national = national.replace(/^0/, '');
-  const valid = dial === '228' ? /^\d{8}$/ : /^\d{6,12}$/;
+  const keepsZero = ZERO_IS_PART_OF_NUMBER.includes(dial);
+  if (!keepsZero) national = national.replace(/^0/, '');
+  const valid = dial === '228' ? /^\d{8}$/ : keepsZero ? /^\d{10}$/ : /^\d{6,12}$/;
   return valid.test(national) ? `+${dial}${national}` : null;
 }
 

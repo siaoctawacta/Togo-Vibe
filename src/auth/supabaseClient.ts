@@ -7,18 +7,24 @@ import { AppState, Platform } from 'react-native';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 
+const missing = [!url && 'EXPO_PUBLIC_SUPABASE_URL', !key && 'EXPO_PUBLIC_SUPABASE_KEY']
+  .filter(Boolean)
+  .join(' and ');
+if (__DEV__ && missing) console.warn(`Supabase is off: ${missing} not set.`);
+
 /** Null when no Supabase project is configured. */
-export const supabase: SupabaseClient | null = url
-  ? createClient(url, key!, {
-      auth: {
-        storage: AsyncStorage,
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: Platform.OS === 'web',
-        flowType: 'pkce',
-      },
-    })
-  : null;
+export const supabase: SupabaseClient | null =
+  url && key
+    ? createClient(url, key, {
+        auth: {
+          storage: AsyncStorage,
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: Platform.OS === 'web',
+          flowType: 'pkce',
+        },
+      })
+    : null;
 
 // Native apps have no tab visibility events, so refresh tokens only while in the foreground.
 if (supabase && Platform.OS !== 'web') {

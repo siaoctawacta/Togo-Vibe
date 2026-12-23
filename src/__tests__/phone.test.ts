@@ -35,3 +35,13 @@ test('country list starts with Togo', () => {
     ['TG', 'GH', 'BJ', 'BF', 'CI', 'NG', 'FR', 'BE', 'US', 'GB', 'DE', 'CA'],
   );
 });
+
+test('toE164 keeps the leading zero where it is part of the number', () => {
+  for (const v of ['07 12 34 56 78', '+225 07 12 34 56 78', '002250712345678'])
+    expect(toE164('225', v)).toBe('+2250712345678');
+  expect(toE164('229', '01 90 12 34 56')).toBe('+2290190123456');
+  expect(toE164('229', '+229 0190123456')).toBe('+2290190123456');
+  expect(toE164('229', '190123456')).toBeNull();
+  expect(toE164('225', '712345678')).toBeNull();
+  expect(toE164('225', '07123456789')).toBeNull();
+});
