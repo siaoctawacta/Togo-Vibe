@@ -102,9 +102,9 @@ npm test
 
 `npm install` also re-applies the patch in `patches/` (see [Phones and tablets](#phones-and-tablets)); keep the `postinstall` script.
 
-`overrides` in `package.json` force patched versions of a few packages that Expo's build tools and Jest pull in (`plist`, `parse5`, `css-what`, `glob`, `minimatch`, `test-exclude`). Never run `npm audit fix --force`: it "fixes" them by downgrading Expo to SDK 52. Once Expo and Jest ship the fixed versions themselves, the overrides can go.
+`overrides` in `package.json` force patched versions of a few packages that Expo's build tools, Jest and `react-native-svg` pull in (`plist`, `parse5`, `css-what`, `glob`, `minimatch`, `test-exclude`, `domutils`). Never run `npm audit fix --force`: it "fixes" them by downgrading Expo to SDK 52. Once Expo, Jest and `react-native-svg` ship the fixed versions themselves, the overrides can go.
 
-As of December 2026, `npm audit` still reports 4 high findings, all from one package: `domutils`, pulled in by `react-native-svg` (and so by `lucide-react-native`) through `css-select`. The fixed `domutils` 4.1 drops a function that `css-select` 5 relies on, so it is not overridden. The findings are about slow or crashing processing of very large or deeply nested documents, and the app does not use the CSS features of `react-native-svg`. Update `react-native-svg` when a release fixes it. `server/` has its own `npm audit`, with no findings.
+`domutils` (4 high findings: slow or crashing processing of deeply nested documents) is only used by `css-select`, which `react-native-svg` loads for its `react-native-svg/css` entry (`SvgCss`), not for the icons. The app never imports that entry, and `react-native-svg` passes `css-select` its own adapter instead of `domutils`, so the override to `domutils` 4.1.2 changes nothing the app runs. If you ever import `react-native-svg/css`, check that `SvgCss` still renders its styles. As of December 2026, `npm audit` reports 0 vulnerabilities here and in `server/`, which has its own.
 
 The app uses `expo-location`, `expo-speech`, `expo-web-browser`, `expo-splash-screen` and `react-native-maps`, which Expo Go already includes, so Expo Go is enough for development. To try the real app, with its icon and splash screen, see [Install on a phone](#install-on-a-phone-eas-build).
 
@@ -165,16 +165,16 @@ Everyone signs in before using the app. There are no passwords.
 
 What the person sees:
 
-1. **Welcome:** one button per sign-in method, with links to the terms and the privacy policy. Without a connection it says so and offers to try again.
-2. **Phone** (Togo, +228, by default) with the choice of WhatsApp or SMS, or **e-mail**. A 6-digit code is sent. Google and Apple skip these two steps.
+1. **Welcome:** one button per sign-in method, with links to the terms and the privacy policy. When the phone reports no connection it says so, with **Try again** and **Try anyway** (a code that cannot go out then says there is no connection).
+2. **Phone** (Togo, +228, by default), with the choice of WhatsApp or SMS when both are turned on, or **e-mail**. A 6-digit code is sent. Google and Apple skip these two steps.
 3. **Code:** it is checked as soon as the sixth digit is in, and can be sent again after 30 seconds.
 4. **First name**, if the account has none yet. Then the app opens.
 
-Saved places, reviews, settings, language, profile and app rating are kept on the phone, so the app works offline after sign-in, and synced to the account when there is a connection. The Afiwa conversation is not synced. **Settings → Account** shows who is signed in, with **Sign out** (erases the data from the phone, and warns first if some changes were not sent) and **Delete my account**.
+Saved places, reviews, settings, language, profile and app rating are kept on the phone, so the app works offline after sign-in, and synced to the account when there is a connection. What was on the phone before the first sign-in, first name included, moves into that account. Profile says how many changes are still waiting to sync. The Afiwa conversation is not synced, and it ends when the person signs out. **Settings → Account** shows who is signed in, with **Sign out** (erases the data from the phone, and warns first if some changes were not sent) and **Delete my account**. A session that ends another way (expired, or revoked on the server) erases the phone's copy too, and a sign-out cut short by the app closing is finished at the next launch.
 
 ### Which buttons show
 
-`EXPO_PUBLIC_AUTH_METHODS` is a comma-separated list of `google`, `apple`, `phone` and `email`. The default is `email`, and `apple` only shows on iOS. Each method must be configured in Supabase first: see [Accounts (Supabase)](#accounts-supabase).
+`EXPO_PUBLIC_AUTH_METHODS` is a comma-separated list of `google`, `apple`, `sms`, `whatsapp`, `phone` and `email` (any letter case). `sms` and `whatsapp` each turn on the phone button with that one channel; `phone` means both, and then the phone screen offers WhatsApp first. The default is `email`, and `apple` only shows on iOS. Each method must be configured in Supabase first: see [Accounts (Supabase)](#accounts-supabase).
 
 ### Fake sign-in for development
 
@@ -212,7 +212,14 @@ User accounts, saved places, reviews and settings live in [Supabase](https://sup
 - `functions/delete-account/`: deletes the signed-in account and its data.
 - `templates/otp-email.html`: the e-mail with the 6-digit code, in French and English.
 
-`npm run check:db` applies the migrations to an in-memory Postgres and checks those rules, with no Supabase project needed.
+`npm run check:db` applies the migrations to an in-memory Postgres and checks those rules, with no Supabase project needed. It also runs, as a signed-in person, the statements the app's sync sends (the upserts of saved places and reviews, the profile update and the deletes) and checks that they work on that person's rows and reach nobody else's.
+
+> **Not tested for real yet.** Everything above is checked with fakes and the in-memory database only. Nothing has been tried against a real Supabase project, Twilio, Google or Apple, or on a phone. Before letting testers in, try these yourself:
+>
+> 1. E-mail sign-in on a phone (preview build).
+> 2. Delete the account in the app, then check in the Supabase dashboard that its rows are gone from `profiles`, `favorites` and `reviews`.
+> 3. Sign out, then have a second person sign in on the same phone: they must see none of the first person's data.
+> 4. Launch the app offline while signed in: it opens with your data, and syncs once back online.
 
 ### Set up the project
 
@@ -225,7 +232,7 @@ User accounts, saved places, reviews and settings live in [Supabase](https://sup
    ```
 
    Add the same two as EAS environment variables for `preview` and `production` (see [Install on a phone](#install-on-a-phone-eas-build)). Never put the secret or `service_role` key in the app or in EAS: everything named `EXPO_PUBLIC_…` can be read from the app.
-3. Under Authentication → URL Configuration, add the redirect URL `togopulse://auth/callback`. For development in Expo Go, also add the `exp://…/--/auth/callback` address that matches the one Expo Go prints.
+3. Under Authentication → URL Configuration, add the redirect URL `togopulse://auth/callback`. For development in Expo Go, also add the `exp://…/--/auth/callback` address that matches the one Expo Go prints. If Google sign-in is used on the web build, add the site's origin too (for example `https://togopulse.example`, or `http://localhost:8081` for development): on the web, Google sends the person back there.
 4. Under Authentication → Providers → Email, set the code (OTP) length to 6.
 5. Create the tables and deploy the function:
 
@@ -236,18 +243,25 @@ User accounts, saved places, reviews and settings live in [Supabase](https://sup
    npx supabase functions deploy delete-account
    ```
 
+   This keeps the gateway's JWT check on. Try one account deletion on the real project: if it fails because the project uses the new JWT signing keys and the gateway rejects the token, redeploy with `npx supabase functions deploy delete-account --no-verify-jwt`. The function checks the token itself (`auth.getUser`), so it stays closed to anyone not signed in.
+
 6. Under Authentication → Email Templates, paste `supabase/templates/otp-email.html` into both **Magic link** and **Confirm signup**.
 
 E-mail sign-in now works with Supabase's test mailer, which only allows a few messages an hour and may only deliver to your own team's addresses.
 
 ### Turn on the other sign-in methods
 
-`EXPO_PUBLIC_AUTH_METHODS` is a comma-separated list of the buttons to show: `google`, `apple`, `phone`, `email`. It defaults to `email`, and `apple` only shows on iOS. Add a method only once it is configured:
+`EXPO_PUBLIC_AUTH_METHODS` is a comma-separated list of the buttons to show: `google`, `apple`, `sms`, `whatsapp`, `phone` (both phone channels), `email`. It defaults to `email`, and `apple` only shows on iOS. Add a method only once it is configured, for example `google,apple,sms,email`:
 
-- **Phone (WhatsApp/SMS):** set Twilio Verify as the phone provider. Turn on Fraud Guard and limit SMS geo-permissions to the countries you expect, so bots can't run up the bill. Enable the WhatsApp channel once Meta has approved your sender.
-- **Google:** create a web OAuth client in Google Cloud with the redirect URI `https://<ref>.supabase.co/auth/v1/callback`, then give its client ID and secret to the Google provider.
+- **Phone (WhatsApp/SMS):** set Twilio Verify as the phone provider. Turn on Fraud Guard and limit SMS geo-permissions to the countries you expect, and set a low SMS limit under Authentication → Rate Limits (SMS sent per hour), so bots can't run up the bill. List `sms` first; add `whatsapp` (or use `phone` for both) only once Meta has approved your WhatsApp sender and the channel is on in Twilio, so testers never get a button that cannot send.
+- **Google:** create a web OAuth client in Google Cloud with the redirect URI `https://<ref>.supabase.co/auth/v1/callback`, then give its client ID and secret to the Google provider. On iOS, turn on Apple as well whenever Google is on (App Store guideline 4.8).
 - **Apple:** enable the Apple provider with the iOS bundle id `com.togopulse.app`.
 - **E-mail for real users:** set up your own SMTP provider under Authentication → SMTP.
+
+Before submitting to the stores (not done yet):
+
+- Apple: when an account that signed in with Apple is deleted, its Apple tokens must be revoked too.
+- Google Play: publish a web page where people can ask for their account to be deleted, and give its address in the Play Console.
 
 ## Stack
 

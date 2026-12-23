@@ -104,6 +104,10 @@ async function main() {
     await fails('truncate public.favorites', DENIED);
   });
 
+  // The statements the app's sync sends through PostgREST (src/sync/remote.ts), in the same
+  // shapes: upserts on the primary keys, the profile update with its columns, deletes by key.
+  await checkClientStatements();
+
   await as('anon', '', async () => {
     for (const table of ['profiles', 'favorites', 'reviews']) {
       await fails(`select * from public.${table}`, DENIED);
@@ -120,6 +124,73 @@ async function main() {
     const found = await rows(`select ${column} as id from public.${table} order by 1`);
     assert.deepEqual(found.map((r) => r.id), left, table);
   }
+}
+
+/** favorites.upsert(rows, { onConflict: 'user_id,key', ignoreDuplicates: true }) */
+const saveFavorites = (userId, keys) =>
+  db.query(
+    `insert into public.favorites (user_id, key, created_at)
+     select $1::uuid, k, now() from unnest($2::text[]) as k
+     on conflict (user_id, key) do nothing`,
+    [userId, keys],
+  );
+
+/** reviews.upsert(rows, { onConflict: 'user_id,id' }): PostgREST sets every column it sends. */
+const REVIEW_COLUMNS = ['user_id', 'id', 'target_type', 'target_id', 'rating', 'comment', 'lang', 'date'];
+const saveReview = (userId, id, rating, comment) =>
+  db.query(
+    `insert into public.reviews (${REVIEW_COLUMNS.join(', ')})
+     values ($1, $2, 'place', 'fazao', $3, $4, 'fr', '2026-12-23')
+     on conflict (user_id, id) do update set ${REVIEW_COLUMNS.map((c) => `${c} = excluded.${c}`).join(', ')}`,
+    [userId, id, rating, comment],
+  );
+
+/** profiles.update({...}).eq('id', uid).select('id') */
+const saveProfile = (id) =>
+  db.query(
+    `update public.profiles set lang = 'fr', settings = '{"currency":"USD"}'::jsonb, member_since = '2025-03-01',
+       app_rating = 4, rated_at = '2026-12-23', updated_at = now()
+     where id = $1 returning id`,
+    [id],
+  );
+
+/** .delete().eq('user_id', uid).filter(column, 'in', list) */
+const deleteRows = (table, column, userId, values) =>
+  db.query(`delete from public.${table} where user_id = $1 and ${column} = any($2::text[])`, [userId, values]);
+
+async function checkClientStatements() {
+  await as('authenticated', AMA, async () => {
+    // Own rows: a first push, then the same push again (a retry) changes nothing.
+    for (let i = 0; i < 2; i++) await saveFavorites(AMA, ['place:fazao', 'place:koutammakou']);
+    assert.deepEqual(
+      (await rows(`select key from public.favorites where user_id = '${AMA}' order by key`)).map((r) => r.key),
+      ['place:fazao', 'place:koutammakou'],
+    );
+    await saveReview(AMA, 'r9', 4, 'Bien');
+    await saveReview(AMA, 'r9', 5, 'Superbe');
+    // Kofi also has a review r1: Ama's r1 is another row, and his is untouched.
+    await saveReview(AMA, 'r1', 2, 'Moyen');
+    assert.deepEqual(await rows(`select rating, comment, status from public.reviews where id = 'r9'`), [
+      { rating: 5, comment: 'Superbe', status: 'pending' },
+    ]);
+    assert.deepEqual((await saveProfile(AMA)).rows, [{ id: AMA }]);
+    assert.equal((await deleteRows('favorites', 'key', AMA, ['place:fazao'])).affectedRows, 1);
+    assert.equal((await deleteRows('reviews', 'id', AMA, ['r9'])).affectedRows, 1);
+
+    // Someone else's rows: refused, or nothing reached.
+    await assert.rejects(saveFavorites(KOFI, ['place:kpalime']), { code: DENIED });
+    await assert.rejects(saveReview(KOFI, 'r1', 1, 'Hacked'), { code: DENIED });
+    assert.deepEqual((await saveProfile(KOFI)).rows, []);
+    assert.equal((await deleteRows('favorites', 'key', KOFI, ['place:koutammakou'])).affectedRows, 0);
+    assert.equal((await deleteRows('reviews', 'id', KOFI, ['r1'])).affectedRows, 0);
+  });
+
+  // Kofi's rows are as he left them.
+  assert.deepEqual(await rows(`select key from public.favorites where user_id = '${KOFI}'`), [{ key: 'place:koutammakou' }]);
+  assert.deepEqual(await rows(`select id, rating, comment from public.reviews where user_id = '${KOFI}'`), [
+    { id: 'r1', rating: 4, comment: null },
+  ]);
+  assert.deepEqual(await rows(`select lang from public.profiles where id = '${KOFI}'`), [{ lang: null }]);
 }
 
 try {
