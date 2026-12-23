@@ -22,6 +22,7 @@ import { FavoritesProvider } from './src/state/FavoritesProvider';
 import { LocationProvider } from './src/state/LocationProvider';
 import { ReviewsProvider } from './src/state/ReviewsProvider';
 import { SettingsProvider } from './src/state/SettingsProvider';
+import { SyncProvider } from './src/sync/SyncProvider';
 
 // Keep the native splash up until LaunchIntro has drawn its first frame (it hides it then).
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -72,11 +73,14 @@ function AppTree() {
     <SettingsProvider>
       <FavoritesProvider>
         <ReviewsProvider>
-          <LocationProvider>
-            <AfiwaProvider>
-              <RootNavigator />
-            </AfiwaProvider>
-          </LocationProvider>
+          {/* Inside the data it keeps in the person's account. */}
+          <SyncProvider>
+            <LocationProvider>
+              <AfiwaProvider>
+                <RootNavigator />
+              </AfiwaProvider>
+            </LocationProvider>
+          </SyncProvider>
         </ReviewsProvider>
       </FavoritesProvider>
     </SettingsProvider>

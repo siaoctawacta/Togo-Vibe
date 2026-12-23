@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Small JSON helpers over AsyncStorage (localStorage on web). Everything the
-// user creates in the app (saved places, reviews, settings, profile) lives on
-// the device only until accounts and sync arrive with the backend.
+// user creates in the app (saved places, reviews, settings, profile) is kept
+// here first, then sent to their account by src/sync (offline-first).
 
 export const KEYS = {
   settings: 'togopulse:settings:v1',
@@ -11,6 +11,10 @@ export const KEYS = {
   reviews: 'togopulse:reviews:v1',
   lang: 'togopulse:lang:v1',
   reviewPrompt: 'togopulse:review-prompt:v1',
+  /** Id of the account the data above belongs to; absent for data from before sign-in. */
+  owner: 'togopulse:owner:v1',
+  /** Sections with changes not yet sent to the account. */
+  dirty: 'togopulse:dirty:v1',
 } as const;
 
 export async function loadJSON<T>(key: string, fallback: T): Promise<T> {
@@ -26,7 +30,7 @@ export function saveJSON(key: string, value: unknown) {
   AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
 }
 
-/** Wipes everything TogoPulse stored on this device. */
+/** Wipes everything TogoPulse stored on this device, except the sign-in session (signOut handles that). */
 export async function eraseAll() {
   await AsyncStorage.multiRemove(Object.values(KEYS)).catch(() => {});
 }

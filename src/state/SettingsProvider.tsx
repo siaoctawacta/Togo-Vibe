@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { markDirty } from '../sync/dirty';
 import { KEYS, loadJSON, saveJSON } from './storage';
 
 /** Second currency shown next to FCFA prices. */
@@ -16,6 +17,7 @@ export interface Settings {
 }
 
 export interface Profile {
+  /** A copy of the account's name (auth owns it: useAuth().setName). */
   name: string;
   /** First launch (ISO date). */
   since: string;
@@ -33,7 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const SPEECH_RATES: Record<SpeechRate, number> = { slow: 0.8, normal: 0.95, fast: 1.15 };
 
-const newProfile = (): Profile => ({ name: '', since: new Date().toISOString().slice(0, 10) });
+export const newProfile = (): Profile => ({ name: '', since: new Date().toISOString().slice(0, 10) });
 
 interface SettingsValue {
   settings: Settings;
@@ -43,6 +45,10 @@ interface SettingsValue {
   resetSettings: () => void;
   /** Forget everything held in memory (after the stored data was erased). */
   resetAll: () => void;
+  /** Sets both from the account (not an edit: nothing to send back). */
+  replaceAll: (settings: Settings, profile: Profile) => void;
+  /** False until what was stored on the device has been read. */
+  hydrated: boolean;
 }
 
 const SettingsContext = createContext<SettingsValue | null>(null);
@@ -50,16 +56,22 @@ const SettingsContext = createContext<SettingsValue | null>(null);
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [profile, setProfile] = useState<Profile>(newProfile);
+  const [hydrated, setHydrated] = useState(false);
+  /** Set once replaceAll() ran: a late load must not bring back what it replaced. */
+  const replaced = useRef(false);
 
   // Load what was stored; a first launch stores the profile's start date.
   useEffect(() => {
     let cancelled = false;
     Promise.all([loadJSON<Partial<Settings>>(KEYS.settings, {}), loadJSON<Profile | null>(KEYS.profile, null)]).then(([s, p]) => {
       if (cancelled) return;
-      setSettings((cur) => ({ ...cur, ...s, notifications: { ...cur.notifications, ...s.notifications } }));
-      const loaded = p ?? newProfile();
-      setProfile(loaded);
-      if (!p) saveJSON(KEYS.profile, loaded);
+      if (!replaced.current) {
+        setSettings((cur) => ({ ...cur, ...s, notifications: { ...cur.notifications, ...s.notifications } }));
+        const loaded = p ?? newProfile();
+        setProfile(loaded);
+        if (!p) saveJSON(KEYS.profile, loaded);
+      }
+      setHydrated(true);
     });
     return () => {
       cancelled = true;
@@ -72,6 +84,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       saveJSON(KEYS.settings, next);
       return next;
     });
+    markDirty('profile');
   }, []);
 
   const updateProfile = useCallback((patch: Partial<Profile>) => {
@@ -80,11 +93,22 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       saveJSON(KEYS.profile, next);
       return next;
     });
+    // The name is not part of what sync sends (auth saves it), so it alone is not a change to push.
+    if (Object.keys(patch).some((k) => k !== 'name')) markDirty('profile');
   }, []);
 
   const resetSettings = useCallback(() => {
     setSettings(DEFAULT_SETTINGS);
     saveJSON(KEYS.settings, DEFAULT_SETTINGS);
+    markDirty('profile');
+  }, []);
+
+  const replaceAll = useCallback((nextSettings: Settings, nextProfile: Profile) => {
+    replaced.current = true;
+    setSettings(nextSettings);
+    setProfile(nextProfile);
+    saveJSON(KEYS.settings, nextSettings);
+    saveJSON(KEYS.profile, nextProfile);
   }, []);
 
   const resetAll = useCallback(() => {
@@ -93,8 +117,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SettingsValue>(
-    () => ({ settings, update, profile, updateProfile, resetSettings, resetAll }),
-    [settings, update, profile, updateProfile, resetSettings, resetAll],
+    () => ({ settings, update, profile, updateProfile, resetSettings, resetAll, replaceAll, hydrated }),
+    [settings, update, profile, updateProfile, resetSettings, resetAll, replaceAll, hydrated],
   );
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
