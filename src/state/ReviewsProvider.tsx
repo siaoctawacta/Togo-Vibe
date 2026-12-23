@@ -31,7 +31,8 @@ interface ReviewsValue {
 
 const ReviewsContext = createContext<ReviewsValue | null>(null);
 
-const newestFirst = (a: Review, b: Review) => b.date.localeCompare(a.date);
+/** Newest first; the same day falls back on the id, so every list sorts the same way. */
+export const newestFirst = (a: Review, b: Review) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
 
 export function ReviewsProvider({ children }: { children: ReactNode }) {
   const [mine, setMine] = useState<Review[]>([]);

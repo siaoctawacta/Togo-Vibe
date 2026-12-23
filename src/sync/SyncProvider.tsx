@@ -3,20 +3,22 @@ import { AppState } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import { useFavorites } from '../state/FavoritesProvider';
-import { useReviews } from '../state/ReviewsProvider';
+import { newestFirst, useReviews } from '../state/ReviewsProvider';
 import { DEFAULT_SETTINGS, newProfile, useSettings } from '../state/SettingsProvider';
 import { eraseAll } from '../state/storage';
+import { readBaseline, writeBaseline } from './baseline';
 import { clearDirty, dirtyMarks, markDirty, readDirty, SECTIONS, subscribeDirty, type Section } from './dirty';
-import { changedSections, mergeAccount, newestFirst } from './merge';
-import { readOwner, setOwner } from './owner';
-import { bindRemote, type AccountData, type Remote } from './remote';
+import { changedSections, deviceSections, mergeAccount } from './merge';
+import { readClaim, readOwner, setClaim, setOwner } from './owner';
+import { bindRemote, type AccountData, type Baseline, type Remote } from './remote';
 
 // Keeps the person's data in their account, offline-first. The providers stay the copy the
 // screens read; edits mark a section dirty and are pushed 2 s after the last one, when the
 // app comes back to the foreground, and on retry after a failure. On sign-in the device's
 // data is reconciled with the account according to whose data it is (see reconcile).
-// All network work runs one job at a time, and a job started for one person never applies
-// anything once someone else (or nobody) is signed in.
+// All work runs one job at a time. When the person changes, the old person's job gives up
+// at its next step (it never applies or stores anything after that) and the next person's
+// jobs start once it has.
 
 const PUSH_DELAY_MS = 2000;
 const RETRY_MS = 30_000;
@@ -40,9 +42,31 @@ const SyncContext = createContext<SyncValue | null>(null);
 /** Thrown when the person signed in changed while a job was waiting. */
 class Stale extends Error {}
 
-interface Job {
-  uid: string;
+interface Session {
+  uid: string | null;
+  /** Changes whenever the signed-in person does. */
   gen: number;
+  name: string;
+  /** Rejects with Stale when the session ends, so waiting jobs give up at once. */
+  ended: Promise<never>;
+  end: () => void;
+}
+
+function startSession(uid: string | null, gen: number, name: string): Session {
+  let end = () => {};
+  const ended = new Promise<never>((_resolve, reject) => {
+    end = () => reject(new Stale());
+  });
+  ended.catch(() => {});
+  return { uid, gen, name, ended, end };
+}
+
+/** The saved places and reviews of `data`, for the sections given, as baseline entries. */
+function baselineOf(data: AccountData, sections: readonly Section[]): Partial<Baseline> {
+  return {
+    ...(sections.includes('favorites') ? { favorites: data.favorites } : null),
+    ...(sections.includes('reviews') ? { reviews: data.reviews.map((r) => r.id) } : null),
+  };
 }
 
 const EMPTY: AccountData = {
@@ -66,17 +90,15 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
   const uid = user?.id ?? null;
   const userName = user?.name ?? '';
 
+  const rendered = useMemo<AccountData>(
+    () => ({ favorites: favorites.keys, reviews: reviews.mine, settings: settings.settings, profile: settings.profile, lang: i18n.langPref }),
+    [favorites.keys, reviews.mine, settings.settings, settings.profile, i18n.langPref],
+  );
   /** The device's data as the providers last rendered it, or as this provider last applied it. */
   const local = useRef<AccountData>(EMPTY);
   useLayoutEffect(() => {
-    local.current = {
-      favorites: favorites.keys,
-      reviews: reviews.mine,
-      settings: settings.settings,
-      profile: settings.profile,
-      lang: i18n.langPref,
-    };
-  }, [favorites.keys, reviews.mine, settings.settings, settings.profile, i18n.langPref]);
+    local.current = rendered;
+  }, [rendered]);
 
   const setters = useRef({
     favorites: favorites.replace,
@@ -95,10 +117,10 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     };
   }, [favorites.replace, reviews.replace, settings.replaceAll, i18n.replaceLangPref, settings.updateProfile]);
 
-  /** Who the work is for; `gen` changes whenever the signed-in person does. */
-  const session = useRef<{ uid: string | null; gen: number; name: string }>({ uid: null, gen: 0, name: '' });
+  const session = useRef<Session>(startSession(null, 0, ''));
   /** The person whose data has been reconciled with their account since they signed in. */
   const reconciled = useRef<string | null>(null);
+  /** Every job, one after the other (never reset: a new person's jobs wait for the old ones to give up). */
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const timers = useRef<{ push?: ReturnType<typeof setTimeout>; retry?: ReturnType<typeof setTimeout> }>({});
   const [hydration] = useState(() => {
@@ -106,7 +128,9 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     const promise = new Promise<void>((r) => (resolve = r));
     return { promise, resolve };
   });
-  const [dirtyCount, setDirtyCount] = useState(0);
+  const [dirtyList, setDirtyList] = useState<Section[]>([]);
+  /** No owner tag: the device's own data is not (all) in an account yet. */
+  const [unowned, setUnowned] = useState(false);
   /** The latest sync, for the retry timer that a sync sets. */
   const retry = useRef<() => Promise<boolean>>(async () => true);
 
@@ -116,16 +140,23 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     timers.current = {};
   }, []);
 
-  /** Forget every job of the person who was signed in. */
+  /** Ends the jobs of the person who was signed in. */
   const newSession = useCallback(
     (next: string | null) => {
-      session.current = { uid: next, gen: session.current.gen + 1, name: session.current.name };
+      const old = session.current;
+      old.end();
+      session.current = startSession(next, old.gen + 1, old.name);
       reconciled.current = null;
-      queue.current = Promise.resolve();
       clearTimers();
     },
     [clearTimers],
   );
+
+  const enqueue = useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
+    const run = queue.current.then(work);
+    queue.current = run.catch(() => {});
+    return run;
+  }, []);
 
   useLayoutEffect(() => {
     session.current.name = userName;
@@ -166,21 +197,32 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     local.current = next;
   }, []);
 
-  const wipeLocal = useCallback(async () => {
-    await eraseAll();
-    await setOwner(null);
-    await clearDirty(SECTIONS);
-    apply({ ...EMPTY, profile: newProfile() }, SECTIONS);
-  }, [apply]);
+  /**
+   * Erases the person's data from the phone (owner, claim, baseline and dirty marks too).
+   * `step` makes a job's wipe give up, with nothing applied, if the job goes stale.
+   */
+  const wipeDevice = useCallback(
+    async (step: <T>(work: Promise<T>) => Promise<T> = (work) => work) => {
+      await step(eraseAll());
+      await step(setOwner(null));
+      await step(clearDirty(SECTIONS));
+      apply({ ...EMPTY, profile: newProfile() }, SECTIONS);
+      setUnowned(true);
+    },
+    [apply],
+  );
 
   const sync = useCallback((): Promise<boolean> => {
-    const { uid: current, gen } = session.current;
-    if (!remote || !current) return Promise.resolve(true);
-    const job: Job = { uid: current, gen };
-    const alive = () => session.current.gen === job.gen;
-    const check = () => {
-      if (!alive()) throw new Stale();
-    };
+    const current = session.current;
+    const uid = current.uid;
+    if (!remote || !uid) return Promise.resolve(true);
+    const alive = () => session.current.gen === current.gen;
+    /** Waits for `work`, unless the session ends first; either way a stale job stops here. */
+    const step = <T,>(work: Promise<T>): Promise<T> =>
+      Promise.race([work, current.ended]).then((value) => {
+        if (!alive()) throw new Stale();
+        return value;
+      });
     const withName = (data: AccountData, since = data.profile.since): AccountData => ({
       ...data,
       profile: { ...data.profile, name: session.current.name, since },
@@ -188,59 +230,79 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
 
     /** Sends every dirty section; a change made meanwhile stays dirty. */
     const pushDirty = async () => {
-      await readDirty();
-      check();
+      await step(readDirty());
+      const baseline = await step(readBaseline(uid));
       const marks = dirtyMarks();
       if (!marks.size) return;
       const sections = SECTIONS.filter((s) => marks.has(s));
-      await remote.pushAccount(job.uid, local.current, sections);
-      check();
-      await clearDirty(sections, marks);
+      const data = local.current;
+      await step(remote.pushAccount(uid, data, sections, baseline));
+      await step(writeBaseline(uid, baselineOf(data, sections)));
+      await step(clearDirty(sections, marks));
+    };
+
+    /** This person's data: send what is pending, then take the account's copy. */
+    const pullAsOwner = async () => {
+      await pushDirty();
+      const account = await step(remote.fetchAccount(uid));
+      // Sections edited in the meantime are newer; they go out next.
+      const dirty = dirtyMarks();
+      const sections = SECTIONS.filter((s) => !dirty.has(s));
+      apply(withName(account, account.profile.since || local.current.profile.since), sections);
+      await step(writeBaseline(uid, baselineOf(account, sections)));
+      reconciled.current = uid;
+    };
+
+    const own = async () => {
+      await step(setOwner(uid));
+      await step(setClaim(null));
+      setUnowned(false);
     };
 
     const reconcile = async () => {
-      const owner = await readOwner();
-      check();
+      const owner = await step(readOwner());
+      const claim = await step(readClaim());
+      if (owner === uid) return pullAsOwner();
 
-      if (owner === job.uid) {
-        // This person's data: send what is pending, then take the account's copy, except
-        // for sections edited in the meantime (they are newer and go out next).
+      if (owner !== null || (claim !== null && claim !== uid)) {
+        // Someone else's data, or unowned data already mixed with someone else's account:
+        // wiped, never uploaded.
+        await wipeDevice(step);
+      } else if (claim === uid) {
+        // Merged with this account earlier but not sent: finish sending (dirty marks and the
+        // baseline say what), without merging again, then it is this person's.
         await pushDirty();
-        const account = await remote.fetchAccount(job.uid);
-        check();
-        const dirty = dirtyMarks();
-        apply(withName(account, account.profile.since || local.current.profile.since), SECTIONS.filter((s) => !dirty.has(s)));
-        reconciled.current = job.uid;
-        return;
+        await own();
+        return pullAsOwner();
       }
 
-      // Someone else's data is wiped, never uploaded. What remains is unowned.
-      if (owner !== null) await wipeLocal();
-      check();
-
-      const account = await remote.fetchAccount(job.uid);
-      check();
-      // From here to the push nothing waits, so no edit slips between the snapshot and the marks.
+      const account = await step(remote.fetchAccount(uid));
+      // Before mixing in the account's data: mark what the device has of its own, store the
+      // marks, then claim the device. A restart after this finishes the job instead of merging.
+      for (const s of deviceSections(local.current)) markDirty(s);
+      await step(readDirty());
+      await step(setClaim(uid));
+      // From here to the marks nothing waits, so no edit slips between the snapshot and them.
       const merged = withName(mergeAccount(local.current, account));
       const changed = changedSections(merged, account);
       apply(merged, SECTIONS);
-      // Remember what the account still lacks, in case the push fails or the app is killed.
       for (const s of changed) markDirty(s);
       const marks = dirtyMarks();
-      if (changed.length) await remote.pushAccount(job.uid, merged, changed);
-      check();
-      // Only now is the device this person's: a failed push leaves it unowned, and the merge
-      // runs again next time (unions, so nothing pulled is lost).
-      await setOwner(job.uid);
-      await clearDirty([...marks.keys()], marks);
-      reconciled.current = job.uid;
+      // The account's rows are known now; nothing else may be deleted.
+      const known = baselineOf(account, SECTIONS) as Baseline;
+      await step(writeBaseline(uid, known));
+      if (changed.length) await step(remote.pushAccount(uid, merged, changed, known));
+      await step(writeBaseline(uid, baselineOf(merged, SECTIONS)));
+      // Only now is the device this person's; a failed push leaves it claimed.
+      await own();
+      await step(clearDirty([...marks.keys()], marks));
+      reconciled.current = uid;
     };
 
-    const run = async (): Promise<boolean> => {
-      await hydration.promise;
-      if (!alive()) return false;
+    return enqueue(async () => {
       try {
-        if (reconciled.current !== job.uid) await reconcile();
+        await step(hydration.promise);
+        if (reconciled.current !== uid) await reconcile();
         await pushDirty();
         clearTimeout(timers.current.retry);
         return true;
@@ -251,12 +313,8 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
         timers.current.retry = setTimeout(() => void retry.current(), RETRY_MS);
         return false;
       }
-    };
-
-    const next = queue.current.then(run, run);
-    queue.current = next.catch(() => {});
-    return next;
-  }, [remote, hydration, apply, wipeLocal]);
+    });
+  }, [remote, hydration, apply, wipeDevice, enqueue]);
 
   useLayoutEffect(() => {
     retry.current = sync;
@@ -272,12 +330,23 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     if (uid && hydrated && local.current.profile.name !== userName) setters.current.updateProfile({ name: userName });
   }, [uid, userName, hydrated]);
 
-  // Count pending sections; push 2 s after the last edit.
+  // Whether the device's data is tagged with an account yet.
+  useEffect(() => {
+    if (!remote) return;
+    let mounted = true;
+    readOwner().then((owner) => mounted && setUnowned(owner === null));
+    return () => {
+      mounted = false;
+    };
+  }, [remote]);
+
+  // Track pending sections; push 2 s after the last edit.
   useEffect(() => {
     let mounted = true;
-    readDirty().then((list) => mounted && setDirtyCount(list.length));
+    readDirty().then((list) => mounted && setDirtyList(list));
     const unsubscribe = subscribeDirty((change) => {
-      setDirtyCount(dirtyMarks().size);
+      const marks = dirtyMarks();
+      setDirtyList(SECTIONS.filter((s) => marks.has(s)));
       if (change !== 'mark' || !remote || !session.current.uid) return;
       // Edits before the sign-in reconciliation are sent by it.
       if (reconciled.current !== session.current.uid) return;
@@ -317,18 +386,21 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
       });
       if (!saved && !force) return 'unsaved';
       await signOut();
-      // Nothing started for this person may land on the device from now on.
+      // The person's jobs give up; the wipe runs after them and before anyone else's.
       newSession(null);
-      await wipeLocal();
+      await enqueue(() => wipeDevice());
       return 'done';
     },
-    [flush, signOut, newSession, wipeLocal],
+    [flush, signOut, newSession, enqueue, wipeDevice],
   );
 
-  const value = useMemo<SyncValue>(
-    () => ({ pending: remote ? dirtyCount : 0, flush, signOutAndWipe }),
-    [remote, dirtyCount, flush, signOutAndWipe],
-  );
+  // Pending: dirty sections, plus the device's own data while it is in no account yet.
+  const pending = useMemo(() => {
+    if (!remote) return 0;
+    return new Set([...dirtyList, ...(unowned ? deviceSections(rendered) : [])]).size;
+  }, [remote, dirtyList, unowned, rendered]);
+
+  const value = useMemo<SyncValue>(() => ({ pending, flush, signOutAndWipe }), [pending, flush, signOutAndWipe]);
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }
 

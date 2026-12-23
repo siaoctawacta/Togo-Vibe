@@ -18,16 +18,24 @@ export interface AccountData {
   lang: LangPref;
 }
 
+/** Saved-place keys and review ids last known to be in the account (see baseline.ts). */
+export interface Baseline {
+  favorites: string[];
+  reviews: string[];
+}
+
+const NO_BASELINE: Baseline = { favorites: [], reviews: [] };
+
 /** What SyncProvider needs from the account; tests pass an in-memory one. */
 export interface Remote {
   fetchAccount(userId: string): Promise<AccountData>;
-  pushAccount(userId: string, data: AccountData, sections: readonly Section[]): Promise<void>;
+  pushAccount(userId: string, data: AccountData, sections: readonly Section[], baseline?: Baseline): Promise<void>;
 }
 
 export function bindRemote(client: SupabaseClient): Remote {
   return {
     fetchAccount: (userId) => fetchAccount(client, userId),
-    pushAccount: (userId, data, sections) => pushAccount(client, userId, data, sections),
+    pushAccount: (userId, data, sections, baseline) => pushAccount(client, userId, data, sections, baseline),
   };
 }
 
@@ -124,27 +132,28 @@ export async function fetchAccount(client: SupabaseClient, userId: string): Prom
 }
 
 /**
- * Sends the given sections. Saved places and reviews are replaced as sets: present rows
- * are upserted, then the person's other rows deleted. Upserts on the primary keys make a
- * retried push harmless.
+ * Sends the given sections. The device's saved places and reviews are upserted (on the
+ * primary keys, so a retried push is harmless); then only the rows in `baseline` that the
+ * device no longer has are deleted. A row this device never knew about (added on another
+ * phone) is never deleted.
  */
 export async function pushAccount(
   client: SupabaseClient,
   userId: string,
   data: AccountData,
   sections: readonly Section[],
+  baseline: Baseline = NO_BASELINE,
 ): Promise<void> {
   if (sections.includes('favorites')) {
-    const base = Date.now();
     if (data.favorites.length) {
       // Most recent first locally; the dates keep that order for the next pull. Rows
       // already there keep theirs.
+      const base = Date.now();
       const rows = data.favorites.map((key, i) => ({ user_id: userId, key, created_at: new Date(base - i).toISOString() }));
       check(await client.from('favorites').upsert(rows, { onConflict: 'user_id,key', ignoreDuplicates: true }));
     }
-    let gone = client.from('favorites').delete().eq('user_id', userId);
-    if (data.favorites.length) gone = gone.not('key', 'in', inList(data.favorites));
-    check(await gone);
+    const gone = baseline.favorites.filter((key) => !data.favorites.includes(key as FavoriteKey));
+    if (gone.length) check(await client.from('favorites').delete().eq('user_id', userId).filter('key', 'in', inList(gone)));
   }
 
   if (sections.includes('reviews')) {
@@ -152,9 +161,9 @@ export async function pushAccount(
       const rows = data.reviews.map((r) => toReviewRow(userId, r));
       check(await client.from('reviews').upsert(rows, { onConflict: 'user_id,id' }));
     }
-    let gone = client.from('reviews').delete().eq('user_id', userId);
-    if (data.reviews.length) gone = gone.not('id', 'in', inList(data.reviews.map((r) => r.id)));
-    check(await gone);
+    const ids = new Set(data.reviews.map((r) => r.id));
+    const gone = baseline.reviews.filter((id) => !ids.has(id));
+    if (gone.length) check(await client.from('reviews').delete().eq('user_id', userId).filter('id', 'in', inList(gone)));
   }
 
   if (sections.includes('profile')) {

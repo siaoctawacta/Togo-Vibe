@@ -1,4 +1,5 @@
 import type { Review } from '../data/types';
+import { newestFirst } from '../state/ReviewsProvider';
 import { DEFAULT_SETTINGS, type Profile } from '../state/SettingsProvider';
 import { SECTIONS, type Section } from './dirty';
 import type { AccountData } from './remote';
@@ -15,8 +16,6 @@ function canonical(value: unknown): string {
 }
 
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b);
-
-export const newestFirst = (a: Review, b: Review) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
 
 const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
 
@@ -66,4 +65,14 @@ export function changedSections(next: AccountData, account: AccountData): Sectio
       !same(next.settings, account.settings) || next.lang !== account.lang || !same(sent(next.profile), sent(account.profile)),
   };
   return SECTIONS.filter((s) => changed[s]);
+}
+
+/** Sections where the device holds something of its own (not empty, not the defaults). */
+export function deviceSections(device: AccountData): Section[] {
+  const has: Record<Section, boolean> = {
+    favorites: device.favorites.length > 0,
+    reviews: device.reviews.length > 0,
+    profile: !same(device.settings, DEFAULT_SETTINGS) || device.lang !== 'device' || device.profile.appRating != null,
+  };
+  return SECTIONS.filter((s) => has[s]);
 }

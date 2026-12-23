@@ -16,7 +16,7 @@ function fakeClient(results: Record<string, Result[]> = {}) {
     const query: unknown[] = [table];
     queries.push(query);
     const builder: Record<string, unknown> = {};
-    for (const method of ['select', 'eq', 'order', 'maybeSingle', 'upsert', 'update', 'delete', 'not']) {
+    for (const method of ['select', 'eq', 'order', 'maybeSingle', 'upsert', 'update', 'delete', 'filter']) {
       builder[method] = (...args: unknown[]) => {
         query.push([method, ...args]);
         return builder;
@@ -137,10 +137,11 @@ test('fetchAccount throws when a query fails', async () => {
   await expect(fetchAccount(client, 'u1')).rejects.toBe(error);
 });
 
-test('pushAccount replaces favorites and reviews as sets and updates the profile', async () => {
+test('pushAccount upserts the device’s rows, deletes only what the baseline knew, and updates the profile', async () => {
   const { client, queries } = fakeClient({ profiles: [{ data: [{ id: 'u1' }] }] });
+  const baseline = { favorites: ['place:koutammakou', 'place:gone', 'spot:x"y\\z'], reviews: ['mine-1', 'mine-old'] };
 
-  await pushAccount(client, 'u1', data, ['favorites', 'reviews', 'profile']);
+  await pushAccount(client, 'u1', data, ['favorites', 'reviews', 'profile'], baseline);
 
   expect(queries).toEqual([
     [
@@ -154,7 +155,7 @@ test('pushAccount replaces favorites and reviews as sets and updates the profile
         { onConflict: 'user_id,key', ignoreDuplicates: true },
       ],
     ],
-    ['favorites', ['delete'], ['eq', 'user_id', 'u1'], ['not', 'key', 'in', '("place:koutammakou","spot:a,b\\"c")']],
+    ['favorites', ['delete'], ['eq', 'user_id', 'u1'], ['filter', 'key', 'in', '("place:gone","spot:x\\"y\\\\z")']],
     [
       'reviews',
       [
@@ -174,7 +175,7 @@ test('pushAccount replaces favorites and reviews as sets and updates the profile
         { onConflict: 'user_id,id' },
       ],
     ],
-    ['reviews', ['delete'], ['eq', 'user_id', 'u1'], ['not', 'id', 'in', '("mine-1")']],
+    ['reviews', ['delete'], ['eq', 'user_id', 'u1'], ['filter', 'id', 'in', '("mine-old")']],
     [
       'profiles',
       [
@@ -194,12 +195,22 @@ test('pushAccount replaces favorites and reviews as sets and updates the profile
   ]);
 });
 
-test('pushAccount with empty sets deletes all of the person’s rows', async () => {
+test('pushAccount without a baseline deletes nothing', async () => {
   const { client, queries } = fakeClient();
-  await pushAccount(client, 'u1', { ...data, favorites: [], reviews: [] }, ['favorites', 'reviews']);
+  await pushAccount(client, 'u1', data, ['favorites', 'reviews']);
+  expect(queries.map((q) => q[1])).toEqual([expect.arrayContaining(['upsert']), expect.arrayContaining(['upsert'])]);
+  expect(queries).toHaveLength(2);
+});
+
+test('pushAccount with an empty device set deletes every row the baseline knew', async () => {
+  const { client, queries } = fakeClient();
+  await pushAccount(client, 'u1', { ...data, favorites: [], reviews: [] }, ['favorites', 'reviews'], {
+    favorites: ['place:a', 'place:b'],
+    reviews: ['r1'],
+  });
   expect(queries).toEqual([
-    ['favorites', ['delete'], ['eq', 'user_id', 'u1']],
-    ['reviews', ['delete'], ['eq', 'user_id', 'u1']],
+    ['favorites', ['delete'], ['eq', 'user_id', 'u1'], ['filter', 'key', 'in', '("place:a","place:b")']],
+    ['reviews', ['delete'], ['eq', 'user_id', 'u1'], ['filter', 'id', 'in', '("r1")']],
   ]);
 });
 

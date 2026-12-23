@@ -15,6 +15,10 @@ export const KEYS = {
   owner: 'togopulse:owner:v1',
   /** Sections with changes not yet sent to the account. */
   dirty: 'togopulse:dirty:v1',
+  /** Id of the account the unowned data was merged with, while that merge is not yet sent. */
+  claim: 'togopulse:claim:v1',
+  /** Saved places and reviews last known to be in the account, and whose account that is. */
+  baseline: 'togopulse:baseline:v1',
 } as const;
 
 export async function loadJSON<T>(key: string, fallback: T): Promise<T> {

@@ -12,7 +12,7 @@ import { ReviewsProvider, useReviews } from '../state/ReviewsProvider';
 import { DEFAULT_SETTINGS, SettingsProvider, useSettings, type Profile } from '../state/SettingsProvider';
 import { KEYS } from '../state/storage';
 import { clearDirty, readDirty, SECTIONS, type Section } from '../sync/dirty';
-import { readOwner } from '../sync/owner';
+import { readClaim, readOwner } from '../sync/owner';
 import type { AccountData, Remote } from '../sync/remote';
 import { SyncProvider, useSync } from '../sync/SyncProvider';
 import { fakeBackend } from './fakeBackend';
@@ -72,7 +72,7 @@ function fakeRemote(accounts: Record<string, AccountData> = {}) {
       if (state.offline) throw new Error('offline');
       return structuredClone(accounts[userId] ?? account());
     },
-    pushAccount: async (userId, data, sections) => {
+    pushAccount: async (userId, data, sections, baseline) => {
       calls.push(['push', userId, [...sections]]);
       const hold = holds.push;
       holds.push = undefined;
@@ -80,8 +80,16 @@ function fakeRemote(accounts: Record<string, AccountData> = {}) {
       if (state.offline) throw new Error('offline');
       const acc = (accounts[userId] ??= account());
       const copy = structuredClone(data);
-      if (sections.includes('favorites')) acc.favorites = copy.favorites;
-      if (sections.includes('reviews')) acc.reviews = copy.reviews;
+      // Like remote.ts: upsert what the device has, delete only what the baseline knew and the device dropped.
+      if (sections.includes('favorites')) {
+        const gone = (baseline?.favorites ?? []).filter((k) => !copy.favorites.includes(k as FavoriteKey));
+        acc.favorites = [...copy.favorites, ...acc.favorites.filter((k) => !copy.favorites.includes(k) && !gone.includes(k))];
+      }
+      if (sections.includes('reviews')) {
+        const ids = copy.reviews.map((r) => r.id);
+        const gone = (baseline?.reviews ?? []).filter((id) => !ids.includes(id));
+        acc.reviews = [...copy.reviews, ...acc.reviews.filter((r) => !ids.includes(r.id) && !gone.includes(r.id))];
+      }
       if (sections.includes('profile')) {
         acc.settings = copy.settings;
         acc.lang = copy.lang;
@@ -118,11 +126,16 @@ function DataProviders({ children }: { children: ReactNode }) {
 }
 
 /** Lets timers, storage and the fake network run until nothing is left to do. */
-const settle = (ms = 0) => act(() => jest.advanceTimersByTimeAsync(ms));
+const settle = (ms = 0) =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+    // A sync is a long chain of awaits; let every link of it run.
+    for (let i = 0; i < 20; i++) await jest.advanceTimersByTimeAsync(0);
+  });
 
 async function renderApp({ user = ama as AuthUser | null, remote }: { user?: AuthUser | null; remote?: Remote } = {}) {
   const fake = fakeBackend(user);
-  const { result } = await renderHook(useHooks, {
+  const { result, unmount } = await renderHook(useHooks, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <I18nProvider>
         <AuthProvider backend={fake.backend} methods={['phone', 'email']}>
@@ -136,7 +149,7 @@ async function renderApp({ user = ama as AuthUser | null, remote }: { user?: Aut
   await settle();
   // Always the latest render.
   const h = new Proxy({} as Hooks, { get: (_target, key: keyof Hooks) => result.current[key] });
-  return { ...fake, h };
+  return { ...fake, h, unmount };
 }
 
 async function seed(values: Partial<Record<keyof typeof KEYS, unknown>>) {
@@ -154,8 +167,15 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   await clearDirty(SECTIONS);
 });
+const multiRemove = jest.mocked(AsyncStorage.multiRemove);
+const removeStored = multiRemove.getMockImplementation()!;
+const setItem = jest.mocked(AsyncStorage.setItem);
+const writeStored = setItem.getMockImplementation()!;
+
 afterEach(() => {
   getItem.mockImplementation(readStored);
+  multiRemove.mockImplementation(removeStored);
+  setItem.mockImplementation(writeStored);
   jest.useRealTimers();
 });
 
@@ -594,14 +614,200 @@ test('without a database, sync does nothing but sign-out still wipes', async () 
   expect(await readOwner()).toBeNull();
 });
 
-test('a section is not pushed before the sign-in merge, and dirty sections survive a restart', async () => {
+test('dirty sections survive a restart and go out before the pull', async () => {
   await seed({ owner: 'u1', favorites: ['place:fazao'], dirty: ['favorites'] as Section[] });
   const server = fakeRemote({ u1: account({ favorites: ['place:koutammakou'] }) });
   const { h } = await renderApp({ remote: server.remote });
 
-  // The unsent change from the last run goes out first, then the pull keeps it.
+  // The unsent change from the last run goes out first; with no baseline nothing is deleted,
+  // so the place this phone never knew about stays.
   expect(server.pushes()).toEqual([['push', 'u1', ['favorites']]]);
-  expect(server.accounts.u1.favorites).toEqual(['place:fazao']);
-  expect(h.favorites.keys).toEqual(['place:fazao']);
+  expect(server.accounts.u1.favorites).toEqual(['place:fazao', 'place:koutammakou']);
+  expect(h.favorites.keys).toEqual(['place:fazao', 'place:koutammakou']);
   expect(h.sync.pending).toBe(0);
+});
+
+test('a push never deletes what another device added', async () => {
+  await seed({
+    owner: 'u1',
+    favorites: ['place:fazao', 'place:new-here'],
+    reviews: [review('r1', '2026-12-01')],
+    dirty: ['favorites', 'reviews'] as Section[],
+    // What this phone last saw in the account: not R2 or the other phone's place.
+    baseline: { uid: 'u1', favorites: ['place:fazao'], reviews: ['r1'] },
+  });
+  const server = fakeRemote({
+    u1: account({
+      favorites: ['place:fazao', 'place:other-phone'],
+      reviews: [review('r1', '2026-12-01'), review('r2', '2026-12-10')],
+    }),
+  });
+  const { h } = await renderApp({ remote: server.remote });
+
+  expect(server.pushes()).toEqual([['push', 'u1', ['favorites', 'reviews']]]);
+  expect([...server.accounts.u1.favorites].sort()).toEqual(['place:fazao', 'place:new-here', 'place:other-phone']);
+  expect(server.accounts.u1.reviews.map((r) => r.id).sort()).toEqual(['r1', 'r2']);
+  // And the pull brings them here.
+  expect([...h.favorites.keys].sort()).toEqual(['place:fazao', 'place:new-here', 'place:other-phone']);
+  expect(h.reviews.mine.map((r) => r.id)).toEqual(['r2', 'r1']);
+});
+
+test('a place saved during a pull does not let the next push delete the account’s other places', async () => {
+  await seed({ owner: 'u1', favorites: ['place:mine'] });
+  const server = fakeRemote({ u1: account({ favorites: ['place:mine', 'place:other-phone'] }) });
+  const resume = server.hold('fetch');
+  const { h } = await renderApp({ remote: server.remote });
+
+  // Saved while the pull is on its way: the pulled list is not applied over it.
+  await act(async () => h.favorites.toggle('place', 'new'));
+  await act(async () => resume());
+  await settle();
+  expect(h.favorites.keys).toEqual(['place:new', 'place:mine']);
+
+  await settle(2000);
+  expect([...server.accounts.u1.favorites].sort()).toEqual(['place:mine', 'place:new', 'place:other-phone']);
+});
+
+test('a deletion on this device deletes it in the account', async () => {
+  await seed({ owner: 'u1' });
+  const server = fakeRemote({
+    u1: account({ favorites: ['place:fazao', 'place:koutammakou'], reviews: [review('r1', '2026-12-01')] }),
+  });
+  const { h } = await renderApp({ remote: server.remote });
+  expect(h.favorites.keys).toEqual(['place:fazao', 'place:koutammakou']);
+
+  await act(async () => h.favorites.toggle('place', 'fazao'));
+  await act(async () => h.reviews.clearMine());
+  await settle(2000);
+  expect(server.accounts.u1.favorites).toEqual(['place:koutammakou']);
+  expect(server.accounts.u1.reviews).toEqual([]);
+
+  // Later pushes go on deleting from what they sent.
+  await act(async () => h.favorites.toggle('place', 'koutammakou'));
+  await settle(2000);
+  expect(server.accounts.u1.favorites).toEqual([]);
+});
+
+test('a failed merge never reaches the next account, and the device is wiped', async () => {
+  await seed({ favorites: ['place:device'], reviews: [review('mine-device', '2026-11-01')] });
+  const server = fakeRemote({
+    u1: account({ favorites: ['place:ama'], reviews: [review('mine-ama', '2026-12-01')] }),
+    u2: account({ favorites: ['place:kofi'] }),
+  });
+  const resume = server.hold('push');
+  const { h, emit } = await renderApp({ remote: server.remote });
+  server.state.offline = true;
+  await act(async () => resume());
+  await settle();
+  // Ama's account data is on the phone, merged but not sent; the phone is claimed, not owned.
+  expect([...h.favorites.keys].sort()).toEqual(['place:ama', 'place:device']);
+  expect(await readOwner()).toBeNull();
+  expect(await readClaim()).toBe('u1');
+
+  // Ama's session ends without the sign-out wipe; Kofi signs in.
+  server.state.offline = false;
+  await act(async () => emit(null));
+  await act(async () => emit(kofi));
+  await settle();
+
+  expect(h.favorites.keys).toEqual(['place:kofi']);
+  expect(h.reviews.mine).toEqual([]);
+  expect(server.accounts.u2.favorites).toEqual(['place:kofi']);
+  expect(server.accounts.u2.reviews).toEqual([]);
+  expect(server.pushes().filter((c) => c[1] === 'u2')).toEqual([]);
+  expect(await readOwner()).toBe('u2');
+  expect(await readClaim()).toBeNull();
+});
+
+test('a favorite deleted after a failed merge is not brought back', async () => {
+  await seed({ favorites: ['place:device'] });
+  const server = fakeRemote({ u1: account({ favorites: ['place:ama'] }) });
+  const resume = server.hold('push');
+  const { h } = await renderApp({ remote: server.remote });
+  server.state.offline = true;
+  await act(async () => resume());
+  await settle();
+  expect([...h.favorites.keys].sort()).toEqual(['place:ama', 'place:device']);
+
+  await act(async () => h.favorites.toggle('place', 'ama'));
+  server.state.offline = false;
+  let ok: boolean | undefined;
+  await act(async () => {
+    ok = await h.sync.flush();
+  });
+  expect(ok).toBe(true);
+  expect(h.favorites.keys).toEqual(['place:device']);
+  expect(server.accounts.u1.favorites).toEqual(['place:device']);
+  expect(await readOwner()).toBe('u1');
+  expect(await readClaim()).toBeNull();
+});
+
+test('an app killed right after claiming the phone loses none of its data', async () => {
+  await seed({ favorites: ['place:device'], lang: 'fr' });
+  const server = fakeRemote({ u1: account({ favorites: ['place:ama'] }) });
+  // The claim is stored, then the app dies before merging.
+  setItem.mockImplementation(async (key, ...rest) => {
+    await writeStored(key, ...rest);
+    if (key === KEYS.claim) throw new Error('killed');
+  });
+  const first = await renderApp({ remote: server.remote });
+  expect(await readClaim()).toBe('u1');
+  expect(first.h.favorites.keys).toEqual(['place:device']);
+  expect(server.pushes()).toEqual([]);
+  await first.unmount();
+
+  setItem.mockImplementation(writeStored);
+  const { h } = await renderApp({ remote: server.remote });
+  expect([...h.favorites.keys].sort()).toEqual(['place:ama', 'place:device']);
+  expect([...server.accounts.u1.favorites].sort()).toEqual(['place:ama', 'place:device']);
+  expect(server.accounts.u1.lang).toBe('fr');
+  expect(await readOwner()).toBe('u1');
+});
+
+test('pending counts device data the account does not have yet', async () => {
+  await seed({ favorites: ['place:fazao'], lang: 'fr' });
+  const server = fakeRemote({ u1: account() });
+  server.state.offline = true;
+  const { h } = await renderApp({ remote: server.remote });
+
+  // Nothing was edited, but the saved place and the language are not in the account.
+  expect(await readDirty()).toEqual([]);
+  expect(h.sync.pending).toBe(2);
+
+  server.state.offline = false;
+  let ok: boolean | undefined;
+  await act(async () => {
+    ok = await h.sync.flush();
+  });
+  expect(ok).toBe(true);
+  expect(h.sync.pending).toBe(0);
+});
+
+test('a wipe left over from the last person never lands after the next person’s merge', async () => {
+  await seed({ owner: 'u3', favorites: ['place:someone-else'] });
+  const server = fakeRemote({ u1: account({ favorites: ['place:ama'] }), u2: account({ favorites: ['place:kofi'] }) });
+  // Ama's wipe of the other person's data stalls in storage.
+  const gate = deferred();
+  let first = true;
+  multiRemove.mockImplementation(async (...args) => {
+    if (first) {
+      first = false;
+      await gate.promise;
+    }
+    return removeStored(...args);
+  });
+  const { h, emit } = await renderApp({ remote: server.remote });
+  expect(server.calls).toEqual([]);
+
+  // Kofi takes over; his sync runs once Ama's stale one has given up.
+  await act(async () => emit(kofi));
+  await settle();
+  expect(h.favorites.keys).toEqual(['place:kofi']);
+
+  // The stalled removal itself still lands (real AsyncStorage runs operations in order, so it
+  // could not come this late); what matters is that Ama's job applies nothing after it.
+  await act(async () => gate.resolve());
+  await settle();
+  expect(h.favorites.keys).toEqual(['place:kofi']);
+  expect(server.calls.filter((c) => c[1] === 'u1')).toEqual([]);
 });
