@@ -148,6 +148,51 @@ The same goes for `EXPO_PUBLIC_AFIWA_URL`, `EXPO_PUBLIC_SUPPORT_EMAIL` and the o
 
 **iPhone.** Installing a build on an iPhone outside the App Store needs a paid Apple Developer account. Register the phone first with `npx eas-cli@latest device:create`, then run the same build command with `--platform ios`.
 
+## Accounts (Supabase)
+
+User accounts, saved places, reviews and settings live in [Supabase](https://supabase.com). The server side is in `supabase/`:
+
+- `migrations/`: the `profiles`, `favorites` and `reviews` tables. Row-level security lets each person read and write only their own rows, and nobody can change their own `role`.
+- `functions/delete-account/`: deletes the signed-in account and its data.
+- `templates/otp-email.html`: the e-mail with the 6-digit code, in French and English.
+
+`npm run check:db` applies the migrations to an in-memory Postgres and checks those rules, with no Supabase project needed.
+
+### Set up the project
+
+1. Create a project on supabase.com in an EU region.
+2. Copy its URL and **publishable** key into `.env.local`:
+
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+   EXPO_PUBLIC_SUPABASE_KEY=<publishable key>
+   ```
+
+   Add the same two as EAS environment variables for `preview` and `production` (see [Install on a phone](#install-on-a-phone-eas-build)). Never put the secret or `service_role` key in the app or in EAS: everything named `EXPO_PUBLIC_…` can be read from the app.
+3. Under Authentication → URL Configuration, add the redirect URL `togopulse://auth/callback`. For development in Expo Go, also add the `exp://…/--/auth/callback` address that matches the one Expo Go prints.
+4. Under Authentication → Providers → Email, set the code (OTP) length to 6.
+5. Create the tables and deploy the function:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref>
+   npx supabase db push
+   npx supabase functions deploy delete-account
+   ```
+
+6. Under Authentication → Email Templates, paste `supabase/templates/otp-email.html` into both **Magic link** and **Confirm signup**.
+
+E-mail sign-in now works with Supabase's test mailer, which only allows a few messages an hour and may only deliver to your own team's addresses.
+
+### Turn on the other sign-in methods
+
+`EXPO_PUBLIC_AUTH_METHODS` is a comma-separated list of the buttons to show: `google`, `apple`, `phone`, `email`. It defaults to `email`, and `apple` only shows on iOS. Add a method only once it is configured:
+
+- **Phone (WhatsApp/SMS):** set Twilio Verify as the phone provider. Turn on Fraud Guard and limit SMS geo-permissions to the countries you expect, so bots can't run up the bill. Enable the WhatsApp channel once Meta has approved your sender.
+- **Google:** create a web OAuth client in Google Cloud with the redirect URI `https://<ref>.supabase.co/auth/v1/callback`, then give its client ID and secret to the Google provider.
+- **Apple:** enable the Apple provider with the iOS bundle id `com.togopulse.app`.
+- **E-mail for real users:** set up your own SMTP provider under Authentication → SMTP.
+
 ## Stack
 
 - **Expo SDK 58** · React Native 0.88 · React 19 · TypeScript
@@ -231,6 +276,8 @@ src/
 server/                      Afiwa's backend: holds the API key and relays chat turns to Claude
 scripts/brand/               render the app icons from src/theme/brandMark.js
 scripts/spots/               fetch Togo's places from Overture Maps and build spots.json and hotelsDirectory.json
+scripts/supabase/            check the database migration (npm run check:db)
+supabase/                    accounts backend: database schema, delete-account function, e-mail template
 ```
 
 ## Places screen

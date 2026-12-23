@@ -1,0 +1,37 @@
+<!-- Supabase e-mail template for the sign-in code ("Magic link" and "Confirm signup"). -->
+<!-- Suggested subject: TogoPulse : votre code / your code -->
+<!doctype html>
+<html lang="fr">
+  <body style="margin:0; padding:24px 12px; background-color:#FAF8F3; font-family:Helvetica,Arial,sans-serif; color:#121212;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px; margin:0 auto; background-color:#FFFFFF; border-radius:16px; overflow:hidden;">
+      <tr>
+        <td style="background-color:#006A4E; padding:20px 24px; border-bottom:4px solid #FFCE00; color:#FFFFFF; font-size:22px; font-weight:bold;">
+          TogoPulse
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:24px 24px 8px;">
+          <p style="margin:0 0 8px; font-size:18px; font-weight:bold;">Votre code de connexion</p>
+          <p style="margin:0; font-size:15px; line-height:22px; color:#4B5563;">Saisissez ce code dans l’application TogoPulse. Il expire bientôt et ne sert qu’une fois.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:16px 24px;">
+          <div style="background-color:#E9F4F0; border-radius:12px; padding:18px; text-align:center; font-size:38px; font-weight:bold; letter-spacing:8px; color:#006A4E;">{{ .Token }}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0 24px 24px; font-size:13px; line-height:19px; color:#6B7280;">
+          Vous n’avez rien demandé ? Ignorez cet e-mail et ne partagez ce code avec personne.
+        </td>
+      </tr>
+      <tr>
+        <td lang="en" style="padding:24px; border-top:1px solid #E5E7EB;">
+          <p style="margin:0 0 8px; font-size:16px; font-weight:bold;">Your sign-in code</p>
+          <p style="margin:0 0 8px; font-size:14px; line-height:21px; color:#4B5563;">Type the code above in the TogoPulse app. It expires soon and works only once.</p>
+          <p style="margin:0; font-size:13px; line-height:19px; color:#6B7280;">Didn’t ask for it? Ignore this e-mail and don’t share the code with anyone.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

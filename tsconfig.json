@@ -4,7 +4,7 @@
     "strict": true,
     "resolveJsonModule": true
   },
-  "exclude": ["node_modules", "server", "dist"],
+  "exclude": ["node_modules", "server", "dist", "supabase"],
   "include": [
     "**/*.ts",
     "**/*.tsx",
