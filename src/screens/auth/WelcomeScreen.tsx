@@ -20,11 +20,15 @@ import { FORM_MAX, readable } from '../../theme/layout';
 import { palette } from '../../theme/palette';
 import { shadows } from '../../theme/shadows';
 
-/** Offline means the phone says so; when it cannot tell, let the person try (a send reports `network`). */
+/**
+ * Offline only when the phone says it has no connection at all. "Internet not reachable" is a
+ * guess that is often wrong (captive portals, slow checks), and sign-in is mandatory, so the
+ * person may always try: a send that really cannot go out reports `network`.
+ */
 async function isOffline(): Promise<boolean> {
   try {
     const state = await Network.getNetworkStateAsync();
-    return state.isConnected === false || state.isInternetReachable === false;
+    return state.isConnected === false;
   } catch {
     return false;
   }
@@ -168,8 +172,9 @@ export function WelcomeScreen() {
                   {w.offlineTitle}
                 </Text>
                 <Text className="mt-1.5 text-center font-sans text-[14px] leading-[21px] text-ink-600">{w.offlineBody}</Text>
-                <View className="mt-5 self-stretch">
+                <View className="mt-5 gap-3 self-stretch">
                   <AuthButton label={w.retry} Icon={RotateCw} busy={checking} onPress={retry} />
+                  <AuthButton label={w.tryAnyway} variant="outline" disabled={checking} onPress={() => setOffline(false)} />
                 </View>
               </View>
             ) : (

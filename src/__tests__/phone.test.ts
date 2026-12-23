@@ -45,3 +45,22 @@ test('toE164 keeps the leading zero where it is part of the number', () => {
   expect(toE164('225', '712345678')).toBeNull();
   expect(toE164('225', '07123456789')).toBeNull();
 });
+
+test('toE164 drops a dial code typed without the plus', () => {
+  expect(toE164('233', '233241234567')).toBe('+233241234567');
+  expect(toE164('233', '233 24 123 4567')).toBe('+233241234567');
+  expect(toE164('228', '22890123456')).toBe('+22890123456');
+  expect(toE164('228', '228 90 12 34 56')).toBe('+22890123456');
+  expect(toE164('225', '2250712345678')).toBe('+2250712345678');
+  expect(toE164('229', '2290190123456')).toBe('+2290190123456');
+  expect(toE164('33', '33612345678')).toBe('+33612345678');
+  // A national number that only starts like the dial code is kept as typed.
+  expect(toE164('33', '0331234567')).toBe('+33331234567');
+  expect(toE164('1', '4155551234')).toBe('+14155551234');
+});
+
+test('toE164 accepts parentheses as separators', () => {
+  expect(toE164('1', '(415) 555-1234')).toBe('+14155551234');
+  expect(toE164('1', '+1 (415) 555-1234')).toBe('+14155551234');
+  expect(toE164('228', '(90) 12 34 56')).toBe('+22890123456');
+});

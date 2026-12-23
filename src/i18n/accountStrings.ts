@@ -8,6 +8,8 @@ export const accountEn = {
     save: 'Save',
     since: 'Exploring Togo since {date}',
     synced: 'Synced to your account',
+    pendingOne: '1 change waiting to sync',
+    pendingMany: '{n} changes waiting to sync',
     stats: { saved: 'Saved', reviews: 'Reviews', regions: 'Regions' },
     menu: {
       saved: 'Saved places',
@@ -248,6 +250,8 @@ export const accountFr: AccountStrings = {
     save: 'Enregistrer',
     since: 'Explore le Togo depuis le {date}',
     synced: 'Synchronisé avec votre compte',
+    pendingOne: '1 modification en attente de synchronisation',
+    pendingMany: '{n} modifications en attente de synchronisation',
     stats: { saved: 'Favoris', reviews: 'Avis', regions: 'Régions' },
     menu: {
       saved: 'Mes favoris',

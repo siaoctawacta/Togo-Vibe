@@ -29,15 +29,25 @@ const ZERO_IS_PART_OF_NUMBER = ['225', '229'];
  * or null when it cannot be a phone number there.
  */
 export function toE164(dial: string, input: string): string | null {
-  let national = input.replace(/[\s.-]/g, '');
+  let national = input.replace(/[\s.()-]/g, '');
+  let international = true;
   if (national.startsWith(`+${dial}`)) national = national.slice(dial.length + 1);
   else if (national.startsWith(`00${dial}`)) national = national.slice(dial.length + 2);
   // Another country's international prefix is not a national number.
   else if (national.startsWith('00')) return null;
+  else international = false;
   const keepsZero = ZERO_IS_PART_OF_NUMBER.includes(dial);
-  if (!keepsZero) national = national.replace(/^0/, '');
+  const fixedLength = dial === '228' || keepsZero;
   const valid = dial === '228' ? /^\d{8}$/ : keepsZero ? /^\d{10}$/ : /^\d{6,12}$/;
-  return valid.test(national) ? `+${dial}${national}` : null;
+  const trim = (digits: string) => (keepsZero ? digits : digits.replace(/^0/, ''));
+  let result = trim(national);
+  // The dial code typed without its '+' (233241234567 for Ghana): drop it when what is left
+  // is a valid number and the whole would be too long (or any length is allowed).
+  if (!international && national.startsWith(dial)) {
+    const rest = trim(national.slice(dial.length));
+    if (valid.test(rest) && (!fixedLength || !valid.test(result))) result = rest;
+  }
+  return valid.test(result) ? `+${dial}${result}` : null;
 }
 
 /** Readable form of an E.164 number; unknown dial codes are returned unchanged. */

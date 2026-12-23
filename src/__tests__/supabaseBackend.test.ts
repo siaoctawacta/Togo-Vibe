@@ -428,3 +428,21 @@ test('cancelling Apple returns null; Apple is refused off iOS', async () => {
   await expect(supabaseBackend(fake.client).signInWithApple()).rejects.toMatchObject({ code: 'unknown' });
   expect(fake.auth.signInWithIdToken).not.toHaveBeenCalled();
 });
+
+test('sign-out does not hang when the server never answers', async () => {
+  const fake = fakeClient();
+  fake.setSession();
+  const backend = supabaseBackend(fake.client);
+  await backend.current();
+  // The local session is gone before the request; only the revoke request hangs.
+  fake.auth.signOut.mockReturnValueOnce(new Promise(() => {}));
+  jest.useFakeTimers();
+  let done = false;
+  const signingOut = backend.signOut().then(() => (done = true));
+  await jest.advanceTimersByTimeAsync(4999);
+  expect(done).toBe(false);
+  await jest.advanceTimersByTimeAsync(1);
+  await signingOut;
+  expect(done).toBe(true);
+  await expect(AsyncStorage.getItem('togopulse:auth-user:v1')).resolves.toBeNull();
+});

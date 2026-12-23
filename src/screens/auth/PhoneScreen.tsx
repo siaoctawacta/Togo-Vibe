@@ -1,7 +1,8 @@
 import { Check, ChevronDown, MessageCircle, MessageSquareText } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import type { CodeChannel } from '../../auth/backend';
+import { useAuth } from '../../auth/AuthProvider';
+import type { PhoneChannel } from '../../auth/config';
 import { COUNTRIES, toE164, type Country } from '../../auth/phone';
 import { AuthButton, AuthPage, ErrorText, FieldInput } from '../../components/auth/AuthUI';
 import { BottomSheet } from '../../components/BottomSheet';
@@ -9,16 +10,16 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { palette } from '../../theme/palette';
 import { useSendCode } from './useSendCode';
 
-type PhoneChannel = Exclude<CodeChannel, 'email'>;
-
-/** Phone number with a country picker (Togo first) and the WhatsApp | SMS choice. */
+/** Phone number with a country picker (Togo first) and, when both are set up, the WhatsApp | SMS choice. */
 export function PhoneScreen() {
   const { t, lang } = useI18n();
   const p = t.auth.phone;
   const [country, setCountry] = useState<Country>(COUNTRIES[0]);
   const [number, setNumber] = useState('');
-  // WhatsApp first; the choice lives as long as this screen (back from Code keeps it).
-  const [channel, setChannel] = useState<PhoneChannel>('whatsapp');
+  // Only the channels the project sends on (WhatsApp first when both); the choice lives as long
+  // as this screen (back from Code keeps it).
+  const { channels: configured } = useAuth();
+  const [channel, setChannel] = useState<PhoneChannel>(configured[0]);
   const [picking, setPicking] = useState(false);
   const [focused, setFocused] = useState(false);
   const { send, busy, error, clearError } = useSendCode();
@@ -28,10 +29,8 @@ export function PhoneScreen() {
     if (e164) void send(channel, e164);
   };
 
-  const channels: { value: PhoneChannel; label: string; Icon: typeof MessageCircle }[] = [
-    { value: 'whatsapp', label: t.auth.code.channels.whatsapp, Icon: MessageCircle },
-    { value: 'sms', label: t.auth.code.channels.sms, Icon: MessageSquareText },
-  ];
+  const icons = { whatsapp: MessageCircle, sms: MessageSquareText };
+  const channels = configured.map((value) => ({ value, label: t.auth.code.channels[value], Icon: icons[value] }));
 
   return (
     <AuthPage title={p.title} body={p.body}>
@@ -69,26 +68,30 @@ export function PhoneScreen() {
         </View>
       </View>
 
-      <Text className="mb-2 ml-1 mt-6 font-sans-semibold text-[13px] text-ink-600">{p.channel}</Text>
-      <View className="flex-row gap-1 rounded-full bg-sand-100 p-1">
-        {channels.map(({ value, label, Icon }) => {
-          const on = channel === value;
-          const color = on ? 'white' : value === 'whatsapp' ? palette.whatsapp[700] : palette.ink[600];
-          return (
-            <Pressable
-              key={value}
-              onPress={() => setChannel(value)}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              aria-selected={on}
-              className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full ${on ? 'bg-forest' : ''}`}
-            >
-              <Icon size={18} color={color} />
-              <Text className={`font-sans-bold text-[15px] ${on ? 'text-white' : 'text-ink-600'}`}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {channels.length > 1 ? (
+        <>
+          <Text className="mb-2 ml-1 mt-6 font-sans-semibold text-[13px] text-ink-600">{p.channel}</Text>
+          <View className="flex-row gap-1 rounded-full bg-sand-100 p-1">
+            {channels.map(({ value, label, Icon }) => {
+              const on = channel === value;
+              const color = on ? 'white' : value === 'whatsapp' ? palette.whatsapp[700] : palette.ink[600];
+              return (
+                <Pressable
+                  key={value}
+                  onPress={() => setChannel(value)}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  aria-selected={on}
+                  className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full ${on ? 'bg-forest' : ''}`}
+                >
+                  <Icon size={18} color={color} />
+                  <Text className={`font-sans-bold text-[15px] ${on ? 'text-white' : 'text-ink-600'}`}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
 
       <ErrorText message={error} />
       <View className="mt-6">

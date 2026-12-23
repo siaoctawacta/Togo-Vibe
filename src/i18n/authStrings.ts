@@ -21,6 +21,7 @@ export const authEn = {
     offlineTitle: 'You are offline',
     offlineBody: 'Creating your account or signing in needs an internet connection. Turn on Wi-Fi or mobile data, then try again.',
     retry: 'Try again',
+    tryAnyway: 'Try anyway',
   },
   phone: {
     title: 'Your phone number',
@@ -87,6 +88,7 @@ export const authFr: AuthStrings = {
     offlineTitle: 'Vous êtes hors ligne',
     offlineBody: 'Pour créer votre compte ou vous connecter, il faut une connexion internet. Activez le Wi-Fi ou les données mobiles, puis réessayez.',
     retry: 'Réessayer',
+    tryAnyway: 'Essayer quand même',
   },
   phone: {
     title: 'Votre numéro de téléphone',

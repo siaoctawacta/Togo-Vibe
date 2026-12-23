@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useAuth } from '../auth/AuthProvider';
 import { useI18n } from '../i18n/I18nProvider';
 import { useLocation } from '../state/LocationProvider';
 import { nearbyEntries, runTool, type Session } from './catalog';
@@ -204,6 +205,16 @@ export function AfiwaProvider({ children }: { children: ReactNode }) {
     history.current = [];
     setMessages([]);
   }, []);
+
+  // A conversation belongs to the person who had it: it ends when they sign out, however the
+  // session ends, and the next person starts a new one.
+  const uid = useAuth().user?.id ?? null;
+  const owner = useRef(uid);
+  useEffect(() => {
+    if (owner.current === uid) return;
+    owner.current = uid;
+    reset();
+  }, [uid, reset]);
 
   const value = useMemo<AfiwaValue>(
     () => ({ messages, busy, mode: onlineConfigured ? 'ai' : 'offline', unreachable, send, stop, reset }),

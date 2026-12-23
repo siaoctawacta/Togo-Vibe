@@ -25,8 +25,8 @@ import { fakeBackend } from './fakeBackend';
 jest.mock('../auth/supabaseClient', () => ({ supabase: null }));
 jest.mock('expo-notifications', () => ({ getPermissionsAsync: async () => ({ granted: false, canAskAgain: true }) }));
 jest.mock('expo-store-review', () => ({ isAvailableAsync: async () => false, requestReview: async () => {} }));
-const mockResetChat = jest.fn();
-jest.mock('../afiwa/AfiwaProvider', () => ({ useAfiwa: () => ({ reset: mockResetChat }) }));
+// Settings has a "clear the chat" row; the conversation itself ends with the session (afiwaReset.test).
+jest.mock('../afiwa/AfiwaProvider', () => ({ useAfiwa: () => ({ reset: () => {} }) }));
 
 const ama: AuthUser = { id: 'u1', method: 'phone', phone: '+22890123456', name: 'Ama' };
 
@@ -35,7 +35,6 @@ const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 beforeEach(async () => {
   jest.useFakeTimers();
   alert.mockClear();
-  mockResetChat.mockClear();
   await AsyncStorage.clear();
   await clearDirty(SECTIONS);
   await AsyncStorage.multiSet([
@@ -165,13 +164,12 @@ test('clearing saved places says it deletes them from the account', async () => 
   expect(alert.mock.calls.at(-1)?.[1]).toBe('This removes all 1 saved items from your account.');
 });
 
-test('sign out with nothing left to send signs out once, wipes and resets the chat', async () => {
+test('sign out with nothing left to send signs out once and wipes', async () => {
   const { count } = await renderScreen(SettingsScreen);
   await fireEvent.press(row(/^Sign out$/));
   await settle();
   expect(alert).not.toHaveBeenCalled();
   expect(count('signOut')).toBe(1);
-  expect(mockResetChat).toHaveBeenCalledTimes(1);
   expect(await storedFavorites()).toEqual([]);
   expect(screen.getByText('signedOut')).toBeOnTheScreen();
 });
@@ -183,14 +181,12 @@ test('sign out with unsent changes asks first', async () => {
   await settle();
   expect(alert.mock.calls.at(-1)?.[1]).toBe('2 changes not saved yet. Sign out anyway?');
   expect(count('signOut')).toBe(0);
-  expect(mockResetChat).not.toHaveBeenCalled();
   expect(await storedFavorites()).toEqual(['place:fazao']);
   // Cancelled or not yet answered: the row can be used again.
   expect(row(/^Sign out$/)).not.toBeDisabled();
 
   await confirmLast();
   expect(count('signOut')).toBe(1);
-  expect(mockResetChat).toHaveBeenCalledTimes(1);
   expect(await storedFavorites()).toEqual([]);
 });
 
@@ -249,13 +245,12 @@ test('delete account failure keeps local data', async () => {
   await confirmLast();
   expect(alert.mock.calls.at(-1)?.[0]).toBe('No connection. Check your internet, then try again.');
   expect(count('signOut')).toBe(0);
-  expect(mockResetChat).not.toHaveBeenCalled();
   expect(await storedFavorites()).toEqual(['place:fazao']);
   expect(screen.getByText('+228 90 12 34 56')).toBeOnTheScreen();
   expect(row(/^Delete my account/)).not.toBeDisabled();
 });
 
-test('delete account success wipes the phone and resets the chat', async () => {
+test('delete account success wipes the phone', async () => {
   const { server, count } = await renderScreen(SettingsScreen);
   // Unsent changes of a deleted account are dropped without asking.
   await unsent(server, 'favorites');
@@ -264,7 +259,6 @@ test('delete account success wipes the phone and resets the chat', async () => {
   expect(count('deleteAccount')).toBe(1);
   expect(await storedFavorites()).toEqual([]);
   expect(await AsyncStorage.getItem(KEYS.owner)).toBeNull();
-  expect(mockResetChat).toHaveBeenCalledTimes(1);
   expect(screen.getByText('signedOut')).toBeOnTheScreen();
 });
 
@@ -300,4 +294,16 @@ test('an empty name is not saved', async () => {
   await editName('   ');
   expect(count('setName')).toBe(0);
   expect(screen.getByText('Ama')).toBeOnTheScreen();
+});
+
+test.each([
+  ['en', ['favorites'], '1 change waiting to sync'],
+  ['en', ['favorites', 'profile'], '2 changes waiting to sync'],
+  ['fr', ['favorites'], '1 modification en attente de synchronisation'],
+  ['fr', ['favorites', 'reviews', 'profile'], '3 modifications en attente de synchronisation'],
+] as const)('profile counts changes not synced yet (%s, %j)', async (lang, sections, text) => {
+  const { server } = await renderScreen(ProfileScreen, { lang });
+  await unsent(server, ...sections);
+  expect(screen.getByText(text)).toBeOnTheScreen();
+  expect(screen.queryByText(lang === 'en' ? 'Synced to your account' : 'Synchronisé avec votre compte')).not.toBeOnTheScreen();
 });

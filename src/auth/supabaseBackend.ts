@@ -127,10 +127,11 @@ export function supabaseBackend(client: SupabaseClient): AuthBackend {
     if (last?.id === id && born === generation) await storeUser({ ...last, name });
   };
 
-  // 'local' signs this device out even when the server cannot be reached.
+  // 'local' signs this device out even when the server cannot be reached: the session is
+  // removed before the revoke request, so a request that never answers is not waited for.
   const signOut = async () => {
     generation += 1;
-    await client.auth.signOut({ scope: 'local' });
+    await within(client.auth.signOut({ scope: 'local' }), null);
     await forget();
   };
 

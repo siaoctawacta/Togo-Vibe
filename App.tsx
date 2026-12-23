@@ -22,6 +22,7 @@ import { FavoritesProvider } from './src/state/FavoritesProvider';
 import { LocationProvider } from './src/state/LocationProvider';
 import { ReviewsProvider } from './src/state/ReviewsProvider';
 import { SettingsProvider } from './src/state/SettingsProvider';
+import { useFinishedSignOut } from './src/sync/signingOut';
 import { SyncProvider } from './src/sync/SyncProvider';
 
 // Keep the native splash up until LaunchIntro has drawn its first frame (it hides it then).
@@ -52,10 +53,14 @@ export default function App() {
   );
 }
 
-/** The launch intro stays up until the fonts are in and we know whether someone is signed in. */
+/**
+ * The launch intro stays up until the fonts are in, we know whether someone is signed in, and a
+ * sign-out the last run left unfinished has wiped the phone.
+ */
 function Shell({ fontsReady }: { fontsReady: boolean }) {
   const { status } = useAuth();
-  const ready = fontsReady && status !== 'loading';
+  const signOutFinished = useFinishedSignOut();
+  const ready = fontsReady && status !== 'loading' && signOutFinished;
   const [introDone, setIntroDone] = useState(false);
   const finishIntro = useCallback(() => setIntroDone(true), []);
 

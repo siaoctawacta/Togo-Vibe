@@ -19,6 +19,8 @@ export const KEYS = {
   claim: 'togopulse:claim:v1',
   /** Saved places and reviews last known to be in the account, and whose account that is. */
   baseline: 'togopulse:baseline:v1',
+  /** Set while signing out, until the phone is wiped: a launch that finds it finishes the job. */
+  signingOut: 'togopulse:signing-out:v1',
 } as const;
 
 export async function loadJSON<T>(key: string, fallback: T): Promise<T> {

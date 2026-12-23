@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
 import { AuthButton, AuthField, AuthPage, ErrorText, authErrorMessage } from '../../components/auth/AuthUI';
 import { useI18n } from '../../i18n/I18nProvider';
+import { useCarriedName } from '../../sync/SyncProvider';
 
 export const NAME_MAX = 40;
 
@@ -11,7 +12,13 @@ export function NameScreen() {
   const { t } = useI18n();
   const n = t.auth.name;
   const { setName } = useAuth();
-  const [value, setValue] = useState('');
+  // The name given on this phone before the account, when it could not be saved to it.
+  const carried = useCarriedName();
+  const [value, setValue] = useState(carried);
+  const typed = useRef(false);
+  useEffect(() => {
+    if (carried && !typed.current) setValue(carried);
+  }, [carried]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
@@ -39,6 +46,7 @@ export function NameScreen() {
         label={n.label}
         value={value}
         onChangeText={(text) => {
+          typed.current = true;
           setValue(text);
           setError(null);
         }}

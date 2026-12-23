@@ -1,6 +1,5 @@
 import { LogOut, Mail, Smartphone, UserRound, UserRoundX } from 'lucide-react-native';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useAfiwa } from '../../afiwa/AfiwaProvider';
 import { useAuth } from '../../auth/AuthProvider';
 import type { AuthUser } from '../../auth/backend';
 import { formatPhone } from '../../auth/phone';
@@ -23,7 +22,6 @@ export function AccountGroup() {
   const s = t.account.settings;
   const { user, deleteAccount } = useAuth();
   const { pending, signOutAndWipe } = useSync();
-  const afiwa = useAfiwa();
   const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
@@ -49,12 +47,8 @@ export function AccountGroup() {
   };
 
   // Both go on after the screen is gone (signing out leaves it): nothing here needs it.
-  const wipe = async (force: boolean) => {
-    const result = await signOutAndWipe(force);
-    // The next person starts a new conversation.
-    if (result === 'done') afiwa.reset();
-    return result;
-  };
+  // The Afiwa conversation ends with the session (AfiwaProvider).
+  const wipe = (force: boolean) => signOutAndWipe(force);
 
   const signOut = async () => {
     let ask = 0;

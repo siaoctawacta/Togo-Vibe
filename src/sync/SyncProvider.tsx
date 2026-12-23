@@ -11,11 +11,14 @@ import { clearDirty, dirtyMarks, markDirty, readDirty, SECTIONS, subscribeDirty,
 import { changedSections, deviceSections, mergeAccount } from './merge';
 import { readClaim, readOwner, setClaim, setOwner } from './owner';
 import { bindRemote, type AccountData, type Baseline, type Remote } from './remote';
+import { clearSigningOut, markSigningOut } from './signingOut';
 
 // Keeps the person's data in their account, offline-first. The providers stay the copy the
 // screens read; edits mark a section dirty and are pushed 2 s after the last one, when the
 // app comes back to the foreground, and on retry after a failure. On sign-in the device's
 // data is reconciled with the account according to whose data it is (see reconcile).
+// Signing out wipes the phone; so does a session that ends any other way (expired or
+// revoked by the server) while the phone holds an account's data.
 // All work runs one job at a time. When the person changes, the old person's job gives up
 // at its next step (it never applies or stores anything after that) and the next person's
 // jobs start once it has.
@@ -35,6 +38,12 @@ interface SyncValue {
    * 'unsaved' (and nothing done) when changes could not be sent, unless `force`.
    */
   signOutAndWipe: (force?: boolean) => Promise<'done' | 'unsaved'>;
+  /**
+   * The first name given on this phone before any account, while it is being carried into
+   * the account of the person signing in (whose account has none). The Name screen offers it
+   * if saving it failed. '' otherwise.
+   */
+  carriedName: string;
 }
 
 const SyncContext = createContext<SyncValue | null>(null);
@@ -61,6 +70,15 @@ function startSession(uid: string | null, gen: number, name: string): Session {
   return { uid, gen, name, ended, end };
 }
 
+/** Waits for `work`, unless `session` ends first; either way a stale job stops here (Stale). */
+function stepIn(session: Session, current: () => Session) {
+  return <T,>(work: Promise<T>): Promise<T> =>
+    Promise.race([work, session.ended]).then((value) => {
+      if (current().gen !== session.gen) throw new Stale();
+      return value;
+    });
+}
+
 /** The saved places and reviews of `data`, for the sections given, as baseline entries. */
 function baselineOf(data: AccountData, sections: readonly Section[]): Partial<Baseline> {
   return {
@@ -78,7 +96,7 @@ const EMPTY: AccountData = {
 };
 
 export function SyncProvider({ children, remote: given }: { children: ReactNode; remote?: Remote }) {
-  const { user, backend, signOut } = useAuth();
+  const { user, status, backend, signOut, setName } = useAuth();
   const favorites = useFavorites();
   const reviews = useReviews();
   const settings = useSettings();
@@ -133,6 +151,7 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
   const [unowned, setUnowned] = useState(false);
   /** The latest sync, for the retry timer that a sync sets. */
   const retry = useRef<() => Promise<boolean>>(async () => true);
+  const [carriedName, setCarriedName] = useState('');
 
   const clearTimers = useCallback(() => {
     clearTimeout(timers.current.push);
@@ -163,7 +182,9 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
   }, [userName]);
 
   useLayoutEffect(() => {
-    if (session.current.uid !== uid) newSession(uid);
+    if (session.current.uid === uid) return;
+    newSession(uid);
+    setCarriedName('');
   }, [uid, newSession]);
 
   useEffect(() => {
@@ -217,12 +238,7 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     const uid = current.uid;
     if (!remote || !uid) return Promise.resolve(true);
     const alive = () => session.current.gen === current.gen;
-    /** Waits for `work`, unless the session ends first; either way a stale job stops here. */
-    const step = <T,>(work: Promise<T>): Promise<T> =>
-      Promise.race([work, current.ended]).then((value) => {
-        if (!alive()) throw new Stale();
-        return value;
-      });
+    const step = stepIn(current, () => session.current);
     const withName = (data: AccountData, since = data.profile.since): AccountData => ({
       ...data,
       profile: { ...data.profile, name: session.current.name, since },
@@ -275,8 +291,16 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
         await own();
         return pullAsOwner();
       }
+      // Data from before anyone signed in: its first name goes into an account that has none.
+      const carried = owner === null && claim === null && !current.name ? local.current.profile.name : '';
 
       const account = await step(remote.fetchAccount(uid));
+      if (carried) {
+        setCarriedName(carried);
+        // Auth owns the name. If saving fails, the Name screen offers it instead.
+        const saved = await step(setName(carried).then(() => true, () => false));
+        if (saved) current.name = carried;
+      }
       // Before mixing in the account's data: mark what the device has of its own, store the
       // marks, then claim the device. A restart after this finishes the job instead of merging.
       for (const s of deviceSections(local.current)) markDirty(s);
@@ -314,7 +338,7 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
         return false;
       }
     });
-  }, [remote, hydration, apply, wipeDevice, enqueue]);
+  }, [remote, hydration, apply, wipeDevice, enqueue, setName]);
 
   useLayoutEffect(() => {
     retry.current = sync;
@@ -325,10 +349,29 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     if (remote && uid && hydrated) void sync();
   }, [remote, uid, hydrated, sync]);
 
-  // The account's name is the one shown (auth owns it).
+  // The account's name is the one shown (auth owns it). An account with no name yet leaves the
+  // device's alone: the person only sees the Name screen then, and if the data is nobody's,
+  // that name is carried into the account (see reconcile).
   useEffect(() => {
-    if (uid && hydrated && local.current.profile.name !== userName) setters.current.updateProfile({ name: userName });
+    if (uid && hydrated && userName && local.current.profile.name !== userName) setters.current.updateProfile({ name: userName });
   }, [uid, userName, hydrated]);
+
+  // Nobody signed in, but the phone still holds an account's data: the session ended without
+  // the sign-out wipe (expired or revoked by the server, or ended at launch). Wipe it now.
+  // A launch offline keeps the session it had, so this never runs for it.
+  useEffect(() => {
+    if (status !== 'signedOut') return;
+    const current = session.current;
+    const step = stepIn(current, () => session.current);
+    void enqueue(async () => {
+      try {
+        if (current.uid !== null || (await step(readOwner())) === null) return;
+        await wipeDevice(step);
+      } catch {
+        // Someone signed in meanwhile: their sync handles the data.
+      }
+    });
+  }, [status, enqueue, wipeDevice]);
 
   // Whether the device's data is tagged with an account yet.
   useEffect(() => {
@@ -385,10 +428,18 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
         });
       });
       if (!saved && !force) return 'unsaved';
-      await signOut();
+      // From here, a launch finishes this sign-out if the app is killed before the wipe.
+      await markSigningOut();
+      try {
+        await signOut();
+      } catch (error) {
+        await clearSigningOut();
+        throw error;
+      }
       // The person's jobs give up; the wipe runs after them and before anyone else's.
       newSession(null);
       await enqueue(() => wipeDevice());
+      await clearSigningOut();
       return 'done';
     },
     [flush, signOut, newSession, enqueue, wipeDevice],
@@ -400,7 +451,10 @@ export function SyncProvider({ children, remote: given }: { children: ReactNode;
     return new Set([...dirtyList, ...(unowned ? deviceSections(rendered) : [])]).size;
   }, [remote, dirtyList, unowned, rendered]);
 
-  const value = useMemo<SyncValue>(() => ({ pending, flush, signOutAndWipe }), [pending, flush, signOutAndWipe]);
+  const value = useMemo<SyncValue>(
+    () => ({ pending, flush, signOutAndWipe, carriedName }),
+    [pending, flush, signOutAndWipe, carriedName],
+  );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }
 
@@ -408,4 +462,9 @@ export function useSync(): SyncValue {
   const ctx = useContext(SyncContext);
   if (!ctx) throw new Error('useSync must be used inside <SyncProvider>');
   return ctx;
+}
+
+/** SyncValue.carriedName; '' outside a SyncProvider (the sign-in screens alone, in tests). */
+export function useCarriedName(): string {
+  return useContext(SyncContext)?.carriedName ?? '';
 }

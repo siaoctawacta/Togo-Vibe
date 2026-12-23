@@ -1,12 +1,19 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Network from 'expo-network';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '../auth/AuthProvider';
 import { AuthError, type AuthUser } from '../auth/backend';
-import type { AuthMethod } from '../auth/config';
+import type { AuthMethod, PhoneChannel } from '../auth/config';
 import { I18nProvider } from '../i18n/I18nProvider';
 import { RootNavigator } from '../navigation/RootNavigator';
+import { FavoritesProvider } from '../state/FavoritesProvider';
+import { ReviewsProvider } from '../state/ReviewsProvider';
+import { DEFAULT_SETTINGS, SettingsProvider } from '../state/SettingsProvider';
+import { KEYS } from '../state/storage';
+import type { Remote } from '../sync/remote';
+import { SyncProvider } from '../sync/SyncProvider';
 import { CODE, fakeBackend, phoneUser } from './fakeBackend';
 
 // No Supabase project in tests; this also keeps its "Supabase is off" warning out of the output.
@@ -25,7 +32,7 @@ jest.mock('../screens/HomeScreen', () => {
 
 const networkState = jest.mocked(Network.getNetworkStateAsync);
 const online = { type: 'WIFI' as Network.NetworkStateType, isConnected: true, isInternetReachable: true };
-const offline = { type: 'UNKNOWN' as Network.NetworkStateType, isConnected: true, isInternetReachable: false };
+const offlineState = { type: 'NONE' as Network.NetworkStateType, isConnected: false, isInternetReachable: false };
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -38,12 +45,16 @@ afterEach(() => {
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
-async function renderApp({ user = null, methods = ['phone', 'email'] }: { user?: AuthUser | null; methods?: AuthMethod[] } = {}) {
+async function renderApp({
+  user = null,
+  methods = ['phone', 'email'],
+  channels,
+}: { user?: AuthUser | null; methods?: AuthMethod[]; channels?: PhoneChannel[] } = {}) {
   const fake = fakeBackend(user);
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <I18nProvider initialLang="en">
-        <AuthProvider backend={fake.backend} methods={methods}>
+        <AuthProvider backend={fake.backend} methods={methods} channels={channels}>
           <RootNavigator />
         </AuthProvider>
       </I18nProvider>
@@ -113,7 +124,7 @@ test('Google shows when configured, and a cancelled sign-in stays on Welcome', a
 });
 
 test('welcome shows offline notice', async () => {
-  networkState.mockResolvedValue(offline);
+  networkState.mockResolvedValue(offlineState);
   await renderApp({ methods: ['google', 'phone', 'email'] });
   expect(await screen.findByText('You are offline')).toBeOnTheScreen();
   expect(button('Try again')).toBeOnTheScreen();
@@ -124,6 +135,67 @@ test('welcome shows offline notice', async () => {
   expect(await screen.findByRole('button', { name: 'Continue with e-mail' })).toBeOnTheScreen();
   expect(screen.queryByText('You are offline')).not.toBeOnTheScreen();
   expect(networkState).toHaveBeenCalledTimes(2);
+});
+
+test('an unknown internet reach is not called offline', async () => {
+  networkState.mockResolvedValue({ type: 'WIFI' as Network.NetworkStateType, isConnected: true, isInternetReachable: false });
+  await renderApp();
+  expect(await screen.findByRole('button', { name: 'Continue with e-mail' })).toBeOnTheScreen();
+  expect(screen.queryByText('You are offline')).not.toBeOnTheScreen();
+});
+
+test('offline, "Try anyway" shows the sign-in buttons, and a send reports no connection', async () => {
+  networkState.mockResolvedValue(offlineState);
+  const fake = await renderApp();
+  await fireEvent.press(await screen.findByRole('button', { name: 'Try anyway' }));
+  expect(screen.queryByText('You are offline')).not.toBeOnTheScreen();
+  fake.backend.sendCode = async () => {
+    throw new AuthError('network');
+  };
+  await fireEvent.press(button('Continue with e-mail'));
+  await fireEvent.changeText(screen.getByLabelText('E-mail address'), 'a@b.co');
+  await fireEvent.press(button('Send code'));
+  expect(await screen.findByText('No connection. Check your internet, then try again.')).toBeOnTheScreen();
+  expect(screen.queryByText('Enter the code')).not.toBeOnTheScreen();
+});
+
+test('French offline notice offers "Essayer quand même"', async () => {
+  networkState.mockResolvedValue(offlineState);
+  const fake = fakeBackend(null);
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <I18nProvider initialLang="fr">
+        <AuthProvider backend={fake.backend} methods={['email']}>
+          <RootNavigator />
+        </AuthProvider>
+      </I18nProvider>
+    </SafeAreaProvider>,
+  );
+  expect(await screen.findByRole('button', { name: 'Essayer quand même' })).toBeOnTheScreen();
+  expect(button('Réessayer')).toBeOnTheScreen();
+});
+
+test('phone with only SMS configured: no channel choice, the code goes by SMS', async () => {
+  const fake = await renderApp({ channels: ['sms'] });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Continue with phone' }));
+  expect(screen.queryByRole('button', { name: 'WhatsApp' })).not.toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'SMS' })).not.toBeOnTheScreen();
+  expect(screen.queryByText('Get the code by')).not.toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByLabelText('Phone number'), '90 12 34 56');
+  await fireEvent.press(button('Send code'));
+  await screen.findByText('Enter the code');
+  expect(screen.getByText('Sent by SMS to')).toBeOnTheScreen();
+  expect(fake.calls).toEqual([['sendCode', 'sms', '+22890123456']]);
+});
+
+test('phone with only WhatsApp configured sends by WhatsApp', async () => {
+  const fake = await renderApp({ channels: ['whatsapp'] });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Continue with phone' }));
+  expect(screen.queryByRole('button', { name: 'SMS' })).not.toBeOnTheScreen();
+  await fireEvent.changeText(screen.getByLabelText('Phone number'), '90123456');
+  await fireEvent.press(button('Send code'));
+  await screen.findByText('Enter the code');
+  expect(fake.calls).toEqual([['sendCode', 'whatsapp', '+22890123456']]);
 });
 
 test('privacy and terms open before sign-in', async () => {
@@ -346,4 +418,60 @@ test('methods keep their order, with the Apple system button on iOS', async () =
   // Cancelled: still on Welcome, no error.
   expect(screen.getByText('Welcome to TogoPulse')).toBeOnTheScreen();
   expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
+});
+
+/** The whole app below auth, as in App.tsx, with an empty account behind it. */
+async function renderWithData(fake: ReturnType<typeof fakeBackend>) {
+  const remote: Remote = {
+    fetchAccount: async () => ({ favorites: [], reviews: [], settings: DEFAULT_SETTINGS, profile: { name: '', since: '' }, lang: 'device' }),
+    pushAccount: async () => {},
+  };
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <I18nProvider initialLang="en">
+        <AuthProvider backend={fake.backend} methods={['email']}>
+          <SettingsProvider>
+            <FavoritesProvider>
+              <ReviewsProvider>
+                <SyncProvider remote={remote}>
+                  <RootNavigator />
+                </SyncProvider>
+              </ReviewsProvider>
+            </FavoritesProvider>
+          </SettingsProvider>
+        </AuthProvider>
+      </I18nProvider>
+    </SafeAreaProvider>,
+  );
+  await act(async () => {
+    for (let i = 0; i < 20; i++) await jest.advanceTimersByTimeAsync(0);
+  });
+}
+
+test('the first name given before the account is carried into it', async () => {
+  await AsyncStorage.clear();
+  await AsyncStorage.setItem(KEYS.profile, JSON.stringify({ name: 'Afi', since: '2025-03-01' }));
+  const fake = fakeBackend(phoneUser);
+  await renderWithData(fake);
+  expect(await screen.findByText('Home screen')).toBeOnTheScreen();
+  expect(fake.calls).toEqual([['setName', 'Afi']]);
+});
+
+test('a carried first name that could not be saved is filled in on the Name screen', async () => {
+  await AsyncStorage.clear();
+  await AsyncStorage.setItem(KEYS.profile, JSON.stringify({ name: 'Afi', since: '2025-03-01' }));
+  const fake = fakeBackend(phoneUser);
+  const setName = fake.backend.setName;
+  let fail = true;
+  fake.backend.setName = async (name) => {
+    if (fail) throw new AuthError('network');
+    await setName(name);
+  };
+  await renderWithData(fake);
+  expect(await screen.findByText('What should we call you?')).toBeOnTheScreen();
+  expect(screen.getByLabelText('First name')).toHaveDisplayValue('Afi');
+  fail = false;
+  await fireEvent.press(button('Continue'));
+  expect(await screen.findByText('Home screen')).toBeOnTheScreen();
+  expect(fake.calls).toEqual([['setName', 'Afi']]);
 });

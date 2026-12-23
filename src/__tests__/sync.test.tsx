@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
-import { AuthProvider } from '../auth/AuthProvider';
+import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import type { AuthUser } from '../auth/backend';
 import type { Review } from '../data/types';
 import { I18nProvider, useI18n } from '../i18n/I18nProvider';
@@ -13,6 +13,7 @@ import { DEFAULT_SETTINGS, SettingsProvider, useSettings, type Profile } from '.
 import { KEYS } from '../state/storage';
 import { clearDirty, readDirty, SECTIONS, type Section } from '../sync/dirty';
 import { readClaim, readOwner } from '../sync/owner';
+import { useFinishedSignOut } from '../sync/signingOut';
 import type { AccountData, Remote } from '../sync/remote';
 import { SyncProvider, useSync } from '../sync/SyncProvider';
 import { fakeBackend } from './fakeBackend';
@@ -107,6 +108,7 @@ function fakeRemote(accounts: Record<string, AccountData> = {}) {
 }
 
 const useHooks = () => ({
+  auth: useAuth(),
   favorites: useFavorites(),
   reviews: useReviews(),
   settings: useSettings(),
@@ -204,7 +206,7 @@ test('unowned device data merges into the first account', async () => {
   expect(h.reviews.mine[1].status).toBe('approved');
   expect(h.settings.settings).toEqual({ ...DEFAULT_SETTINGS, currency: 'USD', autoRead: true });
   expect(h.i18n.langPref).toBe('en');
-  // The name belongs to the account; the earliest "member since" wins.
+  // An account that has a name keeps it; the earliest "member since" wins.
   expect(h.settings.profile).toEqual({ name: 'Ama', since: '2025-03-01' });
 
   // Only what the account lacked is sent, then the device is tagged.
@@ -215,6 +217,73 @@ test('unowned device data merges into the first account', async () => {
   expect(await readOwner()).toBe('u1');
   expect(h.sync.pending).toBe(0);
   expect(await readDirty()).toEqual([]);
+});
+
+test('a name given before the account existed is carried into it', async () => {
+  await seed({ favorites: ['place:fazao'], profile: { name: 'Old name', since: '2025-03-01' } satisfies Profile });
+  const server = fakeRemote({ u1: account() });
+  const { h, calls } = await renderApp({ user: { ...ama, name: '' }, remote: server.remote });
+
+  expect(calls).toEqual([['setName', 'Old name']]);
+  expect(h.auth.user?.name).toBe('Old name');
+  expect(h.auth.needsName).toBe(false);
+  expect(h.settings.profile).toEqual({ name: 'Old name', since: '2025-03-01' });
+  expect(await readOwner()).toBe('u1');
+  // Auth saved it; sync never sends the name itself.
+  expect(server.accounts.u1.profile.name).toBe('');
+});
+
+test('a name waiting to be carried survives a restart while the account cannot be reached', async () => {
+  await seed({ profile: { name: 'Old name', since: '2025-03-01' } satisfies Profile });
+  const server = fakeRemote({ u1: account() });
+  server.state.offline = true;
+  const first = await renderApp({ user: { ...ama, name: '' }, remote: server.remote });
+  expect(first.calls).toEqual([]);
+  expect((await stored('profile')).name).toBe('Old name');
+  await first.unmount();
+
+  server.state.offline = false;
+  const { calls, h } = await renderApp({ user: { ...ama, name: '' }, remote: server.remote });
+  expect(calls).toEqual([['setName', 'Old name']]);
+  expect(h.settings.profile.name).toBe('Old name');
+});
+
+test('a carried name that cannot be saved is offered on the Name screen', async () => {
+  await seed({ profile: { name: 'Old name', since: '2025-03-01' } satisfies Profile });
+  const server = fakeRemote({ u1: account() });
+  const fake = fakeBackend({ ...ama, name: '' });
+  fake.backend.setName = async () => {
+    throw new Error('offline');
+  };
+  const { result } = await renderHook(useHooks, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <I18nProvider>
+        <AuthProvider backend={fake.backend} methods={['phone', 'email']}>
+          <DataProviders>
+            <SyncProvider remote={server.remote}>{children}</SyncProvider>
+          </DataProviders>
+        </AuthProvider>
+      </I18nProvider>
+    ),
+  });
+  await settle();
+  expect(result.current.auth.needsName).toBe(true);
+  expect(result.current.sync.carriedName).toBe('Old name');
+});
+
+test.each([
+  ['owner', { owner: 'u2' }],
+  ['claim', { claim: 'u2' }],
+] as const)('a name on someone else’s data is never carried (%s)', async (_kind, tag) => {
+  await seed({ ...tag, favorites: ['place:kofi-only'], profile: { name: 'Kofi', since: '2025-03-01' } satisfies Profile });
+  const server = fakeRemote({ u1: account() });
+  const { h, calls } = await renderApp({ user: { ...ama, name: '' }, remote: server.remote });
+
+  expect(calls).toEqual([]);
+  expect(h.sync.carriedName).toBe('');
+  expect(h.auth.needsName).toBe(true);
+  expect(h.settings.profile.name).toBe('');
+  expect(h.favorites.keys).toEqual([]);
 });
 
 test('device settings and language win over the account when the person changed them', async () => {
@@ -460,7 +529,7 @@ test('replace before the stored data has loaded wins over the late load', async 
       ),
     },
   );
-  type Loaded = Omit<Hooks, 'sync'>;
+  type Loaded = Omit<Hooks, 'sync' | 'auth'>;
   const h = new Proxy({} as Loaded, { get: (_target, key: keyof Loaded) => result.current[key] });
   expect(h.favorites.hydrated).toBe(false);
   expect(h.reviews.hydrated).toBe(false);
@@ -810,4 +879,119 @@ test('a wipe left over from the last person never lands after the next person’
   await settle();
   expect(h.favorites.keys).toEqual(['place:kofi']);
   expect(server.calls.filter((c) => c[1] === 'u1')).toEqual([]);
+});
+
+test('signOutAndWipe marks the sign-out before it starts and clears the mark once wiped', async () => {
+  await seed({ owner: 'u1', favorites: ['place:fazao'] });
+  const server = fakeRemote({ u1: account({ favorites: ['place:fazao'] }) });
+  const { h, backend } = await renderApp({ remote: server.remote });
+  const signOut = backend.signOut;
+  let marked: unknown;
+  backend.signOut = async () => {
+    marked = await stored('signingOut');
+    await signOut();
+  };
+  await act(async () => {
+    await h.sync.signOutAndWipe();
+  });
+  await settle();
+  expect(marked).toBe(true);
+  expect(await stored('signingOut')).toBeNull();
+  expect(h.favorites.keys).toEqual([]);
+});
+
+test('a sign-out that fails leaves no mark behind', async () => {
+  await seed({ owner: 'u1' });
+  const server = fakeRemote({ u1: account() });
+  const { h, backend } = await renderApp({ remote: server.remote });
+  backend.signOut = async () => {
+    throw new Error('refused');
+  };
+  await act(async () => {
+    await expect(h.sync.signOutAndWipe()).rejects.toThrow('refused');
+  });
+  expect(await stored('signingOut')).toBeNull();
+  expect(await readOwner()).toBe('u1');
+});
+
+/** The launch gate of App.tsx: whether the app may be shown yet. */
+async function launch(user: AuthUser | null) {
+  const fake = fakeBackend(user);
+  const { result } = await renderHook(useFinishedSignOut, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <AuthProvider backend={fake.backend} methods={['email']}>
+        {children}
+      </AuthProvider>
+    ),
+  });
+  return { ...fake, result };
+}
+
+test.each([
+  ['before the session was removed', ama, [['signOut']]],
+  ['after the session was removed', null, []],
+] as const)('an app killed during sign-out (%s) finishes it at the next launch', async (_when, user, signOutCalls) => {
+  await seed({ signingOut: true, owner: 'u1', favorites: ['place:fazao'], dirty: ['favorites'], baseline: { uid: 'u1', favorites: ['place:fazao'] } });
+  const { result, calls } = await launch(user);
+  await settle();
+  expect(result.current).toBe(true);
+  expect(calls).toEqual(signOutCalls);
+  for (const key of ['signingOut', 'owner', 'favorites', 'dirty', 'baseline'] as const) expect(await stored(key)).toBeNull();
+});
+
+test('the app waits for an unfinished sign-out before showing anything', async () => {
+  await seed({ signingOut: true, owner: 'u1', favorites: ['place:fazao'] });
+  const gate = deferred();
+  multiRemove.mockImplementation(async (...args) => {
+    await gate.promise;
+    return removeStored(...args);
+  });
+  const { result } = await launch(null);
+  await settle();
+  expect(result.current).toBe(false);
+  await act(async () => gate.resolve());
+  await settle();
+  expect(result.current).toBe(true);
+});
+
+test('a launch with no unfinished sign-out changes nothing', async () => {
+  await seed({ owner: 'u1', favorites: ['place:fazao'] });
+  const { result, calls } = await launch(ama);
+  await settle();
+  expect(result.current).toBe(true);
+  expect(calls).toEqual([]);
+  expect(await stored('favorites')).toEqual(['place:fazao']);
+});
+
+test('a session the server ends wipes the phone', async () => {
+  await seed({ owner: 'u1', favorites: ['place:fazao'], reviews: [review('mine-1', '2026-11-02')] });
+  const server = fakeRemote({ u1: account({ favorites: ['place:fazao'], reviews: [review('mine-1', '2026-11-02')] }) });
+  const { h, emit } = await renderApp({ remote: server.remote });
+  expect(h.favorites.keys).toEqual(['place:fazao']);
+
+  await act(async () => emit(null));
+  await settle();
+  expect(h.favorites.keys).toEqual([]);
+  expect(h.reviews.mine).toEqual([]);
+  expect(await readOwner()).toBeNull();
+  expect(await stored('favorites')).toEqual([]);
+  // Nothing was deleted from the account.
+  expect(server.accounts.u1.favorites).toEqual(['place:fazao']);
+});
+
+test('a launch signed out with someone’s data still on the phone wipes it', async () => {
+  await seed({ owner: 'u1', favorites: ['place:fazao'] });
+  const { h } = await renderApp({ user: null, remote: fakeRemote().remote });
+  expect(h.favorites.keys).toEqual([]);
+  expect(await readOwner()).toBeNull();
+});
+
+test('an offline launch with the cached person keeps their data', async () => {
+  await seed({ owner: 'u1', favorites: ['place:fazao'], dirty: ['favorites'] });
+  const server = fakeRemote({ u1: account() });
+  server.state.offline = true;
+  const { h } = await renderApp({ remote: server.remote });
+  expect(h.favorites.keys).toEqual(['place:fazao']);
+  expect(await readOwner()).toBe('u1');
+  expect(h.sync.pending).toBe(1);
 });

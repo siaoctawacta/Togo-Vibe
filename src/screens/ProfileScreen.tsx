@@ -33,6 +33,7 @@ import { useFavorites } from '../state/FavoritesProvider';
 import { storeUrl } from '../state/rating';
 import { useReviews } from '../state/ReviewsProvider';
 import { useSettings } from '../state/SettingsProvider';
+import { useSync } from '../sync/SyncProvider';
 import { palette } from '../theme/palette';
 import { readable } from '../theme/layout';
 import { shadows } from '../theme/shadows';
@@ -60,6 +61,7 @@ export function ProfileScreen() {
   const focused = useIsFocused();
   const { t, lang } = useI18n();
   const p = t.account.profile;
+  const { pending } = useSync();
   const { profile } = useSettings();
   const { setName } = useAuth();
   const { keys } = useFavorites();
@@ -169,7 +171,9 @@ export function ProfileScreen() {
             <Stat value={mine.length} label={p.stats.reviews} />
             <Stat value={regions} label={p.stats.regions} />
           </Animated.View>
-          <Text className="mt-3 text-center font-sans text-[11px] text-white/60">{p.synced}</Text>
+          <Text className="mt-3 text-center font-sans text-[11px] text-white/60">
+            {pending === 0 ? p.synced : pending === 1 ? p.pendingOne : p.pendingMany.replace('{n}', String(pending))}
+          </Text>
           </View>
         </View>
 
