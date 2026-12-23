@@ -21,12 +21,12 @@ import {
   PartyPopper,
   RotateCcw,
   Settings2,
-  Trash2,
   Volume2,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, Text, View } from 'react-native';
 import { useAfiwa } from '../afiwa/AfiwaProvider';
+import { AccountGroup } from '../components/profile/AccountGroup';
 import { ChoiceRow, Group, Row, SubPage, ToggleRow, notify, useConfirm } from '../components/profile/SettingsUI';
 import { PRIVACY_URL } from '../config/app';
 import { data } from '../data';
@@ -36,7 +36,6 @@ import { useFavorites } from '../state/FavoritesProvider';
 import { useLocation } from '../state/LocationProvider';
 import { useReviews } from '../state/ReviewsProvider';
 import { SPEECH_RATES, useSettings, type Settings } from '../state/SettingsProvider';
-import { eraseAll } from '../state/storage';
 
 type NotifPermission = 'unknown' | 'granted' | 'denied' | 'undetermined';
 
@@ -44,7 +43,7 @@ export function SettingsScreen() {
   const navigation = useNavigation();
   const { t, lang, langPref, setLangPref } = useI18n();
   const s = t.account.settings;
-  const { settings, update, resetSettings, resetAll } = useSettings();
+  const { settings, update, resetSettings } = useSettings();
   const favorites = useFavorites();
   const reviews = useReviews();
   const afiwa = useAfiwa();
@@ -95,17 +94,6 @@ export function SettingsScreen() {
     notify(s.clearChatDone);
   };
 
-  const eraseEverything = () =>
-    confirm(s.eraseAll, s.eraseAllBody, async () => {
-      await eraseAll();
-      favorites.clear();
-      reviews.clearMine();
-      afiwa.reset();
-      resetAll();
-      setLangPref('device');
-      notify(s.erased);
-    });
-
   const openPrivacy = () => (PRIVACY_URL ? Linking.openURL(PRIVACY_URL) : navigation.navigate('Legal', { doc: 'privacy' }));
 
   const locationSub =
@@ -131,6 +119,8 @@ export function SettingsScreen() {
 
   return (
     <SubPage title={s.title}>
+      <AccountGroup />
+
       <Group title={s.sections.general} footer={s.currencyNote}>
         <ChoiceRow Icon={Languages} label={s.language} options={langOptions} value={langPref} onChange={setLangPref} />
         <ChoiceRow
@@ -244,7 +234,6 @@ export function SettingsScreen() {
 
       <Group title={s.sections.reset} delay={240}>
         <Row Icon={RotateCcw} tone="ink" label={s.resetSettings} sub={s.resetSettingsBody} onPress={() => confirm(s.resetSettings, s.resetSettingsBody, resetSettings)} chevron={false} />
-        <Row Icon={Trash2} tone="scarlet" label={s.eraseAll} sub={s.eraseAllBody} onPress={eraseEverything} danger chevron={false} />
       </Group>
     </SubPage>
   );

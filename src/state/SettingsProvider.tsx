@@ -43,8 +43,6 @@ interface SettingsValue {
   profile: Profile;
   updateProfile: (patch: Partial<Profile>) => void;
   resetSettings: () => void;
-  /** Forget everything held in memory (after the stored data was erased). */
-  resetAll: () => void;
   /** Sets both from the account (not an edit: nothing to send back). */
   replaceAll: (settings: Settings, profile: Profile) => void;
   /** False until what was stored on the device has been read. */
@@ -111,14 +109,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     saveJSON(KEYS.profile, nextProfile);
   }, []);
 
-  const resetAll = useCallback(() => {
-    setSettings(DEFAULT_SETTINGS);
-    setProfile(newProfile());
-  }, []);
-
   const value = useMemo<SettingsValue>(
-    () => ({ settings, update, profile, updateProfile, resetSettings, resetAll, replaceAll, hydrated }),
-    [settings, update, profile, updateProfile, resetSettings, resetAll, replaceAll, hydrated],
+    () => ({ settings, update, profile, updateProfile, resetSettings, replaceAll, hydrated }),
+    [settings, update, profile, updateProfile, resetSettings, replaceAll, hydrated],
   );
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

@@ -14,14 +14,16 @@ import {
   Settings as SettingsIcon,
   Share2,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getEntry } from '../afiwa/catalog';
+import { useAuth } from '../auth/AuthProvider';
 import { AfroPattern } from '../components/AfroPattern';
+import { authErrorMessage } from '../components/auth/AuthUI';
 import { RateCard } from '../components/profile/RateCard';
-import { Group, Row } from '../components/profile/SettingsUI';
+import { Group, Row, notify } from '../components/profile/SettingsUI';
 import { FlagStripe } from '../components/ui';
 import { APP_VERSION, PARTNERS_EMAIL } from '../config/app';
 import { useI18n } from '../i18n/I18nProvider';
@@ -58,11 +60,13 @@ export function ProfileScreen() {
   const focused = useIsFocused();
   const { t, lang } = useI18n();
   const p = t.account.profile;
-  const { profile, updateProfile } = useSettings();
+  const { profile } = useSettings();
+  const { setName } = useAuth();
   const { keys } = useFavorites();
   const { mine } = useReviews();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(profile.name);
+  const saving = useRef(false);
 
   const regions = new Set(keys.map((k) => getEntry(k)?.region).filter(Boolean)).size;
   const since = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
@@ -70,8 +74,21 @@ export function ProfileScreen() {
   );
   const name = profile.name || p.guest;
 
-  const saveName = () => {
-    updateProfile({ name: draft.trim().slice(0, 40) });
+  // The account owns the name; the sync layer copies it to the profile on this phone.
+  const saveName = async () => {
+    if (saving.current) return;
+    const next = draft.trim().slice(0, 40);
+    // An account always has a name: an emptied field keeps the current one.
+    if (next && next !== profile.name) {
+      saving.current = true;
+      try {
+        await setName(next);
+      } catch (error) {
+        notify(authErrorMessage(t, error));
+      } finally {
+        saving.current = false;
+      }
+    }
     setEditing(false);
   };
   const share = () => {
@@ -152,7 +169,7 @@ export function ProfileScreen() {
             <Stat value={mine.length} label={p.stats.reviews} />
             <Stat value={regions} label={p.stats.regions} />
           </Animated.View>
-          <Text className="mt-3 text-center font-sans text-[11px] text-white/60">{p.onDevice}</Text>
+          <Text className="mt-3 text-center font-sans text-[11px] text-white/60">{p.synced}</Text>
           </View>
         </View>
 

@@ -114,6 +114,7 @@ export function Row({
   danger,
   chevron = true,
   role = 'button',
+  disabled,
 }: {
   Icon: LucideIcon;
   tone?: Tone;
@@ -124,6 +125,7 @@ export function Row({
   danger?: boolean;
   chevron?: boolean;
   role?: 'button' | 'link';
+  disabled?: boolean;
 }) {
   const body = (
     <>
@@ -141,9 +143,11 @@ export function Row({
     <PressableScale
       onPress={onPress}
       scaleTo={0.98}
+      disabled={disabled}
+      accessibilityState={{ disabled: !!disabled }}
       accessibilityRole={role}
       accessibilityLabel={sub ? `${label}, ${sub}` : label}
-      className="min-h-[60px] flex-row items-center gap-3 px-4 py-3"
+      className={`min-h-[60px] flex-row items-center gap-3 px-4 py-3 ${disabled ? 'opacity-50' : ''}`}
     >
       {body}
     </PressableScale>
