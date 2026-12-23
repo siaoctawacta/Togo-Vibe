@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
+import './cryptoPolyfill';
 
 // Expo inlines these at build time only when written exactly like this.
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
